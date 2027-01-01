@@ -1,0 +1,67 @@
+{
+  "main_characters": [
+    {
+      "id": "yamin",
+      "name_bn": "ইয়ামিন",
+      "name_en": "Yamin",
+      "voice_slot": "yamin",
+      "reference": "cartoon_character_library_v1/01_Main_Characters/Yamin/Yamin_Original_Reference.png",
+      "sheet": "cartoon_character_library_v1/01_Main_Characters/Yamin/Yamin_Animation_Reference_Sheet.png",
+      "notes": "মূল রেফারেন্স ছবিই চূড়ান্ত। চুল, চোখ, মুখ, হলুদ হাতাকাটা জামা, ধূসর হাফপ্যান্ট, খালি পা ও অনুপাত বদলানো যাবে না।"
+    },
+    {
+      "id": "faisal",
+      "name_bn": "ফয়সাল মামা",
+      "name_en": "Faisal Mama",
+      "voice_slot": "faisal",
+      "sheet": "cartoon_character_library_v1/01_Main_Characters/Faisal_Mama/Faisal_Mama_Animation_Reference_Sheet.png",
+      "notes": "বর্তমান শিটটি অস্থায়ী রেফারেন্স; ব্যবহারকারীর আসল রেফারেন্স ছবির সঙ্গে মিলিয়ে নিশ্চিত করতে হবে।"
+    },
+    {
+      "id": "sharmin",
+      "name_bn": "শারমিন",
+      "name_en": "Sharmin",
+      "voice_slot": "sharmin",
+      "sheet": "cartoon_character_library_v1/01_Main_Characters/Sharmin/Sharmin_Animation_Reference_Sheet.png",
+      "notes": "শারমিনের মূল পোশাক ও বেণীর রেফারেন্স বজায় রাখতে হবে।"
+    }
+  ],
+  "supporting_characters": [
+    {
+      "id": "khala",
+      "name_bn": "খালা",
+      "voice_slot": "friend",
+      "sheet": "cartoon_character_library_v1/02_Supporting_Characters/01_Khala_Character_Sheet.png"
+    },
+    {
+      "id": "abdul_karim",
+      "name_bn": "আব্দুল করিম চাচা",
+      "voice_slot": "friend",
+      "sheet": "cartoon_character_library_v1/02_Supporting_Characters/02_Abdul_Karim_Chacha_Character_Sheet.png"
+    },
+    {
+      "id": "abdul_hakim",
+      "name_bn": "আব্দুল হাকিম চাচা",
+      "voice_slot": "friend",
+      "sheet": "cartoon_character_library_v1/02_Supporting_Characters/03_Abdul_Hakim_Chacha_Character_Sheet.png"
+    },
+    {
+      "id": "muntaha_khala",
+      "name_bn": "মুনতাহা খালা",
+      "voice_slot": "friend",
+      "sheet": "cartoon_character_library_v1/02_Supporting_Characters/04_Muntaha_Khala_Character_Sheet.png"
+    },
+    {
+      "id": "kulsum_afa",
+      "name_bn": "কুলসুম আফা",
+      "voice_slot": "friend",
+      "sheet": "cartoon_character_library_v1/02_Supporting_Characters/05_Kulsum_Afa_Character_Sheet.png"
+    },
+    {
+      "id": "petni",
+      "name_bn": "পেত্নী",
+      "voice_slot": "friend",
+      "sheet": "cartoon_character_library_v1/02_Supporting_Characters/06_Petni_Character_Sheet.png"
+    }
+  ]
+}
