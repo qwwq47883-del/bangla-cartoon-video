@@ -115,7 +115,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1}
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 2, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "motion_planning"]}
 
 @app.get("/api/characters")
 def characters():
