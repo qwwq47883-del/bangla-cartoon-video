@@ -60,6 +60,39 @@ async function makeMotionPlan(){
 }
 
 
+
+async function startAnimation(characterId, action){
+ const target=document.getElementById("rigPreview-"+characterId);
+ if(!target)return;
+ const key=characterId+"AnimationToken";
+ const token={}; window[key]=token;
+ try{
+  const cr=await fetch("/api/animation/catalog");
+  const catalog=await cr.json();
+  const clip=catalog.actions.find(x=>x.action===action);
+  if(!clip)throw new Error("অ্যানিমেশন পাওয়া যায়নি");
+  const started=performance.now();
+  async function frame(){
+   if(window[key]!==token)return;
+   const elapsed=performance.now()-started;
+   const at=clip.loop?(elapsed%clip.duration_ms):Math.min(elapsed,clip.duration_ms);
+   const response=await fetch("/api/animation/sample",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({character_id:characterId,action:action,elapsed_ms:at})});
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.detail||"অ্যানিমেশন তৈরি হয়নি");
+   const p=data.pose_data;
+   const lines=p.bones.map(b=>{
+    const a=b.start,z=b.end;
+    return '<line x1="'+(a.x*500).toFixed(1)+'" y1="'+(a.y*500).toFixed(1)+'" x2="'+(z.x*500).toFixed(1)+'" y2="'+(z.y*500).toFixed(1)+'" stroke="#245b86" stroke-width="'+(b.name==="torso"?13:b.name==="head"?9:7)+'" stroke-linecap="round"/><circle cx="'+(a.x*500).toFixed(1)+'" cy="'+(a.y*500).toFixed(1)+'" r="5" fill="#d17b27"/>';
+   }).join("");
+   const head=p.bones.find(b=>b.name==="head").end;
+   target.innerHTML='<svg viewBox="0 0 500 500" style="width:100%;max-width:280px;background:#f5f8fa;border-radius:10px">'+lines+'<circle cx="'+(head.x*500)+'" cy="'+(head.y*500)+'" r="34" fill="none" stroke="#245b86" stroke-width="7"/></svg><div class="muted">চলমান: '+esc(action)+' · '+Math.round(data.progress*100)+'%</div><div class="warn">'+esc(data.notice)+'</div>';
+   if(!clip.loop && elapsed>=clip.duration_ms){window[key]=null;return;}
+   setTimeout(frame,100);
+  }
+  await frame();
+ }catch(e){target.textContent=e.message;}
+}
+
 function showSpriteLibrary(d){
  const status=document.getElementById("spriteStatus");
  const results=document.getElementById("spriteResults");
@@ -130,6 +163,10 @@ async function loadRigs(){
    '<div class="warn">অবস্থা: প্রাথমিক কঙ্কাল তৈরি; আসল ছবির সঙ্গে পিভট মেলানো বাকি</div>'+
    (g.reference_note?'<div class="warn">'+esc(g.reference_note)+'</div>':'')+
    '<div id="rigPreview-'+esc(g.character_id)+'" class="status muted">পোজ প্রিভিউ লোড হয়নি।</div>'+
+   '<div class="muted"><b>সময়ভিত্তিক অ্যানিমেশন:</b> হাঁটা, দৌড়, বসা, দাঁড়ানো, ডানে-বামে তাকানো, ঘোরা, হাত নাড়া, হাসি, কান্না, রাগ, ভয়, অবাক হওয়া ও ঘুম।</div>'+
+   '<div>'+['walk','run','sit','stand','look_left','look_right','turn','gesture','laugh','cry','shout','whisper','happy','angry','scared','surprised','sleep','play','action'].map(a=>
+    '<button onclick="startAnimation(\\''+esc(g.character_id)+'\\',\\''+a+'\\')">'+a+'</button>'
+   ).join('')+'</div>'+
    '<div>'+['neutral','wave','walk_left','walk_right','sit','look_left','look_right','point'].map(p=>
     '<button class="secondary" onclick="previewRig(\''+esc(g.character_id)+'\',\''+p+'\')">'+p+'</button>'
    ).join('')+'</div></div>'
