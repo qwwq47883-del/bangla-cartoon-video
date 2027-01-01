@@ -66,23 +66,37 @@ def segment_sheet(image_path, output_dir, character_id, display_name):
     with Image.open(source) as opened:
         if opened.width * opened.height > MAX_IMAGE_PIXELS:
             raise ValueError("ছবিটি অনুমোদিত সর্বোচ্চ ১২ মেগাপিক্সেলের চেয়ে বড়।")
-        original, mask = _green_mask(opened)
-    foreground_mask = bytearray(original.width * original.height)
-    original_pixels = original.load()
-    for y in range(original.height):
-        row = y * original.width
-        for x in range(original.width):
-            r, g, b, a = original_pixels[x, y]
+        original = opened.convert("RGBA")
+    # Find connected components on a reduced analysis copy to keep memory and CPU bounded.
+    scale = min(1.0, 800.0 / max(original.width, original.height))
+    probe = original if scale == 1.0 else original.resize(
+        (max(1, round(original.width * scale)), max(1, round(original.height * scale))),
+        Image.Resampling.BILINEAR
+    )
+    _, green_mask = _green_mask(probe)
+    foreground_mask = bytearray(probe.width * probe.height)
+    probe_pixels = probe.load()
+    for y in range(probe.height):
+        row = y * probe.width
+        for x in range(probe.width):
+            r, g, b, a = probe_pixels[x, y]
             if a > 12 and not (g >= 90 and g > r * GREEN_THRESHOLD and g > b * 1.08):
                 foreground_mask[row + x] = 1
-    boxes = _component_boxes(foreground_mask, original.width, original.height)
-    if not boxes:
+    small_boxes = _component_boxes(foreground_mask, probe.width, probe.height, min_area=24)
+    if not small_boxes:
         raise ValueError("আলাদা কোনো চরিত্রের অংশ পাওয়া যায়নি।")
+    sx, sy = original.width / probe.width, original.height / probe.height
+    boxes = []
+    for left, top, right, bottom, area in small_boxes:
+        boxes.append((
+            max(0, int(left * sx)), max(0, int(top * sy)),
+            min(original.width, int(right * sx + 0.999)),
+            min(original.height, int(bottom * sy + 0.999)), area
+        ))
     target = Path(output_dir) / character_id
     target.mkdir(parents=True, exist_ok=True)
     entries = []
     px = original.load()
-    width, height = original.size
     for index, (left, top, right, bottom, area) in enumerate(boxes, start=1):
         crop = original.crop((left, top, right, bottom))
         crop_px = crop.load()
@@ -99,7 +113,7 @@ def segment_sheet(image_path, output_dir, character_id, display_name):
             "file": str(destination.name),
             "url": f"/static/generated_sprites/{character_id}/{filename}",
             "bbox": {"left": left, "top": top, "right": right, "bottom": bottom},
-            "foreground_pixels": area,
+            "foreground_pixels_estimate": area,
             "width": right-left,
             "height": bottom-top
         })
@@ -111,7 +125,6 @@ def segment_sheet(image_path, output_dir, character_id, display_name):
         "sprites": entries,
         "note": "এগুলো শিট থেকে আলাদা পাওয়া ছবির অংশ; হাত-পা/মাথা আলাদা রিগ-পার্ট নয়।"
     }
-
 
 def build_sprite_library(characters, static_root):
     static_root = Path(static_root)
