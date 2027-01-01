@@ -20,7 +20,10 @@ import cairosvg
 import imageio_ffmpeg
 from PIL import Image, ImageDraw
 
-from .environment_engine import EFFECTS, render_environment
+try:
+    from .environment_engine import EFFECTS, render_environment
+except ImportError:
+    from environment_engine import EFFECTS, render_environment
 
 WIDTH = 1280
 HEIGHT = 720
@@ -109,8 +112,6 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
     video_id = uuid.uuid4().hex
     silent_path = OUTPUT_ROOT / f"{video_id}_silent.mp4"
     final_path = OUTPUT_ROOT / f"{video_id}.mp4"
-    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     silent_cmd = [
         ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo",
