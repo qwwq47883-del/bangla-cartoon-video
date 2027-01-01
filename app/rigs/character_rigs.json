@@ -156,8 +156,8 @@
           "angle": 105,
           "pivot": "left_hip",
           "limits": [
-            55,
-            145
+            -20,
+            165
           ]
         },
         {
@@ -192,8 +192,8 @@
           "angle": 75,
           "pivot": "right_hip",
           "limits": [
-            35,
-            125
+            -20,
+            165
           ]
         },
         {
@@ -383,8 +383,8 @@
           "angle": 105,
           "pivot": "left_hip",
           "limits": [
-            55,
-            145
+            -20,
+            165
           ]
         },
         {
@@ -419,8 +419,8 @@
           "angle": 75,
           "pivot": "right_hip",
           "limits": [
-            35,
-            125
+            -20,
+            165
           ]
         },
         {
@@ -618,8 +618,8 @@
           "angle": 105,
           "pivot": "left_hip",
           "limits": [
-            55,
-            145
+            -20,
+            165
           ]
         },
         {
@@ -654,8 +654,8 @@
           "angle": 75,
           "pivot": "right_hip",
           "limits": [
-            35,
-            125
+            -20,
+            165
           ]
         },
         {
