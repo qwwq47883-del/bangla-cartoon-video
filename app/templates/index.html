@@ -26,6 +26,15 @@ button{border:0;border-radius:10px;background:#1769aa;color:white;padding:11px 1
 <button onclick="parseStory()">শুধু সংলাপ যাচাই</button><button class="secondary" onclick="makePlan()">দৃশ্য ও কাজ বিশ্লেষণ</button><button onclick="makeMotionPlan()">অ্যানিমেশন টাইমলাইন তৈরি</button>
 <div id="status" class="status muted"></div></section>
 <section class="panel"><h2>৩. দৃশ্য পরিকল্পনা</h2><div id="plan" class="muted">গল্প বিশ্লেষণ করলে দৃশ্য, চরিত্র ও শনাক্ত করা কাজ এখানে দেখা যাবে।</div></section>
+<section class="panel"><h2>৫. ব্যাকগ্রাউন্ড ও পরিবেশ অ্যানিমেশন</h2>
+<p class="muted">গ্রামের বাড়ি, বাজার, দিন-রাত, আকাশ, মেঘ, গাছের পাতা, উড়ন্ত পাখি, বৃষ্টি, বজ্রপাত, নদী-পুকুরের ঢেউ, হাঁস, গরু, আগুন ও ধোঁয়ার চলমান ভেক্টর প্রিভিউ। নিচের প্রিভিউতে একটি পরিবেশ বেছে নিন।</p>
+<div id="environmentButtons" class="grid">পরিবেশের তালিকা লোড হচ্ছে…</div>
+<div style="margin-top:12px;border:1px solid #dce4ea;border-radius:10px;overflow:hidden;background:#eaf3f6">
+<iframe id="environmentPreview" title="পরিবেশ অ্যানিমেশন প্রিভিউ" src="/api/environment/preview/day" style="display:block;width:100%;height:auto;aspect-ratio:16/9;border:0"></iframe>
+</div>
+<div id="environmentStatus" class="status muted">দিনের গ্রামের পরিবেশের প্রিভিউ।</div>
+<p class="muted">নোট: এগুলো অ্যাপের তৈরি SVG প্রিভিউ। চূড়ান্ত ভিডিওতে ব্যবহার করার জন্য দৃশ্যের সঙ্গে ব্যাকগ্রাউন্ড ও পরিবেশের উপাদান বসানো এবং MP4 রেন্ডারিং পরের কাজ।</p>
+</section>
 <section class="panel"><h2>৪. সংলাপ বিশ্লেষণ</h2><div id="out" class="muted">সংলাপের ফল এখানে দেখা যাবে।</div></section>
 <section class="panel"><h2>বর্তমান সংস্করণের অবস্থা</h2><p class="muted">এখন গল্প থেকে দৃশ্য ও কিছু কাজ/পরিবেশের সংকেত শনাক্ত হয়। এটি এখনো ভিডিও তৈরি করে না। আসল হাঁটা, বসা, দাঁড়ানো, মুখের নড়াচড়া, ভয়েস এবং MP4 রেন্ডারিং পরের ধাপগুলোতে যুক্ত হবে।</p></section>
 </main>
@@ -34,6 +43,21 @@ let registry;
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function asset(p){return "/static/characters/"+p}
 async function load(){try{let r=await fetch("/api/characters");registry=await r.json();let all=[...registry.main_characters,...registry.supporting_characters];document.getElementById("chars").innerHTML=all.map(c=>{let p=c.reference||c.sheet;return `<div class="char"><img src="${asset(p)}" alt="${esc(c.name_bn)}"><b>${esc(c.name_bn)}</b><span class="muted">${c.voice_slot==="friend"?"বন্ধু ভয়েস":"নিজস্ব ভয়েস"}</span></div>`}).join("")}catch(e){document.getElementById("chars").textContent="চরিত্র লোড করা যায়নি। পেজটি আবার খুলুন।"}}
+
+async function loadEnvironmentLibrary(){
+ const holder=document.getElementById("environmentButtons");
+ try{
+  const r=await fetch("/api/environment/catalog");
+  const d=await r.json();
+  holder.innerHTML=d.effects.map(e=>'<button class="secondary" onclick="previewEnvironment(\\''+esc(e.code)+'\\',\\''+esc(e.label_bn)+'\\')">'+esc(e.label_bn)+'</button>').join("");
+ }catch(e){holder.textContent="পরিবেশের তালিকা লোড করা যায়নি।"}
+}
+function previewEnvironment(code,label){
+ const frame=document.getElementById("environmentPreview");
+ frame.src="/api/environment/preview/"+encodeURIComponent(code)+"?v="+Date.now();
+ document.getElementById("environmentStatus").textContent=label+" — চলমান SVG প্রিভিউ";
+}
+
 function story(){return document.getElementById("story").value}
 function showDialogues(rows){document.getElementById("out").innerHTML=rows.map((x,i)=>`<div class="result"><b>${i+1}. ${esc(x.speaker_label)}:</b> ${esc(x.text)}<br><span class="tag">${x.voice_slot==="friend"?"বন্ধু ভয়েস":esc(x.voice_slot)+" ভয়েস"}</span><span class="tag">${esc(x.visual_character||"চরিত্র শনাক্ত হয়নি")}</span>${x.needs_review?'<div class="warn">দৃশ্যের বক্তা যাচাই করতে হবে</div>':''}</div>`).join("")||"কোনো সংলাপ পাওয়া যায়নি।"}
 async function parseStory(){if(!story().trim()){alert("আগে গল্প লিখুন বা পেস্ট করুন।");return}try{let r=await fetch("/api/parse",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});let d=await r.json();showDialogues(d.dialogues)}catch(e){document.getElementById("out").textContent="বিশ্লেষণ করা যায়নি। আবার চেষ্টা করুন।"}}
@@ -176,6 +200,7 @@ async function loadRigs(){
 }
 
 load();
+loadEnvironmentLibrary();
 loadRigs();
 loadSavedSprites();
 </script></body></html>
