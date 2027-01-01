@@ -15,10 +15,12 @@ try:
     from .motion_engine import build_motion_plan
     from .animation_engine import sample_animation, animation_catalog
     from .environment_engine import render_environment, environment_catalog
+    from .speech_engine import generate_story_audio, build_lip_sync, infer_emotion
 except ImportError:  # support running from inside the app directory
     from motion_engine import build_motion_plan
     from animation_engine import sample_animation, animation_catalog
     from environment_engine import render_environment, environment_catalog
+    from speech_engine import generate_story_audio, build_lip_sync, infer_emotion
 
 ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Bangla 2D Cartoon Maker")
@@ -39,6 +41,12 @@ class AnimationSampleRequest(BaseModel):
     action: str
     elapsed_ms: float = 0
     loop: bool | None = None
+
+class SpeechGenerateRequest(BaseModel):
+    story: str
+    voice_ids: dict[str, str]
+    api_key: str | None = None
+    model: str = "s2.1-pro-free"
 
 ALL_CHARACTERS = REGISTRY["main_characters"] + REGISTRY["supporting_characters"]
 
@@ -327,3 +335,57 @@ def environment_preview(effect: str):
         return HTMLResponse(render_environment(effect))
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.post("/api/speech/plan")
+def speech_plan(req: StoryRequest):
+    """Return speaker/emotion assignments and estimated Bengali mouth cues."""
+    rows = parse_dialogues(req.story)
+    cursor = 0
+    segments = []
+    for index, row in enumerate(rows):
+        text = row.get("text", "").strip()
+        if not text:
+            continue
+        duration = max(650, min(6500, len(text) * 115))
+        segments.append({
+            "index": index + 1, "speaker_label": row["speaker_label"],
+            "voice_slot": row["voice_slot"], "text": text,
+            "emotion": infer_emotion(text), "start_ms": cursor,
+            "end_ms": cursor + duration, "duration_ms": duration,
+            "lip_sync": build_lip_sync(text, cursor, duration),
+            "source_line": row.get("source_line"),
+        })
+        cursor += duration + 180
+    return {
+        "segments": segments,
+        "duration_estimate_ms": max(0, cursor - 180) if segments else 0,
+        "notice": "এটি আনুমানিক ভয়েস ও মুখের নড়াচড়ার পরিকল্পনা; আসল অডিও তৈরি হলে প্রকৃত অডিও দৈর্ঘ্য দিয়ে টাইমলাইন তৈরি হবে।",
+    }
+
+
+@app.post("/api/speech/generate")
+def generate_speech(req: SpeechGenerateRequest):
+    """Generate each parsed utterance with its assigned Fish Audio voice."""
+    if req.model not in ("s2.1-pro-free", "s3-pro-free", "s2.1-pro", "s3-pro"):
+        raise HTTPException(status_code=422, detail="Fish Audio model নির্বাচনটি সমর্থিত নয়।")
+    if not req.story.strip():
+        raise HTTPException(status_code=422, detail="আগে সম্পূর্ণ গল্প দিন।")
+    rows = parse_dialogues(req.story.strip())
+    try:
+        result = generate_story_audio(rows, req.voice_ids, req.api_key, req.model)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    return {key: value for key, value in result.items() if key != "audio_path"}
+
+
+@app.get("/api/speech/audio/{audio_id}")
+def get_speech_audio(audio_id: str):
+    if not re.fullmatch(r"[0-9a-f]{32}", audio_id):
+        raise HTTPException(status_code=404, detail="অডিও পাওয়া যায়নি।")
+    path = Path("/tmp/bangla-cartoon-audio") / f"{audio_id}.wav"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="অডিওটি সার্ভারে আর পাওয়া যাচ্ছে না। আবার তৈরি করুন।")
+    return FileResponse(path, media_type="audio/wav", filename="bangla-cartoon-voice.wav")
