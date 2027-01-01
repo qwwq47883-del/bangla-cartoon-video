@@ -1,29 +1,99 @@
 from pathlib import Path
-import json, re
+import json
+import re
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 ROOT = Path(__file__).resolve().parent
-app = FastAPI(title="Bangla 2D Cartoon Maker - Starter")
+app = FastAPI(title="Bangla 2D Cartoon Maker")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 REGISTRY = json.loads((ROOT / "characters.json").read_text(encoding="utf-8"))
 
 class StoryRequest(BaseModel):
     story: str
 
-def find_character(line: str):
-    # Match longer names first to avoid partial-name collisions.
-    all_chars = REGISTRY["main_characters"] + REGISTRY["supporting_characters"]
-    for c in sorted(all_chars, key=lambda x: len(x["name_bn"]), reverse=True):
-        if c["name_bn"] in line:
-            return c
+ALL_CHARACTERS = REGISTRY["main_characters"] + REGISTRY["supporting_characters"]
+
+# Bangla/English action vocabulary. These are planning hints, not rendered animation yet.
+ACTION_RULES = [
+    (("হাঁট", "হেঁটে", "চলতে লাগ", "এগিয়ে গেল", "এগিয়ে গেল"), "walk", "হাঁটা"),
+    (("দৌড়", "দৌড়", "ছুটে"), "run", "দৌড়ানো"),
+    (("বসে পড়", "বসল", "বসে গেল", "বসলো"), "sit", "বসা"),
+    (("উঠে দাঁড়", "দাঁড়াল", "দাঁড়াল", "দাঁড়িয়ে"), "stand", "দাঁড়ানো"),
+    (("তাকাল", "তাকিয়ে", "চেয়ে দেখ", "দেখল", "দেখলো"), "look", "তাকানো"),
+    (("মুখ ফির", "ঘুরে তাক", "পেছনে ফির"), "turn", "মুখ ঘোরানো"),
+    (("হাত নাড়", "হাত নেড়ে", "ইশারা কর", "আঙুল দেখ"), "gesture", "হাতের ইশারা"),
+    (("মারল", "ধাক্কা দিল", "লাথি"), "action", "শারীরিক কাজ"),
+    (("হাসল", "হেসে", "হাসতে"), "laugh", "হাসি"),
+    (("কাঁদল", "কেঁদে", "চোখের পানি", "কান্না"), "cry", "কান্না"),
+    (("চিৎকার", "চেঁচিয়ে", "চেঁচিয়ে"), "shout", "চিৎকার"),
+    (("ফিসফিস", "আস্তে বল"), "whisper", "ফিসফিস"),
+    (("খুশি", "আনন্দে", "খুশিতে"), "happy", "খুশি"),
+    (("রাগ", "ক্ষিপ্ত", "রেগে"), "angry", "রাগ"),
+    (("ভয় পেল", "ভয় পেল", "ভয়ে", "ভয়ে", "ভীত"), "scared", "ভয়"),
+    (("অবাক", "চমকে", "হতবাক"), "surprised", "অবাক"),
+    (("ঘুমাল", "ঘুমিয়ে", "ঘুমিয়ে"), "sleep", "ঘুম"),
+    (("খেলতে", "খেলল", "খেললো"), "play", "খেলা"),
+]
+ENV_RULES = [
+    (("বৃষ্টি", "বৃষ্টির"), "rain", "বৃষ্টি"),
+    (("বজ্র", "বিদ্যুৎ চমকাল", "মেঘ ডাক"), "storm", "ঝড়/বজ্রপাত"),
+    (("নদী", "পুকুর", "খাল", "পানি", "জল"), "water", "পানি/জলাশয়"),
+    (("পাখি", "কাক", "চড়ুই", "চড়ুই"), "birds", "পাখি"),
+    (("গরু", "ছাগল", "হাঁস", "মুরগি"), "animals", "প্রাণী"),
+    (("গাছ", "পাতা", "বাতাসে"), "trees", "গাছপালা/বাতাস"),
+    (("রাত", "চাঁদ", "তারকা", "অন্ধকার"), "night", "রাতের পরিবেশ"),
+    (("সকাল", "সূর্য", "ভোর"), "day", "দিনের আলো"),
+    (("আগুন", "ধোঁয়া", "ধোঁয়া"), "fire", "আগুন/ধোঁয়া"),
+    (("বাজার", "দোকান"), "market", "বাজার"),
+    (("ঘর", "বাড়ি", "বাড়ি", "রান্নাঘর"), "house", "বাড়ি/ঘর"),
+]
+
+def find_character(text: str):
+    for char in sorted(ALL_CHARACTERS, key=lambda item: len(item["name_bn"]), reverse=True):
+        if char["name_bn"] in text:
+            return char
     return None
+
+def detect_terms(text: str, rules):
+    found = []
+    lowered = text.lower()
+    for variants, code, label in rules:
+        if any(term.lower() in lowered for term in variants):
+            found.append({"code": code, "label_bn": label})
+    return found
+
+def parse_dialogues(story: str):
+    rows = []
+    for raw in story.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        match = re.match(r"^([^:：]{1,35})[:：]\s*(.*)$", line)
+        if not match:
+            rows.append({"speaker_label": "বর্ণনা", "text": line, "voice_slot": "friend",
+                         "visual_character": None, "needs_review": True})
+            continue
+        label, spoken = match.group(1).strip(), match.group(2).strip()
+        direct = find_character(label)
+        visual = direct or (find_character(spoken) if label in ("বন্ধু", "বর্ণনাকারী", "Narrator") else None)
+        rows.append({
+            "speaker_label": label, "text": spoken,
+            "voice_slot": direct["voice_slot"] if direct else "friend",
+            "visual_character": visual["id"] if visual else None,
+            "needs_review": visual is None
+        })
+    return rows
 
 @app.get("/", response_class=HTMLResponse)
 def home():
     return (ROOT / "templates" / "index.html").read_text(encoding="utf-8")
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1}
 
 @app.get("/api/characters")
 def characters():
@@ -31,31 +101,46 @@ def characters():
 
 @app.post("/api/parse")
 def parse_story(req: StoryRequest):
-    rows = []
-    for raw in req.story.splitlines():
-        line = raw.strip()
-        if not line:
-            continue
-        match = re.match(r"^([^:：]{1,35})[:：]\s*(.*)$", line)
-        if not match:
-            rows.append({"speaker_label":"বর্ণনা", "text":line, "voice_slot":"friend", "visual_character":None, "needs_review":True})
-            continue
-        label, text = match.group(1).strip(), match.group(2).strip()
-        # Direct labels are preferred. Narrator/friend lines may mention a character who is speaking.
-        direct = find_character(label)
-        visual = direct
-        if direct:
-            voice = direct["voice_slot"]
-        else:
-            voice = "friend"
-            # Example: "বন্ধু: রহিমা চাচী কইলো, ..." — infer the visible speaker.
-            visual = find_character(text)
-        rows.append({
-            "speaker_label": label,
-            "text": text,
-            "voice_slot": voice,
-            "visual_character": visual["id"] if visual else None,
-            "needs_review": visual is None
-        })
-    return {"dialogues": rows, "note":"এটি প্রাথমিক নিয়মভিত্তিক পার্সার। অস্পষ্ট বর্ণনায় দৃশ্যের বক্তা হাতে ঠিক করতে হবে।"}
+    return {"dialogues": parse_dialogues(req.story),
+            "note": "এটি প্রাথমিক নিয়মভিত্তিক পার্সার। অস্পষ্ট বক্তা হাতে যাচাই করতে হবে।"}
 
+@app.post("/api/plan")
+def plan_story(req: StoryRequest):
+    story = req.story.strip()
+    if not story:
+        return {"scenes": [], "dialogues": [], "summary": {"scene_count": 0, "dialogue_count": 0}}
+    dialogues = parse_dialogues(story)
+    # Split on blank lines first; if the story has no paragraph breaks, use each non-empty line.
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", story) if p.strip()]
+    if len(paragraphs) <= 1:
+        paragraphs = [line.strip() for line in story.splitlines() if line.strip()]
+    scenes = []
+    for index, paragraph in enumerate(paragraphs, start=1):
+        chars = []
+        for char in ALL_CHARACTERS:
+            if char["name_bn"] in paragraph and char["id"] not in chars:
+                chars.append(char["id"])
+        actions = detect_terms(paragraph, ACTION_RULES)
+        environment = detect_terms(paragraph, ENV_RULES)
+        scene_dialogues = [d for d in dialogues if d["text"] in paragraph or
+                           (d["speaker_label"] in paragraph and d["text"] in paragraph)]
+        scenes.append({
+            "scene_number": index,
+            "narration": paragraph,
+            "characters": chars,
+            "actions": actions,
+            "environment": environment,
+            "dialogue_count": len(scene_dialogues),
+            "needs_review": not chars or not actions
+        })
+    return {
+        "scenes": scenes,
+        "dialogues": dialogues,
+        "summary": {
+            "scene_count": len(scenes),
+            "dialogue_count": len(dialogues),
+            "characters_found": sorted({c for scene in scenes for c in scene["characters"]}),
+            "scenes_need_review": sum(1 for scene in scenes if scene["needs_review"])
+        },
+        "notice": "এটি প্রথম ধাপের দৃশ্য-পরিকল্পনা। শনাক্ত করা কাজগুলো এখনো ভিডিওতে অ্যানিমেট হয় না; পরের ধাপে স্প্রাইট ও মুভমেন্ট ইঞ্জিন যুক্ত হবে।"
+    }
