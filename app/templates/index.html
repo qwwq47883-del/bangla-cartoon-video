@@ -13,6 +13,7 @@ button{border:0;border-radius:10px;background:#1769aa;color:white;padding:11px 1
 <header><h1>বাংলা 2D কার্টুন মেকার</h1><p>চরিত্র লাইব্রেরি · গল্প বিশ্লেষণ · দৃশ্য ও কাজের পরিকল্পনা</p></header>
 <main>
 <section class="panel"><h2>১. চরিত্র লাইব্রেরি</h2><p class="muted">চরিত্রের রেফারেন্স ছবি এখানে দেখা যাবে। এগুলোকে পরবর্তী ধাপে আলাদা অ্যানিমেশন ফ্রেমে রূপান্তর করা হবে।</p><div id="chars" class="grid">লোড হচ্ছে…</div></section>
+<section class="panel"><h2>চরিত্র অ্যানিমেশন রিগ</h2><p class="muted">প্রতিটি চরিত্রের মাথা, শরীর, হাত, পা ও মুখের আলাদা অংশের তালিকা এবং পরিচয়-অপরিবর্তিত রাখার নিয়ম।</p><div id="rigs" class="muted">রিগের তথ্য লোড হচ্ছে…</div></section>
 <section class="panel"><h2>২. পুরো গল্প একসঙ্গে দিন</h2><p class="muted">প্রতিটি সংলাপ আলাদা লাইনে লিখুন। যেমন: ইয়ামিন: মামা, চলো বাজারে যাই। ফাঁকা লাইন দিলে নতুন দৃশ্যের অনুচ্ছেদ হিসেবে ধরা হবে।</p>
 <textarea id="story" placeholder="এখানে সম্পূর্ণ গল্প ও সংলাপ পেস্ট করুন..."></textarea>
 <button onclick="parseStory()">শুধু সংলাপ যাচাই</button><button class="secondary" onclick="makePlan()">দৃশ্য ও কাজ বিশ্লেষণ</button><button onclick="makeMotionPlan()">অ্যানিমেশন টাইমলাইন তৈরি</button>
@@ -51,5 +52,22 @@ async function makeMotionPlan(){
  }catch(e){status.textContent="টাইমলাইন তৈরি হয়নি। Render-এ নতুন সংস্করণ চালু হলে আবার চেষ্টা করুন।"}
 }
 
+
+async function loadRigs(){
+ try{
+  const r=await fetch("/api/rigs"); if(!r.ok)throw new Error("API");
+  const d=await r.json();
+  document.getElementById("rigs").innerHTML=d.rigs.map(g=>
+   '<div class="scene"><h3>'+esc(g.display_name)+'</h3>'+
+   '<div><b>আলাদা অংশ:</b> '+g.parts_required.map(esc).join(', ')+'</div>'+
+   '<div><b>জয়েন্ট:</b> '+g.pivot_points.map(esc).join(', ')+'</div>'+
+   '<div class="tag">পরিচয় ও পোশাক অপরিবর্তিত থাকবে</div>'+
+   '<div class="warn">অবস্থা: ছবি থেকে আলাদা স্প্রাইট কাটিং এখনো বাকি</div>'+
+   (g.reference_note?'<div class="warn">'+esc(g.reference_note)+'</div>':'')+
+   '</div>').join('');
+ }catch(e){document.getElementById("rigs").textContent="রিগের তথ্য লোড করা যায়নি।"}
+}
+
 load();
+loadRigs();
 </script></body></html>
