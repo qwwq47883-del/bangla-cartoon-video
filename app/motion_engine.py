@@ -178,6 +178,10 @@ ENVIRONMENT_MOTIONS = {
     "animals": {"loop": True, "duration_ms": 1300, "effect": "animal_idle_or_walk"},
     "trees": {"loop": True, "duration_ms": 2200, "effect": "tree_sway"},
     "fire": {"loop": True, "duration_ms": 700, "effect": "fire_and_smoke"},
+    "night": {"loop": True, "duration_ms": 16000, "effect": "night_sky"},
+    "day": {"loop": True, "duration_ms": 12000, "effect": "daylight"},
+    "market": {"loop": True, "duration_ms": 6000, "effect": "market_activity"},
+    "house": {"loop": True, "duration_ms": 8000, "effect": "village_house"},
 }
 
 def build_motion_plan(scenes: list[dict]) -> dict:
