@@ -16,11 +16,13 @@ try:
     from .animation_engine import sample_animation, animation_catalog
     from .environment_engine import render_environment, environment_catalog
     from .speech_engine import generate_story_audio, build_lip_sync, infer_emotion
+    from .video_engine import render_story_video
 except ImportError:  # support running from inside the app directory
     from motion_engine import build_motion_plan
     from animation_engine import sample_animation, animation_catalog
     from environment_engine import render_environment, environment_catalog
     from speech_engine import generate_story_audio, build_lip_sync, infer_emotion
+    from video_engine import render_story_video
 
 ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Bangla 2D Cartoon Maker")
@@ -47,6 +49,11 @@ class SpeechGenerateRequest(BaseModel):
     voice_ids: dict[str, str]
     api_key: str | None = None
     model: str = "s2.1-pro-free"
+
+class VideoRenderRequest(BaseModel):
+    story: str
+    audio_id: str | None = None
+    duration_seconds: int | None = None
 
 ALL_CHARACTERS = REGISTRY["main_characters"] + REGISTRY["supporting_characters"]
 
@@ -146,7 +153,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "speech_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue"]}
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "optional_voice_audio_mux"]}
 
 @app.get("/api/characters")
 def characters():
@@ -389,3 +396,41 @@ def get_speech_audio(audio_id: str):
     if not path.is_file():
         raise HTTPException(status_code=404, detail="অডিওটি সার্ভারে আর পাওয়া যাচ্ছে না। আবার তৈরি করুন।")
     return FileResponse(path, media_type="audio/wav", filename="bangla-cartoon-voice.wav")
+
+
+@app.post("/api/video/render")
+def render_video(req: VideoRenderRequest):
+    """Render a downloadable MP4 animatic from the story and optional generated audio."""
+    story = req.story.strip()
+    if not story:
+        raise HTTPException(status_code=422, detail="আগে সম্পূর্ণ গল্প দিন।")
+    if len(story) > 120000:
+        raise HTTPException(status_code=413, detail="গল্পটি অনেক বড়; ১,২০,০০০ অক্ষরের মধ্যে দিন।")
+    audio_path = None
+    if req.audio_id:
+        if not re.fullmatch(r"[0-9a-f]{32}", req.audio_id):
+            raise HTTPException(status_code=422, detail="অডিও আইডি সঠিক নয়।")
+        candidate = Path("/tmp/bangla-cartoon-audio") / f"{req.audio_id}.wav"
+        if not candidate.is_file():
+            raise HTTPException(status_code=404, detail="এই অডিওটি সার্ভারে পাওয়া যায়নি। আগে আবার ভয়েস তৈরি করুন।")
+        audio_path = str(candidate)
+    planned = plan_story(StoryRequest(story=story))
+    if not planned.get("scenes"):
+        raise HTTPException(status_code=422, detail="গল্প থেকে কোনো দৃশ্য তৈরি হয়নি।")
+    try:
+        result = render_story_video(planned["scenes"], audio_path, req.duration_seconds)
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"ভিডিও রেন্ডার ব্যর্থ: {exc}")
+    return result
+
+
+@app.get("/api/video/download/{video_id}")
+def download_video(video_id: str):
+    if not re.fullmatch(r"[0-9a-f]{32}", video_id):
+        raise HTTPException(status_code=404, detail="ভিডিও পাওয়া যায়নি।")
+    path = Path("/tmp/bangla-cartoon-renders") / f"{video_id}.mp4"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="ভিডিওটি সার্ভারে আর নেই। আবার তৈরি করুন।")
+    return FileResponse(path, media_type="video/mp4", filename="bangla_cartoon_story.mp4")
