@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "coordinate_space": "normalized_0_to_1",
   "rigs": [
     {
@@ -8,37 +8,696 @@
       "reference": "cartoon_character_library_v1/01_Main_Characters/Yamin/Yamin_Original_Reference.png",
       "animation_sheet": "cartoon_character_library_v1/01_Main_Characters/Yamin/Yamin_Animation_Reference_Sheet.png",
       "identity_lock": true,
-      "parts_required": ["head", "hair", "torso", "left_upper_arm", "left_forearm", "right_upper_arm", "right_forearm", "left_thigh", "left_shin", "right_thigh", "right_shin", "left_foot", "right_foot", "eyes", "mouth"],
-      "pivot_points": ["neck", "left_shoulder", "right_shoulder", "left_elbow", "right_elbow", "left_hip", "right_hip", "left_knee", "right_knee"],
-      "anchors": {},
-      "rig_status": "awaiting_sprite_segmentation"
+      "parts_required": [
+        "head",
+        "hair",
+        "torso",
+        "left_upper_arm",
+        "left_forearm",
+        "right_upper_arm",
+        "right_forearm",
+        "left_thigh",
+        "left_shin",
+        "right_thigh",
+        "right_shin",
+        "left_foot",
+        "right_foot",
+        "eyes",
+        "mouth"
+      ],
+      "pivot_points": [
+        "neck",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee"
+      ],
+      "anchors": {
+        "hip_center": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "shoulder_center": {
+          "x": 0.5,
+          "y": 0.385
+        },
+        "face_center": {
+          "x": 0.5,
+          "y": 0.255
+        },
+        "face_lower": {
+          "x": 0.5,
+          "y": 0.285
+        },
+        "hair_top": {
+          "x": 0.5,
+          "y": 0.17
+        }
+      },
+      "rig_status": "skeletal_template_ready_sprite_alignment_required",
+      "root": {
+        "x": 0.5,
+        "y": 0.62
+      },
+      "bones": [
+        {
+          "name": "torso",
+          "parent": null,
+          "part": "torso",
+          "length": 0.235,
+          "angle": -90,
+          "pivot": "hip_center",
+          "limits": [
+            -105,
+            -75
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "torso",
+          "part": "neck",
+          "length": 0.035,
+          "angle": 0,
+          "pivot": "shoulder_center",
+          "limits": [
+            -35,
+            35
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "part": "head",
+          "length": 0.105,
+          "angle": 0,
+          "pivot": "neck",
+          "limits": [
+            -25,
+            25
+          ]
+        },
+        {
+          "name": "left_upper_arm",
+          "parent": "torso",
+          "part": "left_upper_arm",
+          "length": 0.115,
+          "angle": -120,
+          "pivot": "left_shoulder",
+          "limits": [
+            -165,
+            35
+          ]
+        },
+        {
+          "name": "left_forearm",
+          "parent": "left_upper_arm",
+          "part": "left_forearm",
+          "length": 0.105,
+          "angle": 15,
+          "pivot": "left_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "right_upper_arm",
+          "parent": "torso",
+          "part": "right_upper_arm",
+          "length": 0.115,
+          "angle": 120,
+          "pivot": "right_shoulder",
+          "limits": [
+            -35,
+            165
+          ]
+        },
+        {
+          "name": "right_forearm",
+          "parent": "right_upper_arm",
+          "part": "right_forearm",
+          "length": 0.105,
+          "angle": -15,
+          "pivot": "right_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "left_thigh",
+          "parent": null,
+          "part": "left_thigh",
+          "length": 0.155,
+          "angle": 105,
+          "pivot": "left_hip",
+          "limits": [
+            55,
+            145
+          ]
+        },
+        {
+          "name": "left_shin",
+          "parent": "left_thigh",
+          "part": "left_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "left_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "left_foot",
+          "parent": "left_shin",
+          "part": "left_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "left_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        },
+        {
+          "name": "right_thigh",
+          "parent": null,
+          "part": "right_thigh",
+          "length": 0.155,
+          "angle": 75,
+          "pivot": "right_hip",
+          "limits": [
+            35,
+            125
+          ]
+        },
+        {
+          "name": "right_shin",
+          "parent": "right_thigh",
+          "part": "right_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "right_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "right_foot",
+          "parent": "right_shin",
+          "part": "right_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "right_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        }
+      ],
+      "calibration_status": "provisional_sprite_alignment_required",
+      "bone_count": 13,
+      "rig_notes": [
+        "এই bone lengths ও anchors প্রাথমিক normalized অনুপাত; আসল character sprite-এ pixel-level alignment এখনো করা হয়নি।",
+        "মাথা, হাত, পা ও শরীরের পৃথক transparent sprite না থাকলে এই rig সরাসরি character artwork deform করবে না।",
+        "পরিচয়, মুখ, চুল, পোশাক ও রং পরিবর্তন করা যাবে না।"
+      ]
     },
     {
       "character_id": "faisal",
       "display_name": "ফয়সাল মামা",
       "animation_sheet": "cartoon_character_library_v1/01_Main_Characters/Faisal_Mama/Faisal_Mama_Animation_Reference_Sheet.png",
       "identity_lock": true,
-      "parts_required": ["head", "hair", "torso", "left_upper_arm", "left_forearm", "right_upper_arm", "right_forearm", "left_thigh", "left_shin", "right_thigh", "right_shin", "left_foot", "right_foot", "eyes", "mouth"],
-      "pivot_points": ["neck", "left_shoulder", "right_shoulder", "left_elbow", "right_elbow", "left_hip", "right_hip", "left_knee", "right_knee"],
-      "anchors": {},
-      "rig_status": "awaiting_sprite_segmentation",
-      "reference_note": "Temporary character reference; verify against user's final Faisal reference before cutting or altering."
+      "parts_required": [
+        "head",
+        "hair",
+        "torso",
+        "left_upper_arm",
+        "left_forearm",
+        "right_upper_arm",
+        "right_forearm",
+        "left_thigh",
+        "left_shin",
+        "right_thigh",
+        "right_shin",
+        "left_foot",
+        "right_foot",
+        "eyes",
+        "mouth"
+      ],
+      "pivot_points": [
+        "neck",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee"
+      ],
+      "anchors": {
+        "hip_center": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "shoulder_center": {
+          "x": 0.5,
+          "y": 0.385
+        },
+        "face_center": {
+          "x": 0.5,
+          "y": 0.255
+        },
+        "face_lower": {
+          "x": 0.5,
+          "y": 0.285
+        },
+        "hair_top": {
+          "x": 0.5,
+          "y": 0.17
+        }
+      },
+      "rig_status": "skeletal_template_ready_sprite_alignment_required",
+      "reference_note": "Temporary character reference; verify against user's final Faisal reference before cutting or altering.",
+      "root": {
+        "x": 0.5,
+        "y": 0.62
+      },
+      "bones": [
+        {
+          "name": "torso",
+          "parent": null,
+          "part": "torso",
+          "length": 0.2444,
+          "angle": -90,
+          "pivot": "hip_center",
+          "limits": [
+            -105,
+            -75
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "torso",
+          "part": "neck",
+          "length": 0.0364,
+          "angle": 0,
+          "pivot": "shoulder_center",
+          "limits": [
+            -35,
+            35
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "part": "head",
+          "length": 0.1092,
+          "angle": 0,
+          "pivot": "neck",
+          "limits": [
+            -25,
+            25
+          ]
+        },
+        {
+          "name": "left_upper_arm",
+          "parent": "torso",
+          "part": "left_upper_arm",
+          "length": 0.1196,
+          "angle": -120,
+          "pivot": "left_shoulder",
+          "limits": [
+            -165,
+            35
+          ]
+        },
+        {
+          "name": "left_forearm",
+          "parent": "left_upper_arm",
+          "part": "left_forearm",
+          "length": 0.1092,
+          "angle": 15,
+          "pivot": "left_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "right_upper_arm",
+          "parent": "torso",
+          "part": "right_upper_arm",
+          "length": 0.1196,
+          "angle": 120,
+          "pivot": "right_shoulder",
+          "limits": [
+            -35,
+            165
+          ]
+        },
+        {
+          "name": "right_forearm",
+          "parent": "right_upper_arm",
+          "part": "right_forearm",
+          "length": 0.1092,
+          "angle": -15,
+          "pivot": "right_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "left_thigh",
+          "parent": null,
+          "part": "left_thigh",
+          "length": 0.1612,
+          "angle": 105,
+          "pivot": "left_hip",
+          "limits": [
+            55,
+            145
+          ]
+        },
+        {
+          "name": "left_shin",
+          "parent": "left_thigh",
+          "part": "left_shin",
+          "length": 0.1508,
+          "angle": 0,
+          "pivot": "left_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "left_foot",
+          "parent": "left_shin",
+          "part": "left_foot",
+          "length": 0.0572,
+          "angle": 90,
+          "pivot": "left_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        },
+        {
+          "name": "right_thigh",
+          "parent": null,
+          "part": "right_thigh",
+          "length": 0.1612,
+          "angle": 75,
+          "pivot": "right_hip",
+          "limits": [
+            35,
+            125
+          ]
+        },
+        {
+          "name": "right_shin",
+          "parent": "right_thigh",
+          "part": "right_shin",
+          "length": 0.1508,
+          "angle": 0,
+          "pivot": "right_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "right_foot",
+          "parent": "right_shin",
+          "part": "right_foot",
+          "length": 0.0572,
+          "angle": 90,
+          "pivot": "right_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        }
+      ],
+      "calibration_status": "provisional_sprite_alignment_required",
+      "bone_count": 13,
+      "rig_notes": [
+        "এই bone lengths ও anchors প্রাথমিক normalized অনুপাত; আসল character sprite-এ pixel-level alignment এখনো করা হয়নি।",
+        "মাথা, হাত, পা ও শরীরের পৃথক transparent sprite না থাকলে এই rig সরাসরি character artwork deform করবে না।",
+        "পরিচয়, মুখ, চুল, পোশাক ও রং পরিবর্তন করা যাবে না।"
+      ]
     },
     {
       "character_id": "sharmin",
       "display_name": "শারমিন",
       "animation_sheet": "cartoon_character_library_v1/01_Main_Characters/Sharmin/Sharmin_Animation_Reference_Sheet.png",
       "identity_lock": true,
-      "parts_required": ["head", "hair_and_braid", "torso", "left_upper_arm", "left_forearm", "right_upper_arm", "right_forearm", "left_thigh", "left_shin", "right_thigh", "right_shin", "left_foot", "right_foot", "eyes", "mouth", "dupatta"],
-      "pivot_points": ["neck", "left_shoulder", "right_shoulder", "left_elbow", "right_elbow", "left_hip", "right_hip", "left_knee", "right_knee"],
-      "anchors": {},
-      "rig_status": "awaiting_sprite_segmentation"
+      "parts_required": [
+        "head",
+        "hair_and_braid",
+        "torso",
+        "left_upper_arm",
+        "left_forearm",
+        "right_upper_arm",
+        "right_forearm",
+        "left_thigh",
+        "left_shin",
+        "right_thigh",
+        "right_shin",
+        "left_foot",
+        "right_foot",
+        "eyes",
+        "mouth",
+        "dupatta"
+      ],
+      "pivot_points": [
+        "neck",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee"
+      ],
+      "anchors": {
+        "hip_center": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "shoulder_center": {
+          "x": 0.5,
+          "y": 0.385
+        },
+        "face_center": {
+          "x": 0.5,
+          "y": 0.255
+        },
+        "face_lower": {
+          "x": 0.5,
+          "y": 0.285
+        },
+        "hair_top": {
+          "x": 0.5,
+          "y": 0.17
+        },
+        "braid_root": {
+          "x": 0.57,
+          "y": 0.27
+        },
+        "shoulder_drape": {
+          "x": 0.56,
+          "y": 0.4
+        }
+      },
+      "rig_status": "skeletal_template_ready_sprite_alignment_required",
+      "root": {
+        "x": 0.5,
+        "y": 0.62
+      },
+      "bones": [
+        {
+          "name": "torso",
+          "parent": null,
+          "part": "torso",
+          "length": 0.2303,
+          "angle": -90,
+          "pivot": "hip_center",
+          "limits": [
+            -105,
+            -75
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "torso",
+          "part": "neck",
+          "length": 0.0343,
+          "angle": 0,
+          "pivot": "shoulder_center",
+          "limits": [
+            -35,
+            35
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "part": "head",
+          "length": 0.1029,
+          "angle": 0,
+          "pivot": "neck",
+          "limits": [
+            -25,
+            25
+          ]
+        },
+        {
+          "name": "left_upper_arm",
+          "parent": "torso",
+          "part": "left_upper_arm",
+          "length": 0.1127,
+          "angle": -120,
+          "pivot": "left_shoulder",
+          "limits": [
+            -165,
+            35
+          ]
+        },
+        {
+          "name": "left_forearm",
+          "parent": "left_upper_arm",
+          "part": "left_forearm",
+          "length": 0.1029,
+          "angle": 15,
+          "pivot": "left_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "right_upper_arm",
+          "parent": "torso",
+          "part": "right_upper_arm",
+          "length": 0.1127,
+          "angle": 120,
+          "pivot": "right_shoulder",
+          "limits": [
+            -35,
+            165
+          ]
+        },
+        {
+          "name": "right_forearm",
+          "parent": "right_upper_arm",
+          "part": "right_forearm",
+          "length": 0.1029,
+          "angle": -15,
+          "pivot": "right_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "left_thigh",
+          "parent": null,
+          "part": "left_thigh",
+          "length": 0.1519,
+          "angle": 105,
+          "pivot": "left_hip",
+          "limits": [
+            55,
+            145
+          ]
+        },
+        {
+          "name": "left_shin",
+          "parent": "left_thigh",
+          "part": "left_shin",
+          "length": 0.1421,
+          "angle": 0,
+          "pivot": "left_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "left_foot",
+          "parent": "left_shin",
+          "part": "left_foot",
+          "length": 0.0539,
+          "angle": 90,
+          "pivot": "left_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        },
+        {
+          "name": "right_thigh",
+          "parent": null,
+          "part": "right_thigh",
+          "length": 0.1519,
+          "angle": 75,
+          "pivot": "right_hip",
+          "limits": [
+            35,
+            125
+          ]
+        },
+        {
+          "name": "right_shin",
+          "parent": "right_thigh",
+          "part": "right_shin",
+          "length": 0.1421,
+          "angle": 0,
+          "pivot": "right_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "right_foot",
+          "parent": "right_shin",
+          "part": "right_foot",
+          "length": 0.0539,
+          "angle": 90,
+          "pivot": "right_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        }
+      ],
+      "calibration_status": "provisional_sprite_alignment_required",
+      "bone_count": 13,
+      "rig_notes": [
+        "এই bone lengths ও anchors প্রাথমিক normalized অনুপাত; আসল character sprite-এ pixel-level alignment এখনো করা হয়নি।",
+        "মাথা, হাত, পা ও শরীরের পৃথক transparent sprite না থাকলে এই rig সরাসরি character artwork deform করবে না।",
+        "পরিচয়, মুখ, চুল, পোশাক ও রং পরিবর্তন করা যাবে না।"
+      ]
     }
   ],
   "rules": [
     "Never redraw, recolor, resize individual facial features, or redesign the approved character.",
     "Keep the head, hair, clothes, body proportions, and colors consistent across every pose.",
     "Split only at natural joints; preserve overlap masks to avoid visible gaps.",
-    "Use the original reference as the identity source and the animation sheet only as a pose guide."
-  ]
+    "Use the original reference as the identity source and the animation sheet only as a pose guide.",
+    "Use the same skeleton topology for every pose; change joint angles, never redraw character identity."
+  ],
+  "pose_solver": "forward_kinematics"
 }
