@@ -49,7 +49,7 @@ async function loadEnvironmentLibrary(){
  try{
   const r=await fetch("/api/environment/catalog");
   const d=await r.json();
-  holder.innerHTML=d.effects.map(e=>'<button class="secondary" onclick="previewEnvironment(\\''+esc(e.code)+'\\',\\''+esc(e.label_bn)+'\\')">'+esc(e.label_bn)+'</button>').join("");
+  holder.innerHTML=d.effects.map(e=>'<button class="secondary" onclick="previewEnvironment(&quot;'+esc(e.code)+'&quot;,&quot;'+esc(e.label_bn)+'&quot;)">'+esc(e.label_bn)+'</button>').join("");
  }catch(e){holder.textContent="পরিবেশের তালিকা লোড করা যায়নি।"}
 }
 function previewEnvironment(code,label){
@@ -189,7 +189,7 @@ async function loadRigs(){
    '<div id="rigPreview-'+esc(g.character_id)+'" class="status muted">পোজ প্রিভিউ লোড হয়নি।</div>'+
    '<div class="muted"><b>সময়ভিত্তিক অ্যানিমেশন:</b> হাঁটা, দৌড়, বসা, দাঁড়ানো, ডানে-বামে তাকানো, ঘোরা, হাত নাড়া, হাসি, কান্না, রাগ, ভয়, অবাক হওয়া ও ঘুম।</div>'+
    '<div>'+['walk','run','sit','stand','look_left','look_right','turn','gesture','laugh','cry','shout','whisper','happy','angry','scared','surprised','sleep','play','action'].map(a=>
-    '<button onclick="startAnimation(\\''+esc(g.character_id)+'\\',\\''+a+'\\')">'+a+'</button>'
+    '<button onclick="startAnimation(&quot;'+esc(g.character_id)+'&quot;,&quot;'+a+'&quot;)">'+a+'</button>'
    ).join('')+'</div>'+
    '<div>'+['neutral','wave','walk_left','walk_right','sit','look_left','look_right','point'].map(p=>
     '<button class="secondary" onclick="previewRig(\''+esc(g.character_id)+'\',\''+p+'\')">'+p+'</button>'
