@@ -7,7 +7,10 @@ from __future__ import annotations
 
 import copy
 
-from .rig_engine import solve_character_pose
+try:
+    from .rig_engine import solve_character_pose
+except ImportError:
+    from rig_engine import solve_character_pose
 
 # Values are additive local bone-angle offsets (degrees) plus root translation
 # in normalized canvas coordinates. Every clip starts and ends at a stable pose.
