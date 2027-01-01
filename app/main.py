@@ -4,7 +4,7 @@ import re
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 try:
     from .sprite_engine import build_sprite_library
     from .rig_engine import solve_character_pose, validate_rig, POSES
@@ -31,7 +31,7 @@ REGISTRY = json.loads((ROOT / "characters.json").read_text(encoding="utf-8"))
 RIGS = json.loads((ROOT / "rigs" / "character_rigs.json").read_text(encoding="utf-8"))
 
 class StoryRequest(BaseModel):
-    story: str
+    story: str = Field(max_length=120000)
 
 class RigPoseRequest(BaseModel):
     character_id: str
@@ -51,9 +51,9 @@ class SpeechGenerateRequest(BaseModel):
     model: str = "s2.1-pro-free"
 
 class VideoRenderRequest(BaseModel):
-    story: str
-    audio_id: str | None = None
-    duration_seconds: int | None = None
+    story: str = Field(max_length=120000)
+    audio_id: str | None = Field(default=None, max_length=32)
+    duration_seconds: int | None = Field(default=None, ge=8, le=300)
 
 ALL_CHARACTERS = REGISTRY["main_characters"] + REGISTRY["supporting_characters"]
 
@@ -153,7 +153,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "optional_voice_audio_mux"]}
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "optional_voice_audio_mux"], "render_capabilities": {"mp4": "animated_environment_and_caption_animatic", "character_art_animation": false, "artwork_lip_sync": false, "sprite_part_alignment": false}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
 
 @app.get("/api/characters")
 def characters():
@@ -227,7 +227,7 @@ def plan_story(req: StoryRequest):
             "characters_found": sorted({c for scene in scenes for c in scene["characters"]}),
             "scenes_need_review": sum(1 for scene in scenes if scene["needs_review"])
         },
-        "notice": "এটি প্রথম ধাপের দৃশ্য-পরিকল্পনা। শনাক্ত করা কাজগুলো এখনো ভিডিওতে অ্যানিমেট হয় না; পরের ধাপে স্প্রাইট ও মুভমেন্ট ইঞ্জিন যুক্ত হবে।"
+        "notice": "দৃশ্য, সংলাপ, চরিত্র ও পরিবেশ শনাক্ত করার প্রাথমিক পরিকল্পনা। এই পরিকল্পনার সব চরিত্র-অ্যাকশন এখনো MP4-তে আঁকা বা অ্যানিমেট হয় না।"
     }
 
 
