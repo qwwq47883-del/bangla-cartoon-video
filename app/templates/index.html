@@ -76,7 +76,7 @@ async function makeMotionPlan(){
    '<p><b>মোট দৃশ্য:</b> '+d.summary.scene_count+' &nbsp; <b>মুভমেন্ট টাইমলাইন:</b> '+scenes.length+'</p>'+
    scenes.map(s=>'<div class="scene"><h3>দৃশ্য '+s.scene_number+'</h3>'+
     '<div><b>চরিত্রের মুভমেন্ট:</b> '+(s.character_motions.length?s.character_motions.map(m=>esc(m.label_bn)+' ('+esc(m.action)+', '+m.duration_ms+' ms)').join(' · '):'এই দৃশ্যে কোনো নির্দিষ্ট চরিত্রের মুভমেন্ট শনাক্ত হয়নি')+'</div>'+
-    '<div><b>পরিবেশের অ্যানিমেশন:</b> '+(s.environment_motions.length?s.environment_motions.map(e=>esc(e.label_bn)+' — '+esc(e.effect)).join(' · '):'বিশেষ পরিবেশগত মুভমেন্ট নেই')+'</div>'+
+    '<div><b>পরিবেশের অ্যানিমেশন:</b> '+(s.environment_motions.length?s.environment_motions.map(e=>esc(e.label_bn)+' — '+esc(e.effect)+' <button class="secondary" onclick="previewEnvironment(&quot;'+esc(e.preview_code)+'&quot;,&quot;'+esc(e.label_bn)+'&quot;)">প্রিভিউ</button>').join(' · '):'বিশেষ পরিবেশগত মুভমেন্ট নেই')+'</div>'+
     '<div class="tag">'+(s.requires_sprite_rig?'চরিত্রের স্প্রাইট-রিগ প্রয়োজন':'পরিবেশ/স্থির দৃশ্য')+'</div>'+
     '<div class="warn">এখনো রেন্ডার-রেডি নয় — আসল স্প্রাইট-রিগ যুক্ত করতে হবে</div></div>').join('');
   status.textContent=d.motion_plan.notice;
