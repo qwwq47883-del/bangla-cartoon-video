@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Bangla 2D Cartoon Maker")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 REGISTRY = json.loads((ROOT / "characters.json").read_text(encoding="utf-8"))
+RIGS = json.loads((ROOT / "rigs" / "character_rigs.json").read_text(encoding="utf-8"))
 
 class StoryRequest(BaseModel):
     story: str
@@ -156,3 +157,9 @@ def motion_plan(req: StoryRequest):
         "summary": planned["summary"],
         "motion_plan": motion,
     }
+
+
+@app.get("/api/rigs")
+def character_rigs():
+    """Describe the identity-locked rigs and their required sprite parts."""
+    return RIGS
