@@ -14,6 +14,13 @@ button{border:0;border-radius:10px;background:#1769aa;color:white;padding:11px 1
 <main>
 <section class="panel"><h2>১. চরিত্র লাইব্রেরি</h2><p class="muted">চরিত্রের রেফারেন্স ছবি এখানে দেখা যাবে। এগুলোকে পরবর্তী ধাপে আলাদা অ্যানিমেশন ফ্রেমে রূপান্তর করা হবে।</p><div id="chars" class="grid">লোড হচ্ছে…</div></section>
 <section class="panel"><h2>চরিত্র অ্যানিমেশন রিগ</h2><p class="muted">প্রতিটি চরিত্রের মাথা, শরীর, হাত, পা ও মুখের আলাদা অংশের তালিকা এবং পরিচয়-অপরিবর্তিত রাখার নিয়ম।</p><div id="rigs" class="muted">রিগের তথ্য লোড হচ্ছে…</div></section>
+<section class="panel"><h2>স্প্রাইট লাইব্রেরি তৈরি</h2>
+<p class="muted">রিপোজিটরিতে থাকা চরিত্রের সবুজ ব্যাকগ্রাউন্ডের অ্যানিমেশন শিট থেকে আলাদা আলাদা দৃশ্যমান পোজ/অংশ স্বচ্ছ PNG হিসেবে বের করবে। আসল রেফারেন্সের রং ও নকশা বদলাবে না।</p>
+<button onclick="buildSprites()">লাইব্রেরির শিট থেকে স্প্রাইট তৈরি</button>
+<a id="spriteDownload" href="/api/sprites/download" style="display:none;margin-left:8px">ZIP ডাউনলোড</a>
+<div id="spriteStatus" class="status muted">এখনো স্প্রাইট তৈরি হয়নি।</div>
+<div id="spriteResults" class="grid"></div>
+</section>
 <section class="panel"><h2>২. পুরো গল্প একসঙ্গে দিন</h2><p class="muted">প্রতিটি সংলাপ আলাদা লাইনে লিখুন। যেমন: ইয়ামিন: মামা, চলো বাজারে যাই। ফাঁকা লাইন দিলে নতুন দৃশ্যের অনুচ্ছেদ হিসেবে ধরা হবে।</p>
 <textarea id="story" placeholder="এখানে সম্পূর্ণ গল্প ও সংলাপ পেস্ট করুন..."></textarea>
 <button onclick="parseStory()">শুধু সংলাপ যাচাই</button><button class="secondary" onclick="makePlan()">দৃশ্য ও কাজ বিশ্লেষণ</button><button onclick="makeMotionPlan()">অ্যানিমেশন টাইমলাইন তৈরি</button>
@@ -52,6 +59,31 @@ async function makeMotionPlan(){
  }catch(e){status.textContent="টাইমলাইন তৈরি হয়নি। Render-এ নতুন সংস্করণ চালু হলে আবার চেষ্টা করুন।"}
 }
 
+
+async function buildSprites(){
+ const status=document.getElementById("spriteStatus");
+ const results=document.getElementById("spriteResults");
+ const link=document.getElementById("spriteDownload");
+ status.textContent="চরিত্রের শিট পরীক্ষা করে স্প্রাইট তৈরি হচ্ছে…";
+ results.innerHTML="";
+ link.style.display="none";
+ try{
+  const r=await fetch("/api/sprites/segment-library",{method:"POST"});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.detail||"স্প্রাইট তৈরি ব্যর্থ");
+  status.textContent="মোট "+d.total_sprites+"টি আলাদা ছবি পাওয়া গেছে। "+d.errors.length+"টি শিটে সমস্যা হয়েছে।";
+  link.style.display="inline";
+  results.innerHTML=d.results.map(item=>
+   '<div class="char"><b>'+esc(item.display_name)+'</b><div class="muted">'+item.sprite_count+'টি স্প্রাইট</div>'+
+   item.sprites.slice(0,4).map(s=>'<img src="'+esc(s.url)+'" alt="sprite" style="width:100%;height:110px;object-fit:contain;background:#e9eef2;margin-top:5px">').join('')+
+   '<div class="muted">প্রথম ৪টি প্রিভিউ দেখানো হয়েছে</div></div>'
+  ).join("");
+  if(d.errors.length){
+   status.innerHTML+='<div class="warn">'+d.errors.map(e=>esc(e.display_name)+': '+esc(e.error)).join('<br>')+'</div>';
+  }
+  status.innerHTML+='<div class="warn">'+d.limitations.map(esc).join('<br>')+'</div>';
+ }catch(e){status.textContent="স্প্রাইট তৈরি হয়নি: "+e.message}
+}
 
 async function loadRigs(){
  try{
