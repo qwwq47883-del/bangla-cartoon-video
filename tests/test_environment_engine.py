@@ -43,11 +43,8 @@ class EnvironmentAnimationTests(unittest.TestCase):
             with self.subTest(effect=effect):
                 planned = plan_story(StoryRequest(story=story))
                 motion = build_motion_plan(planned["scenes"])
-                self.assertTrue(any(x["effect"] == effect or
-                                    (effect == "night" and x["effect"] == "night_sky") or
-                                    (effect == "day" and x["effect"] == "daylight") or
-                                    (effect == "market" and x["effect"] == "market_activity") or
-                                    (effect == "house" and x["effect"] == "village_house")
+                self.assertTrue(any(x["preview_code"] == effect and
+                                    x["preview_endpoint"] == "/api/environment/preview/" + effect
                                     for x in motion["scenes"][0]["environment_motions"]))
 
 
