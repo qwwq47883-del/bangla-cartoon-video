@@ -40,11 +40,11 @@ POSES = {
 # in screen coordinates (positive Y points down).
 BASE_BONES = [
     {"name":"torso", "parent":None, "part":"torso", "length":0.235, "angle":-90, "pivot":"hip_center", "limits":[-105,-75]},
-    {"name":"neck", "parent":"torso", "part":"neck", "length":0.035, "angle":-90, "pivot":"shoulder_center", "limits":[-35,35]},
-    {"name":"head", "parent":"neck", "part":"head", "length":0.105, "angle":-90, "pivot":"neck", "limits":[-25,25]},
-    {"name":"left_upper_arm", "parent":"torso", "part":"left_upper_arm", "length":0.115, "angle":150, "pivot":"left_shoulder", "limits":[-165,35]},
+    {"name":"neck", "parent":"torso", "part":"neck", "length":0.035, "angle":0, "pivot":"shoulder_center", "limits":[-35,35]},
+    {"name":"head", "parent":"neck", "part":"head", "length":0.105, "angle":0, "pivot":"neck", "limits":[-25,25]},
+    {"name":"left_upper_arm", "parent":"torso", "part":"left_upper_arm", "length":0.115, "angle":-120, "pivot":"left_shoulder", "limits":[-165,35]},
     {"name":"left_forearm", "parent":"left_upper_arm", "part":"left_forearm", "length":0.105, "angle":15, "pivot":"left_elbow", "limits":[-145,145]},
-    {"name":"right_upper_arm", "parent":"torso", "part":"right_upper_arm", "length":0.115, "angle":30, "pivot":"right_shoulder", "limits":[-35,165]},
+    {"name":"right_upper_arm", "parent":"torso", "part":"right_upper_arm", "length":0.115, "angle":120, "pivot":"right_shoulder", "limits":[-35,165]},
     {"name":"right_forearm", "parent":"right_upper_arm", "part":"right_forearm", "length":0.105, "angle":-15, "pivot":"right_elbow", "limits":[-145,145]},
     {"name":"left_thigh", "parent":None, "part":"left_thigh", "length":0.155, "angle":105, "pivot":"left_hip", "limits":[55,145]},
     {"name":"left_shin", "parent":"left_thigh", "part":"left_shin", "length":0.145, "angle":0, "pivot":"left_knee", "limits":[-5,155]},
