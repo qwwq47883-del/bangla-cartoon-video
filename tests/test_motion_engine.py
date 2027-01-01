@@ -17,7 +17,7 @@ class MotionPlanIntegrationTests(unittest.TestCase):
         self.assertFalse(motion["scenes"][0]["render_ready"])
 
     def test_non_motion_scene_has_no_character_clip(self):
-        plan = plan_story(StoryRequest(story="ইয়ামিন বাড়িতে দাঁড়িয়ে ছিল।"))
+        plan = plan_story(StoryRequest(story="ইয়ামিন ঘরে ছিল।"))
         motion = build_motion_plan(plan["scenes"])
         self.assertEqual(motion["scenes"][0]["character_motions"], [])
 
