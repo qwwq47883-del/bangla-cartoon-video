@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from motion_engine import build_motion_plan
 
 ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Bangla 2D Cartoon Maker")
@@ -143,4 +144,15 @@ def plan_story(req: StoryRequest):
             "scenes_need_review": sum(1 for scene in scenes if scene["needs_review"])
         },
         "notice": "এটি প্রথম ধাপের দৃশ্য-পরিকল্পনা। শনাক্ত করা কাজগুলো এখনো ভিডিওতে অ্যানিমেট হয় না; পরের ধাপে স্প্রাইট ও মুভমেন্ট ইঞ্জিন যুক্ত হবে।"
+    }
+
+
+@app.post("/api/motion-plan")
+def motion_plan(req: StoryRequest):
+    """Return rig-independent motion timelines for the detected story scenes."""
+    planned = plan_story(req)
+    motion = build_motion_plan(planned["scenes"])
+    return {
+        "summary": planned["summary"],
+        "motion_plan": motion,
     }
