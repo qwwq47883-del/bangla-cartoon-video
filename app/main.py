@@ -13,8 +13,10 @@ except ImportError:
     from rig_engine import solve_character_pose, validate_rig, POSES
 try:
     from .motion_engine import build_motion_plan
+    from .animation_engine import sample_animation, animation_catalog
 except ImportError:  # support running from inside the app directory
     from motion_engine import build_motion_plan
+    from animation_engine import sample_animation, animation_catalog
 
 ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Bangla 2D Cartoon Maker")
@@ -29,6 +31,12 @@ class RigPoseRequest(BaseModel):
     character_id: str
     pose: str = "neutral"
     overrides: dict[str, float] = {}
+
+class AnimationSampleRequest(BaseModel):
+    character_id: str
+    action: str
+    elapsed_ms: float = 0
+    loop: bool | None = None
 
 ALL_CHARACTERS = REGISTRY["main_characters"] + REGISTRY["supporting_characters"]
 
@@ -128,7 +136,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "18_animation_clips"]}
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips"]}
 
 @app.get("/api/characters")
 def characters():
