@@ -14,9 +14,11 @@ except ImportError:
 try:
     from .motion_engine import build_motion_plan
     from .animation_engine import sample_animation, animation_catalog
+    from .environment_engine import render_environment, environment_catalog
 except ImportError:  # support running from inside the app directory
     from motion_engine import build_motion_plan
     from animation_engine import sample_animation, animation_catalog
+    from environment_engine import render_environment, environment_catalog
 
 ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Bangla 2D Cartoon Maker")
@@ -136,7 +138,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips"]}
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library"]}
 
 @app.get("/api/characters")
 def characters():
@@ -312,3 +314,16 @@ def sample_character_animation(req: AnimationSampleRequest):
         return sample_animation(rig, req.action, req.elapsed_ms, req.loop)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+
+
+@app.get("/api/environment/catalog")
+def environment_actions():
+    return {"effects": environment_catalog(),
+            "notice": "এগুলো SVG-ভিত্তিক পরিবেশ প্রিভিউ; MP4 ভিডিও রেন্ডার নয়।"}
+
+@app.get("/api/environment/preview/{effect}", response_class=HTMLResponse)
+def environment_preview(effect: str):
+    try:
+        return HTMLResponse(render_environment(effect))
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
