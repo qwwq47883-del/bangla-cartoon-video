@@ -211,6 +211,8 @@ def build_motion_plan(scenes: list[dict]) -> dict:
             if profile:
                 environment.append({
                     "effect": profile["effect"],
+                    "preview_code": item.get("code"),
+                    "preview_endpoint": "/api/environment/preview/" + str(item.get("code")),
                     "label_bn": item.get("label_bn", item.get("code")),
                     "loop": profile["loop"],
                     "duration_ms": profile["duration_ms"],
