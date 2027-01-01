@@ -1,6 +1,8 @@
 import unittest
 
-from app.video_engine import build_video_manifest, _svg_overlay
+from pathlib import Path
+
+from app.video_engine import build_video_manifest, _svg_overlay, render_story_video
 
 
 class VideoEngineTests(unittest.TestCase):
@@ -30,6 +32,17 @@ class VideoEngineTests(unittest.TestCase):
     def test_duration_is_capped(self):
         manifest = build_video_manifest([{"narration": "লম্বা গল্প"}], total_seconds=9999)
         self.assertLessEqual(manifest["duration_seconds"], 300)
+
+    def test_renders_a_real_mp4_file(self):
+        result = render_story_video([{"scene_number": 1, "narration": "পরীক্ষামূলক দৃশ্য",
+                                      "characters": [], "environment": []}], total_seconds=8)
+        path = Path("/tmp/bangla-cartoon-renders") / (result["video_id"] + ".mp4")
+        try:
+            self.assertTrue(path.is_file())
+            self.assertGreater(path.stat().st_size, 1000)
+            self.assertEqual(path.read_bytes()[4:8], b"ftyp")
+        finally:
+            path.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
