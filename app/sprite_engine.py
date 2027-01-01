@@ -67,7 +67,8 @@ def segment_sheet(image_path, output_dir, character_id, display_name):
         if opened.width * opened.height > MAX_IMAGE_PIXELS:
             raise ValueError("ছবিটি অনুমোদিত সর্বোচ্চ ১২ মেগাপিক্সেলের চেয়ে বড়।")
         original, mask = _green_mask(opened)
-    boxes = _component_boxes(mask, original.width, original.height)
+    foreground_mask = bytearray(1 - value for value in mask)
+    boxes = _component_boxes(foreground_mask, original.width, original.height)
     if not boxes:
         raise ValueError("আলাদা কোনো চরিত্রের অংশ পাওয়া যায়নি।")
     target = Path(output_dir) / character_id
