@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "coordinate_space": "normalized_0_to_1",
+  "rigs": [
+    {
+      "character_id": "yamin",
+      "display_name": "ইয়ামিন",
+      "reference": "cartoon_character_library_v1/01_Main_Characters/Yamin/Yamin_Original_Reference.png",
+      "animation_sheet": "cartoon_character_library_v1/01_Main_Characters/Yamin/Yamin_Animation_Reference_Sheet.png",
+      "identity_lock": true,
+      "parts_required": ["head", "hair", "torso", "left_upper_arm", "left_forearm", "right_upper_arm", "right_forearm", "left_thigh", "left_shin", "right_thigh", "right_shin", "left_foot", "right_foot", "eyes", "mouth"],
+      "pivot_points": ["neck", "left_shoulder", "right_shoulder", "left_elbow", "right_elbow", "left_hip", "right_hip", "left_knee", "right_knee"],
+      "anchors": {},
+      "rig_status": "awaiting_sprite_segmentation"
+    },
+    {
+      "character_id": "faisal",
+      "display_name": "ফয়সাল মামা",
+      "animation_sheet": "cartoon_character_library_v1/01_Main_Characters/Faisal_Mama/Faisal_Mama_Animation_Reference_Sheet.png",
+      "identity_lock": true,
+      "parts_required": ["head", "hair", "torso", "left_upper_arm", "left_forearm", "right_upper_arm", "right_forearm", "left_thigh", "left_shin", "right_thigh", "right_shin", "left_foot", "right_foot", "eyes", "mouth"],
+      "pivot_points": ["neck", "left_shoulder", "right_shoulder", "left_elbow", "right_elbow", "left_hip", "right_hip", "left_knee", "right_knee"],
+      "anchors": {},
+      "rig_status": "awaiting_sprite_segmentation",
+      "reference_note": "Temporary character reference; verify against user's final Faisal reference before cutting or altering."
+    },
+    {
+      "character_id": "sharmin",
+      "display_name": "শারমিন",
+      "animation_sheet": "cartoon_character_library_v1/01_Main_Characters/Sharmin/Sharmin_Animation_Reference_Sheet.png",
+      "identity_lock": true,
+      "parts_required": ["head", "hair_and_braid", "torso", "left_upper_arm", "left_forearm", "right_upper_arm", "right_forearm", "left_thigh", "left_shin", "right_thigh", "right_shin", "left_foot", "right_foot", "eyes", "mouth", "dupatta"],
+      "pivot_points": ["neck", "left_shoulder", "right_shoulder", "left_elbow", "right_elbow", "left_hip", "right_hip", "left_knee", "right_knee"],
+      "anchors": {},
+      "rig_status": "awaiting_sprite_segmentation"
+    }
+  ],
+  "rules": [
+    "Never redraw, recolor, resize individual facial features, or redesign the approved character.",
+    "Keep the head, hair, clothes, body proportions, and colors consistent across every pose.",
+    "Split only at natural joints; preserve overlap masks to avoid visible gaps.",
+    "Use the original reference as the identity source and the animation sheet only as a pose guide."
+  ]
+}
