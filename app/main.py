@@ -89,14 +89,15 @@ def detect_terms(text: str, rules):
 
 def parse_dialogues(story: str):
     rows = []
-    for raw in story.splitlines():
+    for source_line, raw in enumerate(story.splitlines(), start=1):
         line = raw.strip()
         if not line:
             continue
         match = re.match(r"^([^:：]{1,35})[:：]\s*(.*)$", line)
         if not match:
             rows.append({"speaker_label": "বর্ণনা", "text": line, "voice_slot": "friend",
-                         "visual_character": None, "needs_review": True})
+                         "visual_character": None, "needs_review": True,
+                         "source_line": source_line})
             continue
         label, spoken = match.group(1).strip(), match.group(2).strip()
         direct = find_character(label)
@@ -105,7 +106,8 @@ def parse_dialogues(story: str):
             "speaker_label": label, "text": spoken,
             "voice_slot": direct["voice_slot"] if direct else "friend",
             "visual_character": visual["id"] if visual else None,
-            "needs_review": visual is None
+            "needs_review": visual is None,
+            "source_line": source_line
         })
     return rows
 
@@ -132,19 +134,47 @@ def plan_story(req: StoryRequest):
     if not story:
         return {"scenes": [], "dialogues": [], "summary": {"scene_count": 0, "dialogue_count": 0}}
     dialogues = parse_dialogues(story)
-    # Split on blank lines first; if the story has no paragraph breaks, use each non-empty line.
-    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", story) if p.strip()]
-    if len(paragraphs) <= 1:
-        paragraphs = [line.strip() for line in story.splitlines() if line.strip()]
+    # Keep original line ranges so dialogue is assigned to exactly one scene.
+    lines = story.splitlines()
+    paragraph_blocks = []
+    current = []
+    start_line = None
+    for line_number, raw_line in enumerate(lines, start=1):
+        if raw_line.strip():
+            if start_line is None:
+                start_line = line_number
+            current.append(raw_line.strip())
+        elif current:
+            paragraph_blocks.append({"text": "\\n".join(current),
+                                     "start_line": start_line,
+                                     "end_line": line_number - 1})
+            current = []
+            start_line = None
+    if current:
+        paragraph_blocks.append({"text": "\\n".join(current),
+                                 "start_line": start_line,
+                                 "end_line": len(lines)})
+    # Preserve the earlier line-by-line fallback when there are no blank separators.
+    if len(paragraph_blocks) == 1 and len([x for x in lines if x.strip()]) > 1:
+        paragraph_blocks = [
+            {"text": raw.strip(), "start_line": n, "end_line": n}
+            for n, raw in enumerate(lines, start=1) if raw.strip()
+        ]
     scenes = []
-    for index, paragraph in enumerate(paragraphs, start=1):
+    for index, block in enumerate(paragraph_blocks, start=1):
+        paragraph = block["text"]
         chars = find_characters(paragraph)
         actions = detect_terms(paragraph, ACTION_RULES)
         environment = detect_terms(paragraph, ENV_RULES)
-        scene_dialogues = [d for d in dialogues if d["text"] in paragraph or
-                           (d["speaker_label"] in paragraph and d["text"] in paragraph)]
+        scene_dialogues = [
+            d for d in dialogues
+            if block["start_line"] <= d["source_line"] <= block["end_line"]
+            and d["speaker_label"] != "বর্ণনা"
+        ]
         scenes.append({
             "scene_number": index,
+            "source_line_start": block["start_line"],
+            "source_line_end": block["end_line"],
             "narration": paragraph,
             "characters": chars,
             "actions": actions,
