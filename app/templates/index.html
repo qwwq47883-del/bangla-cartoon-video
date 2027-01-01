@@ -15,7 +15,7 @@ button{border:0;border-radius:10px;background:#1769aa;color:white;padding:11px 1
 <section class="panel"><h2>১. চরিত্র লাইব্রেরি</h2><p class="muted">চরিত্রের রেফারেন্স ছবি এখানে দেখা যাবে। এগুলোকে পরবর্তী ধাপে আলাদা অ্যানিমেশন ফ্রেমে রূপান্তর করা হবে।</p><div id="chars" class="grid">লোড হচ্ছে…</div></section>
 <section class="panel"><h2>২. পুরো গল্প একসঙ্গে দিন</h2><p class="muted">প্রতিটি সংলাপ আলাদা লাইনে লিখুন। যেমন: ইয়ামিন: মামা, চলো বাজারে যাই। ফাঁকা লাইন দিলে নতুন দৃশ্যের অনুচ্ছেদ হিসেবে ধরা হবে।</p>
 <textarea id="story" placeholder="এখানে সম্পূর্ণ গল্প ও সংলাপ পেস্ট করুন..."></textarea>
-<button onclick="parseStory()">শুধু সংলাপ যাচাই</button><button class="secondary" onclick="makePlan()">দৃশ্য ও কাজ বিশ্লেষণ</button>
+<button onclick="parseStory()">শুধু সংলাপ যাচাই</button><button class="secondary" onclick="makePlan()">দৃশ্য ও কাজ বিশ্লেষণ</button><button onclick="makeMotionPlan()">অ্যানিমেশন টাইমলাইন তৈরি</button>
 <div id="status" class="status muted"></div></section>
 <section class="panel"><h2>৩. দৃশ্য পরিকল্পনা</h2><div id="plan" class="muted">গল্প বিশ্লেষণ করলে দৃশ্য, চরিত্র ও শনাক্ত করা কাজ এখানে দেখা যাবে।</div></section>
 <section class="panel"><h2>৪. সংলাপ বিশ্লেষণ</h2><div id="out" class="muted">সংলাপের ফল এখানে দেখা যাবে।</div></section>
@@ -30,5 +30,26 @@ function story(){return document.getElementById("story").value}
 function showDialogues(rows){document.getElementById("out").innerHTML=rows.map((x,i)=>`<div class="result"><b>${i+1}. ${esc(x.speaker_label)}:</b> ${esc(x.text)}<br><span class="tag">${x.voice_slot==="friend"?"বন্ধু ভয়েস":esc(x.voice_slot)+" ভয়েস"}</span><span class="tag">${esc(x.visual_character||"চরিত্র শনাক্ত হয়নি")}</span>${x.needs_review?'<div class="warn">দৃশ্যের বক্তা যাচাই করতে হবে</div>':''}</div>`).join("")||"কোনো সংলাপ পাওয়া যায়নি।"}
 async function parseStory(){if(!story().trim()){alert("আগে গল্প লিখুন বা পেস্ট করুন।");return}try{let r=await fetch("/api/parse",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});let d=await r.json();showDialogues(d.dialogues)}catch(e){document.getElementById("out").textContent="বিশ্লেষণ করা যায়নি। আবার চেষ্টা করুন।"}}
 async function makePlan(){if(!story().trim()){alert("আগে গল্প লিখুন বা পেস্ট করুন।");return}let status=document.getElementById("status");status.textContent="গল্প বিশ্লেষণ হচ্ছে…";try{let r=await fetch("/api/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});if(!r.ok)throw new Error("API error");let d=await r.json();showDialogues(d.dialogues);document.getElementById("plan").innerHTML=`<p><b>মোট দৃশ্য:</b> ${d.summary.scene_count} &nbsp; <b>সংলাপ:</b> ${d.summary.dialogue_count} &nbsp; <b>যাচাই দরকার:</b> ${d.summary.scenes_need_review}</p>`+d.scenes.map(s=>`<div class="scene"><h3>দৃশ্য ${s.scene_number}</h3><div>${esc(s.narration)}</div><div><b>চরিত্র:</b> ${s.characters.length?s.characters.map(esc).join(", "):"শনাক্ত হয়নি"}</div><div><b>কাজ/অভিব্যক্তি:</b> ${s.actions.length?s.actions.map(a=>esc(a.label_bn)).join(", "):"শনাক্ত হয়নি"}</div><div><b>পরিবেশ:</b> ${s.environment.length?s.environment.map(a=>esc(a.label_bn)).join(", "):"বিশেষ কিছু শনাক্ত হয়নি"}</div><div class="tag">${s.needs_review?"হাতে যাচাই করুন":"প্রাথমিকভাবে শনাক্ত"}</div></div>`).join("");status.textContent=d.notice}catch(e){status.textContent="বিশ্লেষণ ব্যর্থ হয়েছে। Render-এর নতুন সংস্করণ চালু হলে আবার চেষ্টা করুন।"}}
+
+async function makeMotionPlan(){
+ if(!story().trim()){alert("আগে গল্প লিখুন বা পেস্ট করুন।");return}
+ const status=document.getElementById("status");
+ status.textContent="অ্যানিমেশনের টাইমলাইন তৈরি হচ্ছে…";
+ try{
+  const r=await fetch("/api/motion-plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});
+  if(!r.ok)throw new Error("API error");
+  const d=await r.json();
+  const scenes=d.motion_plan.scenes||[];
+  document.getElementById("plan").innerHTML=
+   '<p><b>মোট দৃশ্য:</b> '+d.summary.scene_count+' &nbsp; <b>মুভমেন্ট টাইমলাইন:</b> '+scenes.length+'</p>'+
+   scenes.map(s=>'<div class="scene"><h3>দৃশ্য '+s.scene_number+'</h3>'+
+    '<div><b>চরিত্রের মুভমেন্ট:</b> '+(s.character_motions.length?s.character_motions.map(m=>esc(m.label_bn)+' ('+esc(m.action)+', '+m.duration_ms+' ms)').join(' · '):'এই দৃশ্যে কোনো নির্দিষ্ট চরিত্রের মুভমেন্ট শনাক্ত হয়নি')+'</div>'+
+    '<div><b>পরিবেশের অ্যানিমেশন:</b> '+(s.environment_motions.length?s.environment_motions.map(e=>esc(e.label_bn)+' — '+esc(e.effect)).join(' · '):'বিশেষ পরিবেশগত মুভমেন্ট নেই')+'</div>'+
+    '<div class="tag">'+(s.requires_sprite_rig?'চরিত্রের স্প্রাইট-রিগ প্রয়োজন':'পরিবেশ/স্থির দৃশ্য')+'</div>'+
+    '<div class="warn">এখনো রেন্ডার-রেডি নয় — আসল স্প্রাইট-রিগ যুক্ত করতে হবে</div></div>').join('');
+  status.textContent=d.motion_plan.notice;
+ }catch(e){status.textContent="টাইমলাইন তৈরি হয়নি। Render-এ নতুন সংস্করণ চালু হলে আবার চেষ্টা করুন।"}
+}
+
 load();
 </script></body></html>
