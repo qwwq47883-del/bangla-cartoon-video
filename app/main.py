@@ -128,7 +128,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview"]}
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "18_animation_clips"]}
 
 @app.get("/api/characters")
 def characters():
@@ -279,5 +279,28 @@ def solve_rig_pose(req: RigPoseRequest):
         raise HTTPException(status_code=404, detail="এই চরিত্রের রিগ পাওয়া যায়নি।")
     try:
         return solve_character_pose(rig, req.pose, req.overrides)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+
+@app.get("/api/animation/catalog")
+def animation_actions():
+    """List available time-based skeletal animation clips."""
+    return {
+        "actions": animation_catalog(),
+        "notice": "এগুলো কঙ্কাল-ভিত্তিক অ্যানিমেশন ক্লিপ; আসল ছবির অঙ্গ-স্প্রাইট যুক্ত হলে artwork নড়বে।"
+    }
+
+
+@app.post("/api/animation/sample")
+def sample_character_animation(req: AnimationSampleRequest):
+    """Evaluate a character animation clip at a specific elapsed time."""
+    rig = next((item for item in RIGS.get("rigs", [])
+                if item.get("character_id") == req.character_id), None)
+    if rig is None:
+        raise HTTPException(status_code=404, detail="এই চরিত্রের রিগ পাওয়া যায়নি।")
+    try:
+        return sample_animation(rig, req.action, req.elapsed_ms, req.loop)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
