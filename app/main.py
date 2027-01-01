@@ -145,13 +145,13 @@ def plan_story(req: StoryRequest):
                 start_line = line_number
             current.append(raw_line.strip())
         elif current:
-            paragraph_blocks.append({"text": "\\n".join(current),
+            paragraph_blocks.append({"text": "\n".join(current),
                                      "start_line": start_line,
                                      "end_line": line_number - 1})
             current = []
             start_line = None
     if current:
-        paragraph_blocks.append({"text": "\\n".join(current),
+        paragraph_blocks.append({"text": "\n".join(current),
                                  "start_line": start_line,
                                  "end_line": len(lines)})
     # Preserve the earlier line-by-line fallback when there are no blank separators.
