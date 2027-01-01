@@ -14,6 +14,7 @@ import re
 import subprocess
 import tempfile
 import uuid
+import wave
 from pathlib import Path
 
 import cairosvg
@@ -107,6 +108,10 @@ def build_video_manifest(scenes: list[dict], total_seconds: int | None = None) -
 
 def render_story_video(scenes: list[dict], audio_path: str | None = None,
                        total_seconds: int | None = None) -> dict:
+    if audio_path and total_seconds is None:
+        with wave.open(str(audio_path), "rb") as source_audio:
+            audio_seconds = math.ceil(source_audio.getnframes() / source_audio.getframerate())
+        total_seconds = audio_seconds
     manifest = build_video_manifest(scenes, total_seconds)
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
     video_id = uuid.uuid4().hex
