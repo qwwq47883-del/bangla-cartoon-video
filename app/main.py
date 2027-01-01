@@ -1,10 +1,14 @@
 from pathlib import Path
 import json
 import re
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+try:
+    from .sprite_engine import build_sprite_library
+except ImportError:
+    from sprite_engine import build_sprite_library
 try:
     from .motion_engine import build_motion_plan
 except ImportError:  # support running from inside the app directory
@@ -210,3 +214,28 @@ def motion_plan(req: StoryRequest):
 def character_rigs():
     """Describe the identity-locked rigs and their required sprite parts."""
     return RIGS
+
+
+@app.post("/api/sprites/segment-library")
+def segment_character_library():
+    """Extract separate foreground pose sprites from the installed green-screen sheets."""
+    try:
+        return build_sprite_library(ALL_CHARACTERS, ROOT / "static")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"স্প্রাইট তৈরি করা যায়নি: {exc}")
+
+
+@app.get("/api/sprites/manifest")
+def sprite_manifest():
+    path = ROOT / "static" / "generated_sprites" / "manifest.json"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="এখনো স্প্রাইট তৈরি হয়নি।")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@app.get("/api/sprites/download")
+def download_sprite_library():
+    path = ROOT / "static" / "generated_sprites" / "sprite_library.zip"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="এখনো স্প্রাইট ZIP তৈরি হয়নি।")
+    return FileResponse(path, media_type="application/zip", filename="bangla_cartoon_sprite_library.zip")
