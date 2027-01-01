@@ -7,8 +7,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 try:
     from .sprite_engine import build_sprite_library
+    from .rig_engine import solve_character_pose, validate_rig, POSES
 except ImportError:
     from sprite_engine import build_sprite_library
+    from rig_engine import solve_character_pose, validate_rig, POSES
 try:
     from .motion_engine import build_motion_plan
 except ImportError:  # support running from inside the app directory
@@ -22,6 +24,11 @@ RIGS = json.loads((ROOT / "rigs" / "character_rigs.json").read_text(encoding="ut
 
 class StoryRequest(BaseModel):
     story: str
+
+class RigPoseRequest(BaseModel):
+    character_id: str
+    pose: str = "neutral"
+    overrides: dict[str, float] = {}
 
 ALL_CHARACTERS = REGISTRY["main_characters"] + REGISTRY["supporting_characters"]
 
@@ -239,3 +246,38 @@ def download_sprite_library():
     if not path.is_file():
         raise HTTPException(status_code=404, detail="এখনো স্প্রাইট ZIP তৈরি হয়নি।")
     return FileResponse(path, media_type="application/zip", filename="bangla_cartoon_sprite_library.zip")
+
+
+@app.get("/api/rigs/status")
+def rig_status():
+    """Return structural validation for every registered skeletal rig."""
+    results = []
+    for rig in RIGS.get("rigs", []):
+        status = validate_rig(rig)
+        results.append({
+            **status,
+            "display_name": rig.get("display_name"),
+            "parts_required": rig.get("parts_required", []),
+            "pivot_points": rig.get("pivot_points", []),
+            "identity_lock": rig.get("identity_lock", True),
+            "reference_note": rig.get("reference_note"),
+        })
+    return {
+        "version": 1,
+        "rigs": results,
+        "pose_library": sorted(POSES),
+        "notice": "জয়েন্টের অবস্থান এখন প্রাথমিক অনুপাতভিত্তিক; আসল স্প্রাইটে পিভট মিলানো এখনো বাকি।"
+    }
+
+
+@app.post("/api/rigs/solve")
+def solve_rig_pose(req: RigPoseRequest):
+    """Calculate normalized joint and bone positions for a named character pose."""
+    rig = next((item for item in RIGS.get("rigs", [])
+                if item.get("character_id") == req.character_id), None)
+    if rig is None:
+        raise HTTPException(status_code=404, detail="এই চরিত্রের রিগ পাওয়া যায়নি।")
+    try:
+        return solve_character_pose(rig, req.pose, req.overrides)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
