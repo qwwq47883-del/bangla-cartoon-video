@@ -18,7 +18,7 @@ from pathlib import Path
 
 import cairosvg
 import imageio_ffmpeg
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from .environment_engine import EFFECTS, render_environment
 
@@ -111,9 +111,16 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
     final_path = OUTPUT_ROOT / f"{video_id}.mp4"
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
 
-    with tempfile.TemporaryDirectory(prefix="bangla-cartoon-") as work:
-        frame_pattern = str(Path(work) / "frame_%06d.png")
-        frame_index = 0
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    silent_cmd = [
+        ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo",
+        "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", str(FPS),
+        "-i", "-", "-an", "-c:v", "libx264", "-preset", "ultrafast",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(silent_path)
+    ]
+    process = subprocess.Popen(silent_cmd, stdin=subprocess.PIPE,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    try:
         for scene in manifest["scenes"]:
             background_svg = render_environment(scene["environment"])
             background = Image.open(
@@ -128,26 +135,53 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
                 __import__("io").BytesIO(cairosvg.svg2png(bytestring=overlay_svg))
             ).convert("RGBA")
             frame_count = max(1, round(scene["duration_seconds"] * FPS))
+            effect = scene["environment"]
             for local_index in range(frame_count):
-                # Slow 2% camera push gives the scene a gentle animated move.
                 progress = local_index / max(1, frame_count - 1)
                 scale = 1.0 + 0.02 * progress
                 resized = background.resize((round(WIDTH*scale), round(HEIGHT*scale)), Image.Resampling.LANCZOS)
                 left = (resized.width - WIDTH) // 2
                 top = (resized.height - HEIGHT) // 2
                 frame = resized.crop((left, top, left+WIDTH, top+HEIGHT)).convert("RGBA")
+                draw = ImageDraw.Draw(frame, "RGBA")
+                phase = local_index / FPS
+                if effect in ("rain", "storm"):
+                    for drop in range(85):
+                        x = (drop * 137 + int(phase * 190)) % WIDTH
+                        y = (drop * 71 + int(phase * 330)) % HEIGHT
+                        draw.line((x, y, x-12, y+28), fill=(205, 232, 255, 175), width=2)
+                    if effect == "storm" and int(phase * 2.4) % 7 == 0:
+                        draw.polygon([(880, 95), (850, 210), (890, 195), (855, 310), (940, 165), (900, 178)],
+                                     fill=(255, 250, 190, 190))
+                elif effect == "water":
+                    for wave in range(9):
+                        y = 510 + wave * 15
+                        x = int((phase * 75 + wave * 95) % (WIDTH + 180)) - 90
+                        draw.arc((x, y, x+150, y+30), 185, 350, fill=(205, 239, 255, 150), width=3)
+                elif effect == "birds":
+                    for bird in range(5):
+                        x = int((bird * 260 + phase * 95) % (WIDTH + 100)) - 50
+                        y = 130 + bird * 31 + int(math.sin(phase * 2 + bird) * 16)
+                        draw.arc((x, y, x+22, y+16), 190, 330, fill=(35, 52, 68, 230), width=3)
+                        draw.arc((x+18, y, x+40, y+16), 210, 350, fill=(35, 52, 68, 230), width=3)
+                elif effect == "fire":
+                    flicker = int(8 * math.sin(phase * 13))
+                    draw.polygon([(WIDTH-180, HEIGHT-125), (WIDTH-150, HEIGHT-220-flicker),
+                                  (WIDTH-120, HEIGHT-125)], fill=(255, 165, 42, 210))
+                    draw.polygon([(WIDTH-166, HEIGHT-125), (WIDTH-150, HEIGHT-185+flicker),
+                                  (WIDTH-135, HEIGHT-125)], fill=(255, 235, 105, 230))
                 frame.alpha_composite(overlay)
-                frame.convert("RGB").save(frame_pattern % frame_index, "PNG", optimize=False)
-                frame_index += 1
-
-        silent_cmd = [
-            ffmpeg, "-y", "-loglevel", "error", "-framerate", str(FPS),
-            "-i", frame_pattern, "-c:v", "libx264", "-preset", "ultrafast",
-            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(silent_path)
-        ]
-        result = subprocess.run(silent_cmd, capture_output=True, text=True, timeout=240)
-        if result.returncode != 0:
-            raise RuntimeError("MP4 রেন্ডার ব্যর্থ: " + (result.stderr or "")[-700:])
+                process.stdin.write(frame.convert("RGB").tobytes())
+        process.stdin.close()
+        stderr = process.stderr.read().decode("utf-8", "replace") if process.stderr else ""
+        return_code = process.wait(timeout=240)
+        if return_code != 0:
+            raise RuntimeError("MP4 রেন্ডার ব্যর্থ: " + stderr[-700:])
+    except Exception:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+        raise
 
     if audio_path:
         audio = Path(audio_path)
