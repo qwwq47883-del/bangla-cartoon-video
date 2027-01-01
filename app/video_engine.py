@@ -184,6 +184,8 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
                 process.stdin.write(frame.convert("RGB").tobytes())
         process.stdin.close()
         stderr = process.stderr.read().decode("utf-8", "replace") if process.stderr else ""
+        if process.stderr:
+            process.stderr.close()
         return_code = process.wait(timeout=240)
         if return_code != 0:
             raise RuntimeError("MP4 রেন্ডার ব্যর্থ: " + stderr[-700:])
