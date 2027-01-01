@@ -5,7 +5,10 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from motion_engine import build_motion_plan
+try:
+    from .motion_engine import build_motion_plan
+except ImportError:  # support running from inside the app directory
+    from motion_engine import build_motion_plan
 
 ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Bangla 2D Cartoon Maker")
