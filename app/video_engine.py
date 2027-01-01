@@ -112,6 +112,10 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
         with wave.open(str(audio_path), "rb") as source_audio:
             audio_seconds = math.ceil(source_audio.getnframes() / source_audio.getframerate())
         total_seconds = audio_seconds
+    elif audio_path:
+        with wave.open(str(audio_path), "rb") as source_audio:
+            audio_seconds = math.ceil(source_audio.getnframes() / source_audio.getframerate())
+        total_seconds = max(int(total_seconds or 0), audio_seconds)
     manifest = build_video_manifest(scenes, total_seconds)
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
     video_id = uuid.uuid4().hex
