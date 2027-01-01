@@ -6,6 +6,11 @@ the user's approved character sprites/rigs.
 """
 from __future__ import annotations
 
+try:
+    from .animation_engine import CLIPS
+except ImportError:
+    from animation_engine import CLIPS
+
 ACTION_MOTIONS = {
     "walk": {
         "duration_ms": 1200, "loop": True,
@@ -183,11 +188,18 @@ def build_motion_plan(scenes: list[dict]) -> dict:
             code = action.get("code")
             profile = ACTION_MOTIONS.get(code)
             if profile:
+                clip = CLIPS.get(code)
                 motions.append({
                     "action": code,
                     "label_bn": action.get("label_bn", code),
                     "target_character": scene.get("characters", [None])[0],
                     **profile,
+                    **({
+                        "duration_ms": clip["duration_ms"],
+                        "loop": clip["loop"],
+                        "keyframes": clip["frames"],
+                        "sample_endpoint": "/api/animation/sample",
+                    } if clip else {}),
                 })
         environment = []
         for item in scene.get("environment", []):
