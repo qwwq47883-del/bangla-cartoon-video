@@ -56,11 +56,28 @@ ENV_RULES = [
     (("ঘর", "বাড়ি", "বাড়ি", "রান্নাঘর"), "house", "বাড়ি/ঘর"),
 ]
 
+def character_aliases(char: dict):
+    """Return approved Bengali spellings, falling back to the canonical name."""
+    aliases = char.get("aliases_bn") or [char["name_bn"]]
+    return sorted(set(aliases + [char["name_bn"]]), key=len, reverse=True)
+
 def find_character(text: str):
-    for char in sorted(ALL_CHARACTERS, key=lambda item: len(item["name_bn"]), reverse=True):
-        if char["name_bn"] in text:
-            return char
-    return None
+    """Find the most specific character-name match in a label or sentence."""
+    matches = []
+    for char in ALL_CHARACTERS:
+        for alias in character_aliases(char):
+            if alias and alias in text:
+                matches.append((len(alias), char))
+                break
+    return max(matches, key=lambda item: item[0])[1] if matches else None
+
+def find_characters(text: str):
+    """Find every distinct registered character mentioned in a scene."""
+    found = []
+    for char in ALL_CHARACTERS:
+        if any(alias in text for alias in character_aliases(char)):
+            found.append(char["id"])
+    return found
 
 def detect_terms(text: str, rules):
     found = []
@@ -121,10 +138,7 @@ def plan_story(req: StoryRequest):
         paragraphs = [line.strip() for line in story.splitlines() if line.strip()]
     scenes = []
     for index, paragraph in enumerate(paragraphs, start=1):
-        chars = []
-        for char in ALL_CHARACTERS:
-            if char["name_bn"] in paragraph and char["id"] not in chars:
-                chars.append(char["id"])
+        chars = find_characters(paragraph)
         actions = detect_terms(paragraph, ACTION_RULES)
         environment = detect_terms(paragraph, ENV_RULES)
         scene_dialogues = [d for d in dialogues if d["text"] in paragraph or
