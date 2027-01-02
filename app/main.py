@@ -2,6 +2,7 @@ from pathlib import Path
 import io
 import json
 import re
+import threading
 import zipfile
 import unicodedata
 from fastapi import FastAPI, HTTPException
@@ -30,6 +31,7 @@ except ImportError:  # support running from inside the app directory
     from video_engine import render_story_video
 
 ROOT = Path(__file__).resolve().parent
+RENDER_LOCK = threading.Lock()
 app = FastAPI(title="Bangla 2D Cartoon Maker")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 REGISTRY = json.loads((ROOT / "characters.json").read_text(encoding="utf-8"))
@@ -526,29 +528,37 @@ def environment_preview(effect: str):
 
 @app.post("/api/video/render")
 def render_video(req: VideoRenderRequest):
-    """Render a story MP4 with character pose sprites and optional timed mouth overlays."""
+    """Render one MP4 at a time to prevent concurrent jobs exhausting RAM."""
     story = req.story.strip()
     if not story:
         raise HTTPException(status_code=422, detail="আগে সম্পূর্ণ গল্প দিন।")
     if len(story) > 120000:
         raise HTTPException(status_code=413, detail="গল্পটি অনেক বড়; ১,২০,০০০ অক্ষরের মধ্যে দিন।")
-    planned = plan_story(StoryRequest(story=story))
-    if not planned.get("scenes"):
-        raise HTTPException(status_code=422, detail="গল্প থেকে কোনো দৃশ্য তৈরি হয়নি।")
-    try:
-        sprite_manifest_path = ROOT / "static" / "generated_sprites" / "manifest.json"
-        if not sprite_manifest_path.is_file():
-            build_sprite_library(ALL_CHARACTERS, ROOT / "static")
-        speech_segments = build_silent_lip_sync(story, planned["scenes"], req.duration_seconds)
-        result = render_story_video(
-            planned["scenes"], total_seconds=req.duration_seconds,
-            speech_segments=speech_segments, static_root=ROOT / "static"
+    if not RENDER_LOCK.acquire(blocking=False):
+        raise HTTPException(
+            status_code=409,
+            detail="অন্য একটি ভিডিও রেন্ডার চলছে। সেটি শেষ হলে আবার চেষ্টা করুন।"
         )
-    except (ValueError, RuntimeError) as exc:
-        raise HTTPException(status_code=422, detail=str(exc))
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"ভিডিও রেন্ডার ব্যর্থ: {exc}")
-    return result
+    try:
+        planned = plan_story(StoryRequest(story=story))
+        if not planned.get("scenes"):
+            raise HTTPException(status_code=422, detail="গল্প থেকে কোনো দৃশ্য তৈরি হয়নি।")
+        try:
+            sprite_manifest_path = ROOT / "static" / "generated_sprites" / "manifest.json"
+            if not sprite_manifest_path.is_file():
+                build_sprite_library(ALL_CHARACTERS, ROOT / "static")
+            speech_segments = build_silent_lip_sync(story, planned["scenes"], req.duration_seconds)
+            result = render_story_video(
+                planned["scenes"], total_seconds=req.duration_seconds,
+                speech_segments=speech_segments, static_root=ROOT / "static"
+            )
+        except (ValueError, RuntimeError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"ভিডিও রেন্ডার ব্যর্থ: {exc}")
+        return result
+    finally:
+        RENDER_LOCK.release()
 
 
 @app.get("/api/video/download/{video_id}")
