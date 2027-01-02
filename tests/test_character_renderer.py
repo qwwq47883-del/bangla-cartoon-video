@@ -113,7 +113,7 @@ class CharacterArtworkRendererTests(unittest.TestCase):
                          "left_shin", "right_thigh", "right_shin"):
             self.assertIn(required, parts)
             self.assertEqual(parts[required].size, source.size)
-            self.assertIsNotNone(parts[required].getbbox())
+            self.assertIsNotNone(parts[required].getchannel("A").getbbox(), f"empty cutout layer: {required}")
         self.assertEqual(parts["head"].getpixel((0, 0))[3], 0)
 
     def test_mouth_cue_tracks_the_active_speaker_only(self):
