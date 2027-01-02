@@ -316,6 +316,9 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
         raise ValueError("reference-sheet calibrated landmarks are required")
     parts = {}
     specs = _segment_specs(lm, image.size)
+    if rig and rig.get("static_lower_body"):
+        specs = [spec for spec in specs
+                 if not spec[0].endswith(("_thigh", "_shin", "_foot"))]
     for name, a, b, radius, extend_start, extend_end in specs:
         parts[name] = _extract(image, _capsule_mask(
             image.size, a, b, radius, extend_start, extend_end))
@@ -344,8 +347,8 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
 
     # Face and hair are independently exportable layers. The face feature
     # masks are conservative landmark windows, not newly drawn artwork.
-    hair_mask = Image.new("L", image.size, 0)
-    ImageDraw.Draw(hair_mask).polygon([
+    hair_region = Image.new("L", image.size, 0)
+    ImageDraw.Draw(hair_region).polygon([
         (round(x1+(x2-x1)*.04), round(y1+(y2-y1)*.02)),
         (round(x1+(x2-x1)*.96), round(y1+(y2-y1)*.02)),
         (round(x1+(x2-x1)*.91), round(y1+(y2-y1)*.47)),
@@ -354,16 +357,30 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
         (round(x1+(x2-x1)*.27), round(y1+(y2-y1)*.39)),
         (round(x1+(x2-x1)*.09), round(y1+(y2-y1)*.47)),
     ], fill=255)
+    # Keep only dark source-art pixels in the hair region; this avoids
+    # accidentally exporting forehead/skin as a second hair layer.
+    dark = image.convert("RGB").convert("L").point(
+        lambda value: 255 if value < 92 else 0)
+    hair_mask = ImageChops.multiply(hair_region, dark)
+    if rig and rig.get("rear_hair_polygons"):
+        rear_region = Image.new("L", image.size, 0)
+        rear_draw = ImageDraw.Draw(rear_region)
+        for points in rig["rear_hair_polygons"]:
+            rear_draw.polygon([(round(x*w), round(y*h)) for x, y in points], fill=255)
+        hair_mask = ImageChops.lighter(hair_mask, ImageChops.multiply(rear_region, dark))
     parts["hair"] = _extract(image, hair_mask)
 
     for feature, box_f in (
-        ("eyes", (x1+(x2-x1)*.22, y1+(y2-y1)*.43,
-                  x1+(x2-x1)*.78, y1+(y2-y1)*.69)),
-        ("mouth", (x1+(x2-x1)*.39, y1+(y2-y1)*.70,
-                   x1+(x2-x1)*.61, y1+(y2-y1)*.94)),
+        ("eyes", (x1+(x2-x1)*.20, y1+(y2-y1)*.38,
+                  x1+(x2-x1)*.80, y1+(y2-y1)*.73)),
+        ("mouth", (x1+(x2-x1)*.32, y1+(y2-y1)*.67,
+                   x1+(x2-x1)*.68, y1+(y2-y1)*.97)),
     ):
-        feature_mask = Image.new("L", image.size, 0)
-        ImageDraw.Draw(feature_mask).rectangle(tuple(round(v) for v in box_f), fill=255)
+        feature_region = Image.new("L", image.size, 0)
+        ImageDraw.Draw(feature_region).rectangle(tuple(round(v) for v in box_f), fill=255)
+        # Facial feature layers contain only dark ink pixels, not a rectangular
+        # patch of skin/background. The original source pixels are preserved.
+        feature_mask = ImageChops.multiply(feature_region, dark)
         parts[feature] = _extract(image, feature_mask)
 
     neck_mask = _capsule_mask(
