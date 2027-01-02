@@ -128,25 +128,38 @@ def detect_terms(text: str, rules):
     return found
 
 def parse_dialogues(story: str):
+    """Parse only actual speaker-prefixed dialogue; ignore scene notes and narration."""
     rows = []
+    metadata_labels = {
+        "স্থান", "সময়", "সময়", "উপস্থিত চরিত্র", "কাজ", "দৃশ্য",
+        "scene", "location", "time", "characters", "action"
+    }
+    generic_speakers = {"বন্ধু", "বর্ণনাকারী", "narrator", "voiceover"}
     for source_line, raw in enumerate(story.splitlines(), start=1):
         line = raw.strip()
-        if not line:
+        if not line or line.startswith(("#", "---", "—")):
             continue
         match = re.match(r"^([^:：]{1,35})[:：]\s*(.*)$", line)
+        # Plain scene descriptions/headings are not dialogue and must not
+        # create a false "speaker needs review" warning.
         if not match:
-            rows.append({"speaker_label": "বর্ণনা", "text": line, "voice_slot": "friend",
-                         "visual_character": None, "needs_review": True,
-                         "source_line": source_line})
             continue
         label, spoken = match.group(1).strip(), match.group(2).strip()
+        normalized_label = re.sub(r"\\s+", " ", label).strip().lower()
+        if normalized_label in metadata_labels or not spoken:
+            continue
         direct = find_character(label)
-        visual = direct or (find_character(spoken) if label in ("বন্ধু", "বর্ণনাকারী", "Narrator") else None)
+        is_generic = normalized_label in generic_speakers
+        visual = direct
         rows.append({
-            "speaker_label": label, "text": spoken,
+            "speaker_label": label,
+            "text": spoken,
             "voice_slot": direct["voice_slot"] if direct else "friend",
             "visual_character": visual["id"] if visual else None,
-            "needs_review": visual is None,
+            # "বন্ধু" is a valid generic/supporting voice slot. It has no
+            # fixed visual identity, so absence of a character sprite is not
+            # a speaker-validation error.
+            "needs_review": visual is None and not is_generic,
             "source_line": source_line
         })
     return rows
