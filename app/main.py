@@ -410,7 +410,9 @@ def plan_story(req: StoryRequest):
             "environment": environment,
             "scene_recipe": scene_recipe,
             "dialogue_count": len(scene_dialogues),
-            "needs_review": not chars or not actions
+            # A dialogue-only scene is valid: speaking is a scene action even
+            # when the user did not spell out a physical movement.
+            "needs_review": not chars or any(d.get("needs_review") for d in scene_dialogues)
         })
     return {
         "scenes": scenes,
