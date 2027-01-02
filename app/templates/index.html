@@ -13,7 +13,7 @@ button{border:0;border-radius:10px;background:#1769aa;color:white;padding:11px 1
 <header><h1>বাংলা 2D কার্টুন মেকার</h1><p>চরিত্র লাইব্রেরি · গল্প বিশ্লেষণ · দৃশ্য ও কাজের পরিকল্পনা</p></header>
 <main>
 <section class="panel"><h2>১. চরিত্র লাইব্রেরি</h2><p class="muted">চরিত্রের মূল রেফারেন্স ও অ্যানিমেশন শিট এখানে দেখা যাবে। শিট থেকে কাটা পূর্ণদেহ pose-sprite MP4-তে চলমান চরিত্র হিসেবে ব্যবহার হয়।</p><div id="chars" class="grid">লোড হচ্ছে…</div></section>
-<section class="panel"><h2>চরিত্র অ্যানিমেশন রিগ</h2><p class="muted">প্রতিটি মাথা, ধড়, দুই হাত, দুই পা, কনুই, হাঁটু ও গোড়ালির 2D কঙ্কাল রিগ। বিভিন্ন পোজের জয়েন্ট প্রিভিউ দেখা যাবে; আসল চরিত্র-ছবির সঙ্গে পিভট মিলানো আলাদা কাজ।</p><div id="rigs" class="muted">রিগের তথ্য লোড হচ্ছে…</div></section>
+<section class="panel"><h2>চরিত্র অ্যানিমেশন রিগ</h2><p class="muted">প্রতিটি মাথা, ধড়, দুই হাত, দুই পা, কনুই, হাঁটু ও গোড়ালির 2D কঙ্কাল রিগ। ১৩টি bone এখন চরিত্রের আসল pose-sprite থেকে তৈরি অঙ্গের cutout-এ যুক্ত। MP4 রেন্ডারে joint pivot ধরে হাত-পা ও মাথা ঘোরে; landmark আরও নিখুঁত করতে pixel calibration করা হবে।</p><div id="rigs" class="muted">রিগের তথ্য লোড হচ্ছে…</div></section>
 <section class="panel"><h2>স্প্রাইট লাইব্রেরি তৈরি</h2>
 <p class="muted">অ্যাপ প্রথম খুললেই রিপোজিটরিতে থাকা চরিত্রের সবুজ ব্যাকগ্রাউন্ডের অ্যানিমেশন শিট থেকে আলাদা দৃশ্যমান পোজ/অংশ স্বচ্ছ PNG হিসেবে তৈরি হবে। আসল রেফারেন্সের রং ও নকশা বদলাবে না।</p>
 <button onclick="buildSprites()">লাইব্রেরির শিট থেকে স্প্রাইট তৈরি</button>
@@ -214,7 +214,7 @@ async function loadRigs(){
    '<div><b>Bone:</b> '+g.bone_count+' · <b>Joint:</b> '+g.joint_count+'</div>'+
    '<div><b>আলাদা অংশ:</b> '+g.parts_required.map(esc).join(', ')+'</div>'+
    '<div class="tag">'+(g.valid?'রিগ কাঠামো পরীক্ষায় ঠিক আছে':'রিগে সমস্যা আছে')+'</div>'+
-   '<div class="warn">অবস্থা: প্রাথমিক কঙ্কাল তৈরি; আসল ছবির সঙ্গে পিভট মেলানো বাকি</div>'+
+   '<div class="warn">অবস্থা: '+(g.renderer_attached?'চরিত্রের artwork-এর সঙ্গে bone rig যুক্ত; normalized landmark প্রাথমিক':'bone rig প্রস্তুত; artwork attachment নেই')+'</div>'+
    (g.reference_note?'<div class="warn">'+esc(g.reference_note)+'</div>':'')+
    '<div id="rigPreview-'+esc(g.character_id)+'" class="status muted">পোজ প্রিভিউ লোড হয়নি।</div>'+
    '<div class="muted"><b>সময়ভিত্তিক অ্যানিমেশন:</b> হাঁটা, দৌড়, বসা, দাঁড়ানো, ডানে-বামে তাকানো, ঘোরা, হাত নাড়া, হাসি, কান্না, রাগ, ভয়, অবাক হওয়া ও ঘুম।</div>'+
