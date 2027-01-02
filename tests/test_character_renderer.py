@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from app.rig_renderer import rig_character_image, load_character_rig
+from app.rig_renderer import rig_character_image, load_character_rig, _rotate_chain
 from app.character_renderer import (
     active_mouth_shape, draw_character, load_sprite_manifest
 )
@@ -47,7 +47,7 @@ class CharacterArtworkRendererTests(unittest.TestCase):
                                             speaking_shape="open"))
             self.assertNotEqual(list(closed.getdata()), list(opened.getdata()))
 
-    def test_bone_rig_is_attached_and_rotates_real_character_pixels(self):
+    def test_child_forearm_inherits_parent_upper_arm_transform(self):\n        layer = Image.new("RGBA", (100, 220), (0, 0, 0, 0))\n        ImageDraw.Draw(layer).rectangle((70, 90, 90, 115), fill=(255, 0, 0, 255))\n        rig = load_character_rig("yamin")\n        deltas = {"right_upper_arm": -55, "right_forearm": 0}\n        inherited = _rotate_chain(layer, "right_forearm", rig["landmarks"], layer.size, deltas)\n        local_only = _rotate_chain(layer, "right_forearm", rig["landmarks"], layer.size, {"right_forearm": 0})\n        self.assertNotEqual(inherited.getbbox(), local_only.getbbox())\n\n    def test_bone_rig_is_attached_and_rotates_real_character_pixels(self):
         source = Image.new("RGBA", (100, 220), (0, 0, 0, 0))
         draw = ImageDraw.Draw(source)
         draw.ellipse((16, 4, 84, 74), fill=(245, 190, 155, 255))

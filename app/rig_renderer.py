@@ -83,6 +83,44 @@ def _rotate(layer, pivot, angle):
     return layer.rotate(-angle, resample=Image.Resampling.BICUBIC,
                         center=pivot, expand=False)
 
+
+_PART_PIVOTS = {
+    "torso": "hip_center", "head": "neck",
+    "left_upper_arm": "left_shoulder", "left_forearm": "left_elbow",
+    "right_upper_arm": "right_shoulder", "right_forearm": "right_elbow",
+    "left_thigh": "left_hip", "left_shin": "left_knee", "left_foot": "left_ankle",
+    "right_thigh": "right_hip", "right_shin": "right_knee", "right_foot": "right_ankle",
+}
+
+
+def _rotate_chain(layer, part, lm, size, deltas):
+    """Apply local rotation first, then each ancestor transform.
+
+    Applying the parent's transform after the child's local transform moves
+    the elbow/knee with its parent, instead of leaving distal limbs behind at
+    their bind-pose coordinates.
+    """
+    chains = {
+        "torso": ("torso",),
+        "head": ("head", "torso"),
+        "left_upper_arm": ("left_upper_arm", "torso"),
+        "left_forearm": ("left_forearm", "left_upper_arm", "torso"),
+        "right_upper_arm": ("right_upper_arm", "torso"),
+        "right_forearm": ("right_forearm", "right_upper_arm", "torso"),
+        "left_thigh": ("left_thigh",),
+        "left_shin": ("left_shin", "left_thigh"),
+        "left_foot": ("left_foot", "left_shin", "left_thigh"),
+        "right_thigh": ("right_thigh",),
+        "right_shin": ("right_shin", "right_thigh"),
+        "right_foot": ("right_foot", "right_shin", "right_thigh"),
+    }
+    result = layer
+    for bone_name in chains.get(part, (part,)):
+        pivot_name = _PART_PIVOTS.get(bone_name)
+        if pivot_name:
+            result = _rotate(result, _pt(lm, pivot_name, size), deltas.get(bone_name, 0))
+    return result
+
 def _segment_specs(lm, size):
     w, h = size
     # Radius and end overlaps are scaled to the actual sprite, not fixed pixels.
@@ -129,7 +167,7 @@ def rig_character_image(source: Image.Image, character_id: str,
     canvas = Image.new("RGBA", image.size, (0,0,0,0))
     # Rear legs, then torso, then arms, then head: standard cut-out depth order.
     for name,a,b,r,es,ee in _segment_specs(lm,image.size)[:6]:
-        canvas.alpha_composite(_rotate(_extract(image,_capsule_mask(image.size,a,b,r,es,ee)),a,delta.get(name,0)))
+        canvas.alpha_composite(_rotate_chain(_extract(image,_capsule_mask(image.size,a,b,r,es,ee)),name,lm,image.size,delta))
     torso_mask = Image.new("L", image.size, 0)
     d = ImageDraw.Draw(torso_mask)
     ls=_pt(lm,"left_shoulder",image.size); rs=_pt(lm,"right_shoulder",image.size)
@@ -138,7 +176,7 @@ def rig_character_image(source: Image.Image, character_id: str,
     d.polygon([(ls[0]-w*.035,ls[1]-h*.015),(rs[0]+w*.035,rs[1]-h*.015),
                (rh[0]+w*.025,rh[1]+h*.035),(lh[0]-w*.025,lh[1]+h*.035)],fill=255)
     hip=_pt(lm,"hip_center",image.size)
-    canvas.alpha_composite(_rotate(_extract(image,torso_mask),hip,delta.get("torso",0)))
+    canvas.alpha_composite(_rotate_chain(_extract(image,torso_mask),"torso",lm,image.size,delta))
     for name,a,b,r,es,ee in _segment_specs(lm,image.size)[6:]:
         canvas.alpha_composite(_rotate(_extract(image,_capsule_mask(image.size,a,b,r,es,ee)),a,delta.get(name,0)))
     headbox=lm["head"]
@@ -148,7 +186,7 @@ def rig_character_image(source: Image.Image, character_id: str,
     hb=(round(headbox[0]*w),round(headbox[1]*h),round(headbox[2]*w),round(headbox[3]*h))
     ImageDraw.Draw(hm).rounded_rectangle(hb,radius=max(3,round((hb[2]-hb[0])*.28)),fill=255)
     neck=_pt(lm,"neck",image.size)
-    canvas.alpha_composite(_rotate(_extract(image,hm),neck,delta.get("head",0)))
+    canvas.alpha_composite(_rotate_chain(_extract(image,hm),"head",lm,image.size,delta))
     # Sharmin's long braid and dupatta are identity-defining accessories.
     # Keep the braid as a separate, gently overlapping overlay so torso cuts
     # do not erase it at the shoulder/chest.
@@ -160,7 +198,7 @@ def rig_character_image(source: Image.Image, character_id: str,
                                    fill=255,width=max(4,round(w*.10)),joint="curve")
         for cx,cy in ((bx,by),(round(w*.62),round(h*.43)),(ex,ey)):
             ImageDraw.Draw(braid).ellipse((cx-w*.045,cy-w*.045,cx+w*.045,cy+w*.045),fill=255)
-        canvas.alpha_composite(_extract(image,braid))
+        canvas.alpha_composite(_rotate_chain(_extract(image,braid),"head",lm,image.size,delta))
     return canvas
 
 def load_character_rig(character_id: str) -> dict | None:
