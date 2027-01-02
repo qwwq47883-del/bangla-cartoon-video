@@ -323,7 +323,7 @@ def rig_art_preview(character_id: str, pose: str = "neutral"):
         ratio = min(360 / max(1, sprite.height), 300 / max(1, sprite.width))
         sprite = sprite.resize((max(1, int(sprite.width*ratio)), max(1, int(sprite.height*ratio))), Image.Resampling.LANCZOS)
         rig = next((item for item in RIGS.get("rigs", []) if item.get("character_id") == character_id), None)
-        action_alias = {"neutral":"idle","walk_left":"walk","walk_right":"walk","look_left":"look","look_right":"look","point":"gesture"}
+        action_alias = {"neutral":"idle","wave":"gesture","walk_left":"walk","walk_right":"walk","look_left":"look","look_right":"look","point":"gesture"}
         rendered = rig_character_image(sprite, character_id, action=action_alias.get(pose, pose), rig=rig)
         canvas = Image.new("RGBA", (400, 440), (245, 248, 250, 255))
         canvas.alpha_composite(rendered, ((400-rendered.width)//2, (420-rendered.height)//2))
