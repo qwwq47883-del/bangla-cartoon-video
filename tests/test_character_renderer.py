@@ -124,10 +124,26 @@ class CharacterArtworkRendererTests(unittest.TestCase):
                "abdul_hakim", "muntaha_khala", "kulsum_afa", "petni"]
         # Opaque synthetic canvas checks the export contract and mask geometry;
         # it does not claim visual accuracy against the real character artwork.
-        source = Image.new("RGBA", (200, 440), (180, 120, 90, 255))
         for character_id in ids:
             with self.subTest(character=character_id):
+                source = Image.new("RGBA", (200, 440), (180, 120, 90, 255))
                 rig = load_character_rig(character_id)
+                head = rig["landmarks"]["head"]
+                x1, y1, x2, y2 = (round(head[0]*200), round(head[1]*440),
+                                  round(head[2]*200), round(head[3]*440))
+                draw = ImageDraw.Draw(source)
+                draw.ellipse((x1+(x2-x1)*.08, y1+(y2-y1)*.02,
+                              x1+(x2-x1)*.92, y1+(y2-y1)*.48),
+                             fill=(35, 35, 35, 255))
+                draw.ellipse((x1+(x2-x1)*.30, y1+(y2-y1)*.48,
+                              x1+(x2-x1)*.40, y1+(y2-y1)*.62),
+                             fill=(15, 15, 15, 255))
+                draw.ellipse((x1+(x2-x1)*.60, y1+(y2-y1)*.48,
+                              x1+(x2-x1)*.70, y1+(y2-y1)*.62),
+                             fill=(15, 15, 15, 255))
+                draw.ellipse((x1+(x2-x1)*.44, y1+(y2-y1)*.74,
+                              x1+(x2-x1)*.56, y1+(y2-y1)*.88),
+                             fill=(15, 15, 15, 255))
                 parts = extract_rig_parts(source, rig)
                 for name in rig["parts_required"]:
                     self.assertIn(name, parts, f"{character_id}: missing {name}")
