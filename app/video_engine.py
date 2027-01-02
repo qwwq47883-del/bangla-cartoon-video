@@ -74,7 +74,8 @@ def _svg_overlay(scene_no: int, caption: str, characters: list[str], elapsed: fl
     </svg>'''.encode("utf-8")
 
 
-def build_video_manifest(scenes: list[dict], total_seconds: int | None = None,\n                         speech_segments: list[dict] | None = None) -> dict:
+def build_video_manifest(scenes: list[dict], total_seconds: int | None = None,
+                         speech_segments: list[dict] | None = None) -> dict:
     if not scenes:
         raise ValueError("ভিডিও তৈরির মতো কোনো দৃশ্য পাওয়া যায়নি।")
     duration_weights = [max(1, len(str(s.get("narration", "")))) for s in scenes]
@@ -99,17 +100,22 @@ def build_video_manifest(scenes: list[dict], total_seconds: int | None = None,\n
         "width": WIDTH, "height": HEIGHT, "fps": FPS,
         "duration_seconds": round(cursor, 3),
         "scene_count": len(rows), "scenes": rows,
-        "render_type": "animated_environment_storyboard_animatic",
+        "render_type": "animated_character_pose_sprites_environment_and_lip_sync",
+        "character_art_animation": True,
+        "artwork_lip_sync": bool(speech_segments),
+        "speech_segment_count": len(speech_segments or []),
         "limitations": [
-            "এই MP4-তে পরিবেশের অ্যানিমেশন ও গল্পের ক্যাপশন আছে।",
-            "চরিত্রের আসল অঙ্গ-প্রত্যঙ্গের অ্যানিমেশন এখনো যুক্ত হয়নি।",
-            "চরিত্রের আসল ছবিতে lip-sync cue বসানো এখনো যুক্ত হয়নি।"
+            "হাঁটা/দৌড়ের জন্য রেফারেন্স শিটের পূর্ণদেহ পোজ-স্প্রাইট সাইকেল, বাউন্স ও অবস্থান পরিবর্তন ব্যবহার হয়; পৃথক অঙ্গের mesh deformation নয়।",
+            "কথার সময় বাংলা অক্ষরভিত্তিক cue দিয়ে মুখের ওপর mouth-shape overlay বসে; এটি phoneme-accurate viseme alignment নয়।",
+            "মুখের anchor প্রাথমিক অনুপাতভিত্তিক; চরিত্রভেদে সূক্ষ্ম pixel calibration এখনও প্রয়োজন।"
         ]
     }
 
 
 def render_story_video(scenes: list[dict], audio_path: str | None = None,
-                       total_seconds: int | None = None) -> dict:
+                       total_seconds: int | None = None,
+                       speech_segments: list[dict] | None = None,
+                       static_root: str | Path | None = None) -> dict:
     if audio_path and total_seconds is None:
         with wave.open(str(audio_path), "rb") as source_audio:
             audio_seconds = math.ceil(source_audio.getnframes() / source_audio.getframerate())
@@ -118,7 +124,10 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
         with wave.open(str(audio_path), "rb") as source_audio:
             audio_seconds = math.ceil(source_audio.getnframes() / source_audio.getframerate())
         total_seconds = max(int(total_seconds or 0), audio_seconds)
-    manifest = build_video_manifest(scenes, total_seconds)
+    speech_segments = speech_segments or []
+    manifest = build_video_manifest(scenes, total_seconds, speech_segments)
+    static_root = Path(static_root) if static_root else Path(__file__).resolve().parent / "static"
+    sprite_library = load_sprite_manifest(static_root)
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
     video_id = uuid.uuid4().hex
     silent_path = OUTPUT_ROOT / f"{video_id}_silent.mp4"
@@ -182,6 +191,20 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
                                   (WIDTH-120, HEIGHT-125)], fill=(255, 165, 42, 210))
                     draw.polygon([(WIDTH-166, HEIGHT-125), (WIDTH-150, HEIGHT-185+flicker),
                                   (WIDTH-135, HEIGHT-125)], fill=(255, 235, 105, 230))
+                character_ids = [cid for cid in scene.get("characters", [])
+                                 if cid in sprite_library and sprite_library[cid]]
+                if character_ids:
+                    count = len(character_ids)
+                    for char_index, character_id in enumerate(character_ids):
+                        center = (char_index + 1) / (count + 1)
+                        actions = scene.get("actions", [])
+                        action = actions[0].get("code", "idle") if actions else "idle"
+                        absolute_ms = int((scene["start_seconds"] + phase) * 1000)
+                        mouth_shape = active_mouth_shape(speech_segments, character_id, absolute_ms)
+                        draw_character(
+                            frame, static_root, character_id, sprite_library[character_id],
+                            phase, action, center_x=center, speaking_shape=mouth_shape
+                        )
                 frame.alpha_composite(overlay)
                 process.stdin.write(frame.convert("RGB").tobytes())
         process.stdin.close()
