@@ -117,8 +117,16 @@ def generate_story_audio(dialogues: list[dict], voice_ids: dict[str, str],
             raise ValueError(f"{index + 1} নম্বর সংলাপটি Fish Audio-র সীমার চেয়ে বড়।")
         slot = str(row.get("voice_slot") or "friend")
         voice_id = str(voice_ids.get(slot, "")).strip()
+        # Supporting characters and narration can reuse Faisal's approved voice
+        # when a separate Friend/Narrator voice has not been configured.
+        if not voice_id and slot == "friend":
+            voice_id = str(voice_ids.get("faisal", "")).strip()
         if not voice_id:
-            raise ValueError(f"{row.get('speaker_label', slot)}-এর {slot} Voice ID দেওয়া হয়নি।")
+            slot_names = {"yamin": "ইয়ামিন", "faisal": "ফয়সল", "sharmin": "শারমিন", "friend": "অন্য চরিত্র/বর্ণনা"}
+            raise ValueError(
+                f"{row.get('speaker_label', slot)}-এর জন্য {slot_names.get(slot, slot)} Voice ID পাওয়া যায়নি। "
+                "ভয়েস সেটিংসে প্রয়োজনীয় Voice ID দিন। অন্য চরিত্রের আলাদা ID না থাকলে ফয়সলের Voice ID ব্যবহার হবে।"
+            )
         emotion = infer_emotion(text)
         payload = {"text": fish_text(text, emotion), "reference_id": voice_id,
                    "format": "wav", "sample_rate": SAMPLE_RATE}
