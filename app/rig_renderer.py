@@ -94,12 +94,7 @@ _PART_PIVOTS = {
 
 
 def _rotate_chain(layer, part, lm, size, deltas):
-    """Apply local rotation first, then each ancestor transform.
-
-    Applying the parent's transform after the child's local transform moves
-    the elbow/knee with its parent, instead of leaving distal limbs behind at
-    their bind-pose coordinates.
-    """
+    """Compose local and ancestor rotations, then resample the sprite once."""
     chains = {
         "torso": ("torso",),
         "head": ("head", "torso"),
@@ -114,12 +109,41 @@ def _rotate_chain(layer, part, lm, size, deltas):
         "right_shin": ("right_shin", "right_thigh"),
         "right_foot": ("right_foot", "right_shin", "right_thigh"),
     }
-    result = layer
+    # Forward affine transform, initially identity. Each ancestor is
+    # multiplied on the left so the child pivot follows its parent.
+    matrix = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0)
+    changed = False
     for bone_name in chains.get(part, (part,)):
         pivot_name = _PART_PIVOTS.get(bone_name)
-        if pivot_name:
-            result = _rotate(result, _pt(lm, pivot_name, size), deltas.get(bone_name, 0))
-    return result
+        angle = float(deltas.get(bone_name, 0))
+        if not pivot_name or abs(angle) < 0.001:
+            continue
+        px, py = _pt(lm, pivot_name, size)
+        radians = math.radians(angle)
+        cosine, sine = math.cos(radians), math.sin(radians)
+        rotation = (
+            cosine, -sine, px - cosine*px + sine*py,
+            sine, cosine, py - sine*px - cosine*py,
+        )
+        a, b, c, d, e, f = matrix
+        ra, rb, rc, rd, re, rf = rotation
+        matrix = (
+            ra*a + rb*d, ra*b + rb*e, ra*c + rb*f + rc,
+            rd*a + re*d, rd*b + re*e, rd*c + re*f + rf,
+        )
+        changed = True
+    if not changed:
+        return layer
+    a, b, c, d, e, f = matrix
+    determinant = a*e - b*d
+    inverse = (
+        e/determinant, -b/determinant, (b*f - e*c)/determinant,
+        -d/determinant, a/determinant, (d*c - a*f)/determinant,
+    )
+    return layer.transform(
+        layer.size, Image.Transform.AFFINE, inverse,
+        resample=Image.Resampling.BICUBIC,
+    )
 
 def _segment_specs(lm, size):
     w, h = size
