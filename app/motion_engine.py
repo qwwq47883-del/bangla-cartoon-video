@@ -202,7 +202,7 @@ def build_motion_plan(scenes: list[dict]) -> dict:
             profile = ACTION_MOTIONS.get(code)
             if profile:
                 clip = CLIPS.get(code)
-                target_character = next(iter(scene.get("characters") or []), None)
+                target_character = action.get("target_character") or next(iter(scene.get("characters") or []), None)
                 rig = load_character_rig(target_character) if target_character else None
                 renderer_attached = bool(
                     rig and rig.get("landmarks")
