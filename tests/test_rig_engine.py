@@ -11,6 +11,8 @@ class CharacterRigTests(unittest.TestCase):
                 result = validate_rig(rig)
                 self.assertTrue(result["valid"], result["errors"])
                 self.assertEqual(result["bone_count"], 13)
+                self.assertTrue(result["renderer_attached"], rig["character_id"])
+                self.assertTrue(rig.get("landmarks"), rig["character_id"])
                 self.assertGreaterEqual(result["joint_count"], 20)
 
     def test_neutral_pose_has_connected_bones_and_normalized_points(self):
