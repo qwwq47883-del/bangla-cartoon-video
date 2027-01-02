@@ -1,6 +1,10 @@
 import unittest
 
 from pathlib import Path
+import json
+import tempfile
+
+from PIL import Image, ImageDraw
 
 from app.video_engine import build_video_manifest, _svg_overlay, render_story_video
 
@@ -35,16 +39,42 @@ class VideoEngineTests(unittest.TestCase):
         manifest = build_video_manifest([{"narration": "লম্বা গল্প"}], total_seconds=9999)
         self.assertLessEqual(manifest["duration_seconds"], 300)
 
-    def test_renders_a_real_mp4_file(self):
-        result = render_story_video([{"scene_number": 1, "narration": "পরীক্ষামূলক দৃশ্য",
-                                      "characters": [], "environment": []}], total_seconds=8)
-        path = Path("/tmp/bangla-cartoon-renders") / (result["video_id"] + ".mp4")
-        try:
-            self.assertTrue(path.is_file())
-            self.assertGreater(path.stat().st_size, 1000)
-            self.assertEqual(path.read_bytes()[4:8], b"ftyp")
-        finally:
-            path.unlink(missing_ok=True)
+    def test_renders_real_mp4_with_character_art_and_timed_mouth(self):
+        with tempfile.TemporaryDirectory() as folder:
+            generated = Path(folder) / "generated_sprites"
+            sprite_dir = generated / "yamin"
+            sprite_dir.mkdir(parents=True)
+            sprite = Image.new("RGBA", (100, 220), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(sprite)
+            draw.ellipse((22, 5, 78, 70), fill=(245, 190, 155, 255))
+            draw.rectangle((28, 70, 72, 155), fill=(245, 220, 20, 255))
+            draw.rectangle((30, 155, 48, 215), fill=(120, 120, 120, 255))
+            draw.rectangle((52, 155, 70, 215), fill=(120, 120, 120, 255))
+            sprite.save(sprite_dir / "pose.png")
+            (generated / "manifest.json").write_text(json.dumps({
+                "results": [{"character_id": "yamin", "sprites": [
+                    {"file": "pose.png", "width": 100, "height": 220}
+                ]}]
+            }), encoding="utf-8")
+            segments = [{
+                "visual_character": "yamin", "start_ms": 0, "end_ms": 8000,
+                "lip_sync": [{"start_ms": 0, "end_ms": 8000, "mouth": "open"}]
+            }]
+            result = render_story_video([{
+                "scene_number": 1, "narration": "ইয়ামিন হাঁটতে হাঁটতে কথা বলল",
+                "characters": ["yamin"], "actions": [{"code": "walk"}],
+                "environment": []
+            }], total_seconds=8, speech_segments=segments, static_root=folder)
+            path = Path("/tmp/bangla-cartoon-renders") / (result["video_id"] + ".mp4")
+            try:
+                self.assertTrue(path.is_file())
+                self.assertGreater(path.stat().st_size, 1000)
+                self.assertEqual(path.read_bytes()[4:8], b"ftyp")
+                self.assertTrue(result["characters_animated"])
+                self.assertEqual(result["character_ids_animated"], ["yamin"])
+                self.assertTrue(result["artwork_lip_sync"])
+            finally:
+                path.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
