@@ -255,13 +255,13 @@ async function renderStoryVideo(){
  const status=document.getElementById("videoStatus");
  const holder=document.getElementById("videoResult");
  if(!story().trim()){status.textContent="আগে সম্পূর্ণ গল্প পেস্ট করুন।";return}
- if(!generatedAudioId||generatedAudioStory!==story()){generatedAudioId=null;status.textContent="এই গল্পের অডিও এখনো তৈরি হয়নি। আগে ৬ নম্বর ধাপে সব সংলাপের অডিও তৈরি করুন।";return}
+
  const durationValue=document.getElementById("videoDuration").value;
  const expectedSeconds=durationValue?Number(durationValue):Math.max(30,Math.min(300,story().length/18));
  beginTask("video","MP4 ভিডিও রেন্ডার",expectedSeconds*1800+12000,"দৃশ্য, চরিত্র, ক্যাপশন ও অডিও একসঙ্গে তৈরি হচ্ছে");
  status.textContent="চরিত্রের স্প্রাইট, হাঁটা/পোজ, মুখের cue, পরিবেশ ও অডিও একসঙ্গে রেন্ডার হচ্ছে…";
  holder.innerHTML="";
- const payload={story:story(),audio_id:generatedAudioId};
+ const payload={story:story()};
  if(durationValue)payload.duration_seconds=Number(durationValue);
  try{
   const r=await fetch("/api/video/render",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
@@ -274,7 +274,7 @@ async function renderStoryVideo(){
  }catch(e){failTask("video","ভিডিও রেন্ডার ব্যর্থ হয়েছে",e.message);status.textContent="ভিডিও তৈরি হয়নি: "+e.message}
 }
 
-document.getElementById("story").addEventListener("input",()=>{generatedAudioId=null;generatedAudioStory=null;document.getElementById("speechStatus").textContent="গল্প পরিবর্তন হয়েছে—নতুন গল্পের জন্য আবার অডিও তৈরি করুন।";});
+
 load();
 loadEnvironmentLibrary();
 loadRigs();
