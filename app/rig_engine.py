@@ -1,7 +1,7 @@
 """2D skeletal rig construction and forward-kinematics pose solver.
 
 Coordinates are normalized to a 0..1 character canvas. The current proportions
-are provisional guides; exact sprite pivots require per-sprite alignment.
+are reference-sheet bind-pose coordinates; the renderer extracts artwork layers from the selected full-body sprite at render time.
 """
 from __future__ import annotations
 

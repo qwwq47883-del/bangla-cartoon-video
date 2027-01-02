@@ -68,4 +68,4 @@ Render-এ repository connect করে Python web service চালান। St
 স্বাস্থ্য পরীক্ষা:
     /api/health
 
-রিগ renderer আসল character artwork-এ joint cutout rotation প্রয়োগ করে; landmark-গুলো এখনও সূক্ষ্ম pixel calibration-এর পর্যায়ে।
+রিগ renderer আসল character artwork থেকে পৃথক joint cutout layer তৈরি করে এবং calibrated pivot অনুযায়ী নড়াচড়া করায়। পোশাকের একটানা অংশ (যেমন শাড়ি) প্রয়োজনমতো একসঙ্গে রাখা হয়।

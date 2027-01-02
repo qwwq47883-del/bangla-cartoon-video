@@ -123,7 +123,7 @@ def segment_sheet(image_path, output_dir, character_id, display_name):
         "source_file": source.name,
         "sprite_count": len(entries),
         "sprites": entries,
-        "note": "এগুলো শিট থেকে আলাদা পাওয়া ছবির অংশ; হাত-পা/মাথা আলাদা রিগ-পার্ট নয়।"
+        "note": "এটি character/pose foreground sprite। MP4 renderer এই artwork থেকেই পৃথক joint cutout layer তৈরি করে।"
     }
 
 def build_sprite_library(characters, static_root):
@@ -148,14 +148,15 @@ def build_sprite_library(characters, static_root):
             })
     manifest = {
         "version": 1,
-        "method": "green-screen connected-component extraction",
+        "method": "green-screen connected-component pose extraction plus runtime joint-aware artwork cutouts",
+        "rig_cutout_layers": "generated_from_each_selected_full_body_sprite_during_mp4_render",
         "identity_lock": True,
         "results": results,
         "errors": errors,
         "total_sprites": sum(item["sprite_count"] for item in results),
         "limitations": [
             "একসঙ্গে লেগে থাকা একাধিক অঙ্গ বা পোজ আলাদা করা যায় না।",
-            "এই ধাপ হাত-পা, মাথা ও শরীরের joint-aware কাটিং করে না।",
+            "PNG sprite library-তে joint cutout layer আলাদা ফাইল হিসেবে export হয় না; MP4 rig renderer render-time-এ artwork থেকে এই layer তৈরি করে।",
             "রিগ renderer-এর bind pose হিসেবে প্রতিটি চরিত্রের শিটের সামনের দিকের প্রথম পূর্ণদেহের pose নির্বাচন করা হয়।"
         ]
     }
