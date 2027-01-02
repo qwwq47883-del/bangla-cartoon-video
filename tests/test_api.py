@@ -66,6 +66,14 @@ class ApiIntegrationTests(unittest.TestCase):
                                 json={"character_id": "yamin", "pose": "neutral"})
         self.assertEqual(pose.status_code, 200)
         self.assertTrue(pose.json()["bones"])
+        self.assertTrue(pose.json()["render_ready"])
+        self.assertTrue(status.json()["rigs"][0]["renderer_attached"])
+
+    def test_real_character_art_preview_uses_attached_rig(self):
+        response = self.client.get("/api/rigs/art-preview/yamin?pose=walk")
+        self.assertEqual(response.status_code, 200, response.text[:200])
+        self.assertEqual(response.headers.get("content-type"), "image/png")
+        self.assertTrue(response.content.startswith(b"\\x89PNG"))
 
     def test_unknown_rig_is_not_found(self):
         response = self.client.post("/api/rigs/solve",
