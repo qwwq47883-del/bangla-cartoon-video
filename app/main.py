@@ -153,7 +153,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "optional_voice_audio_mux"], "render_capabilities": {"mp4": "animated_environment_and_caption_animatic", "character_art_animation": False, "artwork_lip_sync": False, "sprite_part_alignment": False}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "animated_character_pose_sprites", "artwork_mouth_shape_lip_sync", "optional_voice_audio_mux"], "render_capabilities": {"mp4": "animated_character_pose_sprites_environment_and_captions", "character_art_animation": True, "artwork_lip_sync": True, "phoneme_accurate_lip_sync": False, "sprite_part_alignment": False}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
 
 @app.get("/api/characters")
 def characters():
@@ -381,6 +381,10 @@ def generate_speech(req: SpeechGenerateRequest):
     rows = parse_dialogues(req.story.strip())
     try:
         result = generate_story_audio(rows, req.voice_ids, req.api_key, req.model)
+        timeline_path = Path(result["audio_path"]).with_suffix(".json")
+        timeline_path.write_text(
+            json.dumps(result["segments"], ensure_ascii=False), encoding="utf-8"
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     except RuntimeError as exc:
@@ -407,6 +411,7 @@ def render_video(req: VideoRenderRequest):
     if len(story) > 120000:
         raise HTTPException(status_code=413, detail="গল্পটি অনেক বড়; ১,২০,০০০ অক্ষরের মধ্যে দিন।")
     audio_path = None
+    speech_segments = []
     if req.audio_id:
         if not re.fullmatch(r"[0-9a-f]{32}", req.audio_id):
             raise HTTPException(status_code=422, detail="অডিও আইডি সঠিক নয়।")
@@ -414,11 +419,23 @@ def render_video(req: VideoRenderRequest):
         if not candidate.is_file():
             raise HTTPException(status_code=404, detail="এই অডিওটি সার্ভারে পাওয়া যায়নি। আগে আবার ভয়েস তৈরি করুন।")
         audio_path = str(candidate)
+        timeline_path = candidate.with_suffix(".json")
+        if timeline_path.is_file():
+            try:
+                speech_segments = json.loads(timeline_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                speech_segments = []
     planned = plan_story(StoryRequest(story=story))
     if not planned.get("scenes"):
         raise HTTPException(status_code=422, detail="গল্প থেকে কোনো দৃশ্য তৈরি হয়নি।")
     try:
-        result = render_story_video(planned["scenes"], audio_path, req.duration_seconds)
+        sprite_manifest_path = ROOT / "static" / "generated_sprites" / "manifest.json"
+        if not sprite_manifest_path.is_file():
+            build_sprite_library(ALL_CHARACTERS, ROOT / "static")
+        result = render_story_video(
+            planned["scenes"], audio_path, req.duration_seconds,
+            speech_segments=speech_segments, static_root=ROOT / "static"
+        )
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     except Exception as exc:
