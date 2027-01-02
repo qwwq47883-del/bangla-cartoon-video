@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "coordinate_space": "normalized_0_to_1",
   "rigs": [
     {
@@ -847,6 +847,1824 @@
         "পরিচয়, মুখ, চুল, পোশাক ও রং পরিবর্তন করা যাবে না।",
         "প্রতিটি অঙ্গ transparent cutout হিসেবে landmark joint-এ যুক্ত; ভিডিও রেন্ডারে joint rotation ব্যবহার হয়।",
         "এই normalized landmark গুলো প্রাথমিক; প্রতিটি reference sheet অনুযায়ী সূক্ষ্ম pixel calibration প্রয়োজন।"
+      ],
+      "landmarks": {
+        "head": [
+          0.16,
+          0.02,
+          0.84,
+          0.34
+        ],
+        "neck": [
+          0.5,
+          0.32
+        ],
+        "shoulder_center": [
+          0.5,
+          0.34
+        ],
+        "left_shoulder": [
+          0.34,
+          0.34
+        ],
+        "right_shoulder": [
+          0.66,
+          0.34
+        ],
+        "left_elbow": [
+          0.23,
+          0.5
+        ],
+        "right_elbow": [
+          0.77,
+          0.5
+        ],
+        "left_wrist": [
+          0.15,
+          0.6
+        ],
+        "right_wrist": [
+          0.85,
+          0.6
+        ],
+        "hip_center": [
+          0.5,
+          0.7
+        ],
+        "left_hip": [
+          0.42,
+          0.7
+        ],
+        "right_hip": [
+          0.58,
+          0.7
+        ],
+        "left_knee": [
+          0.4,
+          0.83
+        ],
+        "right_knee": [
+          0.6,
+          0.83
+        ],
+        "left_ankle": [
+          0.38,
+          0.96
+        ],
+        "right_ankle": [
+          0.62,
+          0.96
+        ],
+        "left_toe": [
+          0.3,
+          0.98
+        ],
+        "right_toe": [
+          0.7,
+          0.98
+        ]
+      }
+    },
+    {
+      "character_id": "khala",
+      "display_name": "খালা",
+      "reference": "cartoon_character_library_v1/02_Supporting_Characters/01_Khala_Character_Sheet.png",
+      "animation_sheet": "cartoon_character_library_v1/02_Supporting_Characters/01_Khala_Character_Sheet.png",
+      "identity_lock": true,
+      "parts_required": [
+        "head",
+        "hair",
+        "torso",
+        "left_upper_arm",
+        "left_forearm",
+        "right_upper_arm",
+        "right_forearm",
+        "left_thigh",
+        "left_shin",
+        "right_thigh",
+        "right_shin",
+        "left_foot",
+        "right_foot",
+        "eyes",
+        "mouth"
+      ],
+      "pivot_points": [
+        "neck",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee"
+      ],
+      "anchors": {
+        "hip_center": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "shoulder_center": {
+          "x": 0.5,
+          "y": 0.385
+        },
+        "face_center": {
+          "x": 0.5,
+          "y": 0.255
+        },
+        "face_lower": {
+          "x": 0.5,
+          "y": 0.285
+        },
+        "hair_top": {
+          "x": 0.5,
+          "y": 0.17
+        }
+      },
+      "rig_status": "joint_attached_provisional_landmarks",
+      "root": {
+        "x": 0.5,
+        "y": 0.62
+      },
+      "bones": [
+        {
+          "name": "torso",
+          "parent": null,
+          "part": "torso",
+          "length": 0.235,
+          "angle": -90,
+          "pivot": "hip_center",
+          "limits": [
+            -105,
+            -75
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "torso",
+          "part": "neck",
+          "length": 0.035,
+          "angle": 0,
+          "pivot": "shoulder_center",
+          "limits": [
+            -35,
+            35
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "part": "head",
+          "length": 0.105,
+          "angle": 0,
+          "pivot": "neck",
+          "limits": [
+            -25,
+            25
+          ]
+        },
+        {
+          "name": "left_upper_arm",
+          "parent": "torso",
+          "part": "left_upper_arm",
+          "length": 0.115,
+          "angle": -120,
+          "pivot": "left_shoulder",
+          "limits": [
+            -165,
+            35
+          ]
+        },
+        {
+          "name": "left_forearm",
+          "parent": "left_upper_arm",
+          "part": "left_forearm",
+          "length": 0.105,
+          "angle": 15,
+          "pivot": "left_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "right_upper_arm",
+          "parent": "torso",
+          "part": "right_upper_arm",
+          "length": 0.115,
+          "angle": 120,
+          "pivot": "right_shoulder",
+          "limits": [
+            -35,
+            165
+          ]
+        },
+        {
+          "name": "right_forearm",
+          "parent": "right_upper_arm",
+          "part": "right_forearm",
+          "length": 0.105,
+          "angle": -15,
+          "pivot": "right_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "left_thigh",
+          "parent": null,
+          "part": "left_thigh",
+          "length": 0.155,
+          "angle": 105,
+          "pivot": "left_hip",
+          "limits": [
+            -20,
+            165
+          ]
+        },
+        {
+          "name": "left_shin",
+          "parent": "left_thigh",
+          "part": "left_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "left_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "left_foot",
+          "parent": "left_shin",
+          "part": "left_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "left_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        },
+        {
+          "name": "right_thigh",
+          "parent": null,
+          "part": "right_thigh",
+          "length": 0.155,
+          "angle": 75,
+          "pivot": "right_hip",
+          "limits": [
+            -20,
+            165
+          ]
+        },
+        {
+          "name": "right_shin",
+          "parent": "right_thigh",
+          "part": "right_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "right_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "right_foot",
+          "parent": "right_shin",
+          "part": "right_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "right_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        }
+      ],
+      "calibration_status": "provisional_sprite_alignment_required",
+      "bone_count": 13,
+      "rig_notes": [
+        "এই supporting character-এর জন্য একই ১৩-bone humanoid topology ব্যবহার করা হয়েছে।",
+        "normalized joint landmarks প্রাথমিক; চরিত্রের reference sheet অনুযায়ী pixel-level calibration প্রয়োজন।",
+        "মূল মুখ, চুল, পোশাক, শরীরের অনুপাত ও রং অপরিবর্তিত রাখতে হবে।"
+      ],
+      "landmarks": {
+        "head": [
+          0.16,
+          0.02,
+          0.84,
+          0.34
+        ],
+        "neck": [
+          0.5,
+          0.32
+        ],
+        "shoulder_center": [
+          0.5,
+          0.34
+        ],
+        "left_shoulder": [
+          0.34,
+          0.34
+        ],
+        "right_shoulder": [
+          0.66,
+          0.34
+        ],
+        "left_elbow": [
+          0.23,
+          0.5
+        ],
+        "right_elbow": [
+          0.77,
+          0.5
+        ],
+        "left_wrist": [
+          0.15,
+          0.6
+        ],
+        "right_wrist": [
+          0.85,
+          0.6
+        ],
+        "hip_center": [
+          0.5,
+          0.7
+        ],
+        "left_hip": [
+          0.42,
+          0.7
+        ],
+        "right_hip": [
+          0.58,
+          0.7
+        ],
+        "left_knee": [
+          0.4,
+          0.83
+        ],
+        "right_knee": [
+          0.6,
+          0.83
+        ],
+        "left_ankle": [
+          0.38,
+          0.96
+        ],
+        "right_ankle": [
+          0.62,
+          0.96
+        ],
+        "left_toe": [
+          0.3,
+          0.98
+        ],
+        "right_toe": [
+          0.7,
+          0.98
+        ]
+      }
+    },
+    {
+      "character_id": "abdul_karim",
+      "display_name": "আব্দুল করিম চাচা",
+      "reference": "cartoon_character_library_v1/02_Supporting_Characters/02_Abdul_Karim_Chacha_Character_Sheet.png",
+      "animation_sheet": "cartoon_character_library_v1/02_Supporting_Characters/02_Abdul_Karim_Chacha_Character_Sheet.png",
+      "identity_lock": true,
+      "parts_required": [
+        "head",
+        "hair",
+        "torso",
+        "left_upper_arm",
+        "left_forearm",
+        "right_upper_arm",
+        "right_forearm",
+        "left_thigh",
+        "left_shin",
+        "right_thigh",
+        "right_shin",
+        "left_foot",
+        "right_foot",
+        "eyes",
+        "mouth"
+      ],
+      "pivot_points": [
+        "neck",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee"
+      ],
+      "anchors": {
+        "hip_center": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "shoulder_center": {
+          "x": 0.5,
+          "y": 0.385
+        },
+        "face_center": {
+          "x": 0.5,
+          "y": 0.255
+        },
+        "face_lower": {
+          "x": 0.5,
+          "y": 0.285
+        },
+        "hair_top": {
+          "x": 0.5,
+          "y": 0.17
+        }
+      },
+      "rig_status": "joint_attached_provisional_landmarks",
+      "root": {
+        "x": 0.5,
+        "y": 0.62
+      },
+      "bones": [
+        {
+          "name": "torso",
+          "parent": null,
+          "part": "torso",
+          "length": 0.235,
+          "angle": -90,
+          "pivot": "hip_center",
+          "limits": [
+            -105,
+            -75
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "torso",
+          "part": "neck",
+          "length": 0.035,
+          "angle": 0,
+          "pivot": "shoulder_center",
+          "limits": [
+            -35,
+            35
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "part": "head",
+          "length": 0.105,
+          "angle": 0,
+          "pivot": "neck",
+          "limits": [
+            -25,
+            25
+          ]
+        },
+        {
+          "name": "left_upper_arm",
+          "parent": "torso",
+          "part": "left_upper_arm",
+          "length": 0.115,
+          "angle": -120,
+          "pivot": "left_shoulder",
+          "limits": [
+            -165,
+            35
+          ]
+        },
+        {
+          "name": "left_forearm",
+          "parent": "left_upper_arm",
+          "part": "left_forearm",
+          "length": 0.105,
+          "angle": 15,
+          "pivot": "left_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "right_upper_arm",
+          "parent": "torso",
+          "part": "right_upper_arm",
+          "length": 0.115,
+          "angle": 120,
+          "pivot": "right_shoulder",
+          "limits": [
+            -35,
+            165
+          ]
+        },
+        {
+          "name": "right_forearm",
+          "parent": "right_upper_arm",
+          "part": "right_forearm",
+          "length": 0.105,
+          "angle": -15,
+          "pivot": "right_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "left_thigh",
+          "parent": null,
+          "part": "left_thigh",
+          "length": 0.155,
+          "angle": 105,
+          "pivot": "left_hip",
+          "limits": [
+            -20,
+            165
+          ]
+        },
+        {
+          "name": "left_shin",
+          "parent": "left_thigh",
+          "part": "left_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "left_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "left_foot",
+          "parent": "left_shin",
+          "part": "left_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "left_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        },
+        {
+          "name": "right_thigh",
+          "parent": null,
+          "part": "right_thigh",
+          "length": 0.155,
+          "angle": 75,
+          "pivot": "right_hip",
+          "limits": [
+            -20,
+            165
+          ]
+        },
+        {
+          "name": "right_shin",
+          "parent": "right_thigh",
+          "part": "right_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "right_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "right_foot",
+          "parent": "right_shin",
+          "part": "right_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "right_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        }
+      ],
+      "calibration_status": "provisional_sprite_alignment_required",
+      "bone_count": 13,
+      "rig_notes": [
+        "এই supporting character-এর জন্য একই ১৩-bone humanoid topology ব্যবহার করা হয়েছে।",
+        "normalized joint landmarks প্রাথমিক; চরিত্রের reference sheet অনুযায়ী pixel-level calibration প্রয়োজন।",
+        "মূল মুখ, চুল, পোশাক, শরীরের অনুপাত ও রং অপরিবর্তিত রাখতে হবে।"
+      ],
+      "landmarks": {
+        "head": [
+          0.16,
+          0.02,
+          0.84,
+          0.34
+        ],
+        "neck": [
+          0.5,
+          0.32
+        ],
+        "shoulder_center": [
+          0.5,
+          0.34
+        ],
+        "left_shoulder": [
+          0.34,
+          0.34
+        ],
+        "right_shoulder": [
+          0.66,
+          0.34
+        ],
+        "left_elbow": [
+          0.23,
+          0.5
+        ],
+        "right_elbow": [
+          0.77,
+          0.5
+        ],
+        "left_wrist": [
+          0.15,
+          0.6
+        ],
+        "right_wrist": [
+          0.85,
+          0.6
+        ],
+        "hip_center": [
+          0.5,
+          0.7
+        ],
+        "left_hip": [
+          0.42,
+          0.7
+        ],
+        "right_hip": [
+          0.58,
+          0.7
+        ],
+        "left_knee": [
+          0.4,
+          0.83
+        ],
+        "right_knee": [
+          0.6,
+          0.83
+        ],
+        "left_ankle": [
+          0.38,
+          0.96
+        ],
+        "right_ankle": [
+          0.62,
+          0.96
+        ],
+        "left_toe": [
+          0.3,
+          0.98
+        ],
+        "right_toe": [
+          0.7,
+          0.98
+        ]
+      }
+    },
+    {
+      "character_id": "abdul_hakim",
+      "display_name": "আব্দুল হাকিম চাচা",
+      "reference": "cartoon_character_library_v1/02_Supporting_Characters/03_Abdul_Hakim_Chacha_Character_Sheet.png",
+      "animation_sheet": "cartoon_character_library_v1/02_Supporting_Characters/03_Abdul_Hakim_Chacha_Character_Sheet.png",
+      "identity_lock": true,
+      "parts_required": [
+        "head",
+        "hair",
+        "torso",
+        "left_upper_arm",
+        "left_forearm",
+        "right_upper_arm",
+        "right_forearm",
+        "left_thigh",
+        "left_shin",
+        "right_thigh",
+        "right_shin",
+        "left_foot",
+        "right_foot",
+        "eyes",
+        "mouth"
+      ],
+      "pivot_points": [
+        "neck",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee"
+      ],
+      "anchors": {
+        "hip_center": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "shoulder_center": {
+          "x": 0.5,
+          "y": 0.385
+        },
+        "face_center": {
+          "x": 0.5,
+          "y": 0.255
+        },
+        "face_lower": {
+          "x": 0.5,
+          "y": 0.285
+        },
+        "hair_top": {
+          "x": 0.5,
+          "y": 0.17
+        }
+      },
+      "rig_status": "joint_attached_provisional_landmarks",
+      "root": {
+        "x": 0.5,
+        "y": 0.62
+      },
+      "bones": [
+        {
+          "name": "torso",
+          "parent": null,
+          "part": "torso",
+          "length": 0.235,
+          "angle": -90,
+          "pivot": "hip_center",
+          "limits": [
+            -105,
+            -75
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "torso",
+          "part": "neck",
+          "length": 0.035,
+          "angle": 0,
+          "pivot": "shoulder_center",
+          "limits": [
+            -35,
+            35
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "part": "head",
+          "length": 0.105,
+          "angle": 0,
+          "pivot": "neck",
+          "limits": [
+            -25,
+            25
+          ]
+        },
+        {
+          "name": "left_upper_arm",
+          "parent": "torso",
+          "part": "left_upper_arm",
+          "length": 0.115,
+          "angle": -120,
+          "pivot": "left_shoulder",
+          "limits": [
+            -165,
+            35
+          ]
+        },
+        {
+          "name": "left_forearm",
+          "parent": "left_upper_arm",
+          "part": "left_forearm",
+          "length": 0.105,
+          "angle": 15,
+          "pivot": "left_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "right_upper_arm",
+          "parent": "torso",
+          "part": "right_upper_arm",
+          "length": 0.115,
+          "angle": 120,
+          "pivot": "right_shoulder",
+          "limits": [
+            -35,
+            165
+          ]
+        },
+        {
+          "name": "right_forearm",
+          "parent": "right_upper_arm",
+          "part": "right_forearm",
+          "length": 0.105,
+          "angle": -15,
+          "pivot": "right_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "left_thigh",
+          "parent": null,
+          "part": "left_thigh",
+          "length": 0.155,
+          "angle": 105,
+          "pivot": "left_hip",
+          "limits": [
+            -20,
+            165
+          ]
+        },
+        {
+          "name": "left_shin",
+          "parent": "left_thigh",
+          "part": "left_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "left_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "left_foot",
+          "parent": "left_shin",
+          "part": "left_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "left_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        },
+        {
+          "name": "right_thigh",
+          "parent": null,
+          "part": "right_thigh",
+          "length": 0.155,
+          "angle": 75,
+          "pivot": "right_hip",
+          "limits": [
+            -20,
+            165
+          ]
+        },
+        {
+          "name": "right_shin",
+          "parent": "right_thigh",
+          "part": "right_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "right_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "right_foot",
+          "parent": "right_shin",
+          "part": "right_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "right_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        }
+      ],
+      "calibration_status": "provisional_sprite_alignment_required",
+      "bone_count": 13,
+      "rig_notes": [
+        "এই supporting character-এর জন্য একই ১৩-bone humanoid topology ব্যবহার করা হয়েছে।",
+        "normalized joint landmarks প্রাথমিক; চরিত্রের reference sheet অনুযায়ী pixel-level calibration প্রয়োজন।",
+        "মূল মুখ, চুল, পোশাক, শরীরের অনুপাত ও রং অপরিবর্তিত রাখতে হবে।"
+      ],
+      "landmarks": {
+        "head": [
+          0.16,
+          0.02,
+          0.84,
+          0.34
+        ],
+        "neck": [
+          0.5,
+          0.32
+        ],
+        "shoulder_center": [
+          0.5,
+          0.34
+        ],
+        "left_shoulder": [
+          0.34,
+          0.34
+        ],
+        "right_shoulder": [
+          0.66,
+          0.34
+        ],
+        "left_elbow": [
+          0.23,
+          0.5
+        ],
+        "right_elbow": [
+          0.77,
+          0.5
+        ],
+        "left_wrist": [
+          0.15,
+          0.6
+        ],
+        "right_wrist": [
+          0.85,
+          0.6
+        ],
+        "hip_center": [
+          0.5,
+          0.7
+        ],
+        "left_hip": [
+          0.42,
+          0.7
+        ],
+        "right_hip": [
+          0.58,
+          0.7
+        ],
+        "left_knee": [
+          0.4,
+          0.83
+        ],
+        "right_knee": [
+          0.6,
+          0.83
+        ],
+        "left_ankle": [
+          0.38,
+          0.96
+        ],
+        "right_ankle": [
+          0.62,
+          0.96
+        ],
+        "left_toe": [
+          0.3,
+          0.98
+        ],
+        "right_toe": [
+          0.7,
+          0.98
+        ]
+      }
+    },
+    {
+      "character_id": "muntaha_khala",
+      "display_name": "মুনতাহা খালা",
+      "reference": "cartoon_character_library_v1/02_Supporting_Characters/04_Muntaha_Khala_Character_Sheet.png",
+      "animation_sheet": "cartoon_character_library_v1/02_Supporting_Characters/04_Muntaha_Khala_Character_Sheet.png",
+      "identity_lock": true,
+      "parts_required": [
+        "head",
+        "hair",
+        "torso",
+        "left_upper_arm",
+        "left_forearm",
+        "right_upper_arm",
+        "right_forearm",
+        "left_thigh",
+        "left_shin",
+        "right_thigh",
+        "right_shin",
+        "left_foot",
+        "right_foot",
+        "eyes",
+        "mouth"
+      ],
+      "pivot_points": [
+        "neck",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee"
+      ],
+      "anchors": {
+        "hip_center": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "shoulder_center": {
+          "x": 0.5,
+          "y": 0.385
+        },
+        "face_center": {
+          "x": 0.5,
+          "y": 0.255
+        },
+        "face_lower": {
+          "x": 0.5,
+          "y": 0.285
+        },
+        "hair_top": {
+          "x": 0.5,
+          "y": 0.17
+        }
+      },
+      "rig_status": "joint_attached_provisional_landmarks",
+      "root": {
+        "x": 0.5,
+        "y": 0.62
+      },
+      "bones": [
+        {
+          "name": "torso",
+          "parent": null,
+          "part": "torso",
+          "length": 0.235,
+          "angle": -90,
+          "pivot": "hip_center",
+          "limits": [
+            -105,
+            -75
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "torso",
+          "part": "neck",
+          "length": 0.035,
+          "angle": 0,
+          "pivot": "shoulder_center",
+          "limits": [
+            -35,
+            35
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "part": "head",
+          "length": 0.105,
+          "angle": 0,
+          "pivot": "neck",
+          "limits": [
+            -25,
+            25
+          ]
+        },
+        {
+          "name": "left_upper_arm",
+          "parent": "torso",
+          "part": "left_upper_arm",
+          "length": 0.115,
+          "angle": -120,
+          "pivot": "left_shoulder",
+          "limits": [
+            -165,
+            35
+          ]
+        },
+        {
+          "name": "left_forearm",
+          "parent": "left_upper_arm",
+          "part": "left_forearm",
+          "length": 0.105,
+          "angle": 15,
+          "pivot": "left_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "right_upper_arm",
+          "parent": "torso",
+          "part": "right_upper_arm",
+          "length": 0.115,
+          "angle": 120,
+          "pivot": "right_shoulder",
+          "limits": [
+            -35,
+            165
+          ]
+        },
+        {
+          "name": "right_forearm",
+          "parent": "right_upper_arm",
+          "part": "right_forearm",
+          "length": 0.105,
+          "angle": -15,
+          "pivot": "right_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "left_thigh",
+          "parent": null,
+          "part": "left_thigh",
+          "length": 0.155,
+          "angle": 105,
+          "pivot": "left_hip",
+          "limits": [
+            -20,
+            165
+          ]
+        },
+        {
+          "name": "left_shin",
+          "parent": "left_thigh",
+          "part": "left_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "left_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "left_foot",
+          "parent": "left_shin",
+          "part": "left_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "left_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        },
+        {
+          "name": "right_thigh",
+          "parent": null,
+          "part": "right_thigh",
+          "length": 0.155,
+          "angle": 75,
+          "pivot": "right_hip",
+          "limits": [
+            -20,
+            165
+          ]
+        },
+        {
+          "name": "right_shin",
+          "parent": "right_thigh",
+          "part": "right_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "right_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "right_foot",
+          "parent": "right_shin",
+          "part": "right_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "right_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        }
+      ],
+      "calibration_status": "provisional_sprite_alignment_required",
+      "bone_count": 13,
+      "rig_notes": [
+        "এই supporting character-এর জন্য একই ১৩-bone humanoid topology ব্যবহার করা হয়েছে।",
+        "normalized joint landmarks প্রাথমিক; চরিত্রের reference sheet অনুযায়ী pixel-level calibration প্রয়োজন।",
+        "মূল মুখ, চুল, পোশাক, শরীরের অনুপাত ও রং অপরিবর্তিত রাখতে হবে।"
+      ],
+      "landmarks": {
+        "head": [
+          0.16,
+          0.02,
+          0.84,
+          0.34
+        ],
+        "neck": [
+          0.5,
+          0.32
+        ],
+        "shoulder_center": [
+          0.5,
+          0.34
+        ],
+        "left_shoulder": [
+          0.34,
+          0.34
+        ],
+        "right_shoulder": [
+          0.66,
+          0.34
+        ],
+        "left_elbow": [
+          0.23,
+          0.5
+        ],
+        "right_elbow": [
+          0.77,
+          0.5
+        ],
+        "left_wrist": [
+          0.15,
+          0.6
+        ],
+        "right_wrist": [
+          0.85,
+          0.6
+        ],
+        "hip_center": [
+          0.5,
+          0.7
+        ],
+        "left_hip": [
+          0.42,
+          0.7
+        ],
+        "right_hip": [
+          0.58,
+          0.7
+        ],
+        "left_knee": [
+          0.4,
+          0.83
+        ],
+        "right_knee": [
+          0.6,
+          0.83
+        ],
+        "left_ankle": [
+          0.38,
+          0.96
+        ],
+        "right_ankle": [
+          0.62,
+          0.96
+        ],
+        "left_toe": [
+          0.3,
+          0.98
+        ],
+        "right_toe": [
+          0.7,
+          0.98
+        ]
+      }
+    },
+    {
+      "character_id": "kulsum_afa",
+      "display_name": "কুলসুম আফা",
+      "reference": "cartoon_character_library_v1/02_Supporting_Characters/05_Kulsum_Afa_Character_Sheet.png",
+      "animation_sheet": "cartoon_character_library_v1/02_Supporting_Characters/05_Kulsum_Afa_Character_Sheet.png",
+      "identity_lock": true,
+      "parts_required": [
+        "head",
+        "hair",
+        "torso",
+        "left_upper_arm",
+        "left_forearm",
+        "right_upper_arm",
+        "right_forearm",
+        "left_thigh",
+        "left_shin",
+        "right_thigh",
+        "right_shin",
+        "left_foot",
+        "right_foot",
+        "eyes",
+        "mouth"
+      ],
+      "pivot_points": [
+        "neck",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee"
+      ],
+      "anchors": {
+        "hip_center": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "shoulder_center": {
+          "x": 0.5,
+          "y": 0.385
+        },
+        "face_center": {
+          "x": 0.5,
+          "y": 0.255
+        },
+        "face_lower": {
+          "x": 0.5,
+          "y": 0.285
+        },
+        "hair_top": {
+          "x": 0.5,
+          "y": 0.17
+        }
+      },
+      "rig_status": "joint_attached_provisional_landmarks",
+      "root": {
+        "x": 0.5,
+        "y": 0.62
+      },
+      "bones": [
+        {
+          "name": "torso",
+          "parent": null,
+          "part": "torso",
+          "length": 0.235,
+          "angle": -90,
+          "pivot": "hip_center",
+          "limits": [
+            -105,
+            -75
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "torso",
+          "part": "neck",
+          "length": 0.035,
+          "angle": 0,
+          "pivot": "shoulder_center",
+          "limits": [
+            -35,
+            35
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "part": "head",
+          "length": 0.105,
+          "angle": 0,
+          "pivot": "neck",
+          "limits": [
+            -25,
+            25
+          ]
+        },
+        {
+          "name": "left_upper_arm",
+          "parent": "torso",
+          "part": "left_upper_arm",
+          "length": 0.115,
+          "angle": -120,
+          "pivot": "left_shoulder",
+          "limits": [
+            -165,
+            35
+          ]
+        },
+        {
+          "name": "left_forearm",
+          "parent": "left_upper_arm",
+          "part": "left_forearm",
+          "length": 0.105,
+          "angle": 15,
+          "pivot": "left_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "right_upper_arm",
+          "parent": "torso",
+          "part": "right_upper_arm",
+          "length": 0.115,
+          "angle": 120,
+          "pivot": "right_shoulder",
+          "limits": [
+            -35,
+            165
+          ]
+        },
+        {
+          "name": "right_forearm",
+          "parent": "right_upper_arm",
+          "part": "right_forearm",
+          "length": 0.105,
+          "angle": -15,
+          "pivot": "right_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "left_thigh",
+          "parent": null,
+          "part": "left_thigh",
+          "length": 0.155,
+          "angle": 105,
+          "pivot": "left_hip",
+          "limits": [
+            -20,
+            165
+          ]
+        },
+        {
+          "name": "left_shin",
+          "parent": "left_thigh",
+          "part": "left_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "left_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "left_foot",
+          "parent": "left_shin",
+          "part": "left_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "left_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        },
+        {
+          "name": "right_thigh",
+          "parent": null,
+          "part": "right_thigh",
+          "length": 0.155,
+          "angle": 75,
+          "pivot": "right_hip",
+          "limits": [
+            -20,
+            165
+          ]
+        },
+        {
+          "name": "right_shin",
+          "parent": "right_thigh",
+          "part": "right_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "right_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "right_foot",
+          "parent": "right_shin",
+          "part": "right_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "right_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        }
+      ],
+      "calibration_status": "provisional_sprite_alignment_required",
+      "bone_count": 13,
+      "rig_notes": [
+        "এই supporting character-এর জন্য একই ১৩-bone humanoid topology ব্যবহার করা হয়েছে।",
+        "normalized joint landmarks প্রাথমিক; চরিত্রের reference sheet অনুযায়ী pixel-level calibration প্রয়োজন।",
+        "মূল মুখ, চুল, পোশাক, শরীরের অনুপাত ও রং অপরিবর্তিত রাখতে হবে।"
+      ],
+      "landmarks": {
+        "head": [
+          0.16,
+          0.02,
+          0.84,
+          0.34
+        ],
+        "neck": [
+          0.5,
+          0.32
+        ],
+        "shoulder_center": [
+          0.5,
+          0.34
+        ],
+        "left_shoulder": [
+          0.34,
+          0.34
+        ],
+        "right_shoulder": [
+          0.66,
+          0.34
+        ],
+        "left_elbow": [
+          0.23,
+          0.5
+        ],
+        "right_elbow": [
+          0.77,
+          0.5
+        ],
+        "left_wrist": [
+          0.15,
+          0.6
+        ],
+        "right_wrist": [
+          0.85,
+          0.6
+        ],
+        "hip_center": [
+          0.5,
+          0.7
+        ],
+        "left_hip": [
+          0.42,
+          0.7
+        ],
+        "right_hip": [
+          0.58,
+          0.7
+        ],
+        "left_knee": [
+          0.4,
+          0.83
+        ],
+        "right_knee": [
+          0.6,
+          0.83
+        ],
+        "left_ankle": [
+          0.38,
+          0.96
+        ],
+        "right_ankle": [
+          0.62,
+          0.96
+        ],
+        "left_toe": [
+          0.3,
+          0.98
+        ],
+        "right_toe": [
+          0.7,
+          0.98
+        ]
+      }
+    },
+    {
+      "character_id": "petni",
+      "display_name": "পেত্নী",
+      "reference": "cartoon_character_library_v1/02_Supporting_Characters/06_Petni_Character_Sheet.png",
+      "animation_sheet": "cartoon_character_library_v1/02_Supporting_Characters/06_Petni_Character_Sheet.png",
+      "identity_lock": true,
+      "parts_required": [
+        "head",
+        "hair",
+        "torso",
+        "left_upper_arm",
+        "left_forearm",
+        "right_upper_arm",
+        "right_forearm",
+        "left_thigh",
+        "left_shin",
+        "right_thigh",
+        "right_shin",
+        "left_foot",
+        "right_foot",
+        "eyes",
+        "mouth"
+      ],
+      "pivot_points": [
+        "neck",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee"
+      ],
+      "anchors": {
+        "hip_center": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "shoulder_center": {
+          "x": 0.5,
+          "y": 0.385
+        },
+        "face_center": {
+          "x": 0.5,
+          "y": 0.255
+        },
+        "face_lower": {
+          "x": 0.5,
+          "y": 0.285
+        },
+        "hair_top": {
+          "x": 0.5,
+          "y": 0.17
+        }
+      },
+      "rig_status": "joint_attached_provisional_landmarks",
+      "root": {
+        "x": 0.5,
+        "y": 0.62
+      },
+      "bones": [
+        {
+          "name": "torso",
+          "parent": null,
+          "part": "torso",
+          "length": 0.235,
+          "angle": -90,
+          "pivot": "hip_center",
+          "limits": [
+            -105,
+            -75
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "torso",
+          "part": "neck",
+          "length": 0.035,
+          "angle": 0,
+          "pivot": "shoulder_center",
+          "limits": [
+            -35,
+            35
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "part": "head",
+          "length": 0.105,
+          "angle": 0,
+          "pivot": "neck",
+          "limits": [
+            -25,
+            25
+          ]
+        },
+        {
+          "name": "left_upper_arm",
+          "parent": "torso",
+          "part": "left_upper_arm",
+          "length": 0.115,
+          "angle": -120,
+          "pivot": "left_shoulder",
+          "limits": [
+            -165,
+            35
+          ]
+        },
+        {
+          "name": "left_forearm",
+          "parent": "left_upper_arm",
+          "part": "left_forearm",
+          "length": 0.105,
+          "angle": 15,
+          "pivot": "left_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "right_upper_arm",
+          "parent": "torso",
+          "part": "right_upper_arm",
+          "length": 0.115,
+          "angle": 120,
+          "pivot": "right_shoulder",
+          "limits": [
+            -35,
+            165
+          ]
+        },
+        {
+          "name": "right_forearm",
+          "parent": "right_upper_arm",
+          "part": "right_forearm",
+          "length": 0.105,
+          "angle": -15,
+          "pivot": "right_elbow",
+          "limits": [
+            -145,
+            145
+          ]
+        },
+        {
+          "name": "left_thigh",
+          "parent": null,
+          "part": "left_thigh",
+          "length": 0.155,
+          "angle": 105,
+          "pivot": "left_hip",
+          "limits": [
+            -20,
+            165
+          ]
+        },
+        {
+          "name": "left_shin",
+          "parent": "left_thigh",
+          "part": "left_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "left_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "left_foot",
+          "parent": "left_shin",
+          "part": "left_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "left_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        },
+        {
+          "name": "right_thigh",
+          "parent": null,
+          "part": "right_thigh",
+          "length": 0.155,
+          "angle": 75,
+          "pivot": "right_hip",
+          "limits": [
+            -20,
+            165
+          ]
+        },
+        {
+          "name": "right_shin",
+          "parent": "right_thigh",
+          "part": "right_shin",
+          "length": 0.145,
+          "angle": 0,
+          "pivot": "right_knee",
+          "limits": [
+            -5,
+            155
+          ]
+        },
+        {
+          "name": "right_foot",
+          "parent": "right_shin",
+          "part": "right_foot",
+          "length": 0.055,
+          "angle": 90,
+          "pivot": "right_ankle",
+          "limits": [
+            45,
+            135
+          ]
+        }
+      ],
+      "calibration_status": "provisional_sprite_alignment_required",
+      "bone_count": 13,
+      "rig_notes": [
+        "এই supporting character-এর জন্য একই ১৩-bone humanoid topology ব্যবহার করা হয়েছে।",
+        "normalized joint landmarks প্রাথমিক; চরিত্রের reference sheet অনুযায়ী pixel-level calibration প্রয়োজন।",
+        "মূল মুখ, চুল, পোশাক, শরীরের অনুপাত ও রং অপরিবর্তিত রাখতে হবে।"
       ],
       "landmarks": {
         "head": [
