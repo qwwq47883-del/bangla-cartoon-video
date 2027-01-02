@@ -208,8 +208,12 @@ def build_motion_plan(scenes: list[dict]) -> dict:
                     rig and rig.get("landmarks")
                     and rig.get("calibration_status") == "reference_sheet_calibrated_front_bind_pose"
                 )
+                # The renderer keeps covered lower-body artwork as a single source-pixel layer.
+                # Do not claim a seated pose is rendered when the character has no separable legs.
+                lower_body_static = bool(rig and rig.get("static_lower_body"))
                 renderer_action = code if code in POSE_DELTAS else None
-                render_ready = bool(renderer_attached and renderer_action)
+                action_has_visible_rig_motion = bool(renderer_action and not (lower_body_static and code == "sit"))
+                render_ready = bool(renderer_attached and action_has_visible_rig_motion)
                 motions.append({
                     "action": code,
                     "renderer_action": renderer_action,
@@ -217,6 +221,7 @@ def build_motion_plan(scenes: list[dict]) -> dict:
                     "target_character": target_character,
                     "rig_attached": renderer_attached,
                     "render_ready": render_ready,
+                    "render_limitation": ("রেফারেন্স পোশাকে পা ঢাকা থাকায় বসার পূর্ণ পোজ তৈরি করা যাচ্ছে না।" if lower_body_static and code == "sit" else None),
                     **profile,
                     **({
                         "duration_ms": clip["duration_ms"],
@@ -248,5 +253,5 @@ def build_motion_plan(scenes: list[dict]) -> dict:
         "version": 1,
         "coordinate_system": "normalized_0_to_1",
         "scenes": planned_scenes,
-        "notice": "সমর্থিত মুভমেন্টগুলো আসল character pose-sprite ও cutout-rig renderer-এ যুক্ত। যে action বা character-এর rig সংযোগ নেই, সেটি আলাদাভাবে render-ready নয় হিসেবে দেখানো হবে।",
+        "notice": "মুভমেন্টের render-ready অবস্থা প্রকৃত cutout-rig সংযোগ ও দৃশ্যমান অঙ্গের সক্ষমতা যাচাই করে দেখানো হয়; ঢাকা অঙ্গের অসমর্থিত পোজকে সমর্থিত বলা হয় না।",
     }
