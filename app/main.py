@@ -210,7 +210,12 @@ def parse_dialogues(story: str):
     rows = []
     metadata_labels = {
         "স্থান", "সময়", "সময়", "উপস্থিত চরিত্র", "কাজ", "দৃশ্য",
-        "scene", "location", "time", "characters", "action"
+        "পরিবেশ", "চরিত্রের অবস্থান", "চরিত্রের মুভমেন্ট", "চরিত্রের চলাফেরা",
+        "দৃশ্যের বর্ণনা", "দৃশ্যের পরিবেশ", "ক্যামেরা", "ব্যাকগ্রাউন্ড",
+        "অ্যাকশন", "মুভমেন্ট", "নির্দেশনা", "সাউন্ড ইফেক্ট", "আবহ",
+        "scene", "location", "time", "characters", "action", "environment",
+        "character position", "character movement", "camera", "background",
+        "description", "direction", "sound effect"
     }
     generic_speakers = {
         "বন্ধু", "বর্ণনা", "বর্ণনাকারী", "narrator", "voiceover",
@@ -227,7 +232,12 @@ def parse_dialogues(story: str):
         normalized_label = unicodedata.normalize(
             "NFC", re.sub(r"\s+", " ", label)
         ).strip().casefold()
-        if normalized_label in metadata_labels or not spoken:
+        is_scene_heading = re.fullmatch(
+            r"(?:দৃশ্য|scene)\\s*[-#ঃ:]?\\s*\\d+(?:\\s*[-–—:].*)?",
+            normalized_label,
+            flags=re.IGNORECASE
+        ) is not None
+        if normalized_label in metadata_labels or is_scene_heading or not spoken:
             continue
         direct = find_character(unicodedata.normalize("NFC", label))
         is_generic = (
