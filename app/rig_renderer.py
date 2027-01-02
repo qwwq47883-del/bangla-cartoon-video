@@ -250,6 +250,7 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
     """
     image = source.convert("RGBA")
     if rig and rig.get("character_id") == "yamin":
+        w, h = image.size
         masks = _yamin_cutout_masks(image.size)
         # A traced polygon can miss a simplified/test sprite or a differently
         # cropped approved pose. In that case, fall back only for that empty
