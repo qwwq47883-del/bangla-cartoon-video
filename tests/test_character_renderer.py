@@ -30,7 +30,7 @@ class CharacterArtworkRendererTests(unittest.TestCase):
         }), encoding="utf-8")
         return generated
 
-    def test_manifest_loads_installed_pose_sprites(self):
+    def test_bind_pose_chooses_front_facing_first_full_body_not_profile(self):\n        entries = [\n            {"file":"profile.png","width":55,"height":220,"bbox":{"top":4,"left":130}},\n            {"file":"front.png","width":82,"height":220,"bbox":{"top":4,"left":22}},\n            {"file":"expression.png","width":150,"height":120,"bbox":{"top":250,"left":12}},\n        ]\n        self.assertEqual(_choose_pose(entries, "walk", 0)["file"], "front.png")\n\n    def test_manifest_loads_installed_pose_sprites(self):
         with tempfile.TemporaryDirectory() as folder:
             self._fixture(folder)
             library = load_sprite_manifest(folder)

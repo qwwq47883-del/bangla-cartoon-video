@@ -156,7 +156,7 @@ def build_sprite_library(characters, static_root):
         "limitations": [
             "একসঙ্গে লেগে থাকা একাধিক অঙ্গ বা পোজ আলাদা করা যায় না।",
             "এই ধাপ হাত-পা, মাথা ও শরীরের joint-aware কাটিং করে না।",
-            "ফয়সাল মামার অস্থায়ী শিট চূড়ান্ত রেফারেন্স হিসেবে অনুমোদিত নয়।"
+            "রিগ renderer-এর bind pose হিসেবে প্রতিটি চরিত্রের শিটের সামনের দিকের প্রথম পূর্ণদেহের pose নির্বাচন করা হয়।"
         ]
     }
     manifest_path = output_root / "manifest.json"
