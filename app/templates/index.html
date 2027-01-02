@@ -8,7 +8,7 @@ main{max-width:950px;margin:auto;padding:14px}.panel{background:white;border:1px
 h2{font-size:17px;margin:0 0 10px}.muted{color:#687786;font-size:13px;line-height:1.5}
 textarea{width:100%;min-height:190px;border:1px solid #bdc7d1;border-radius:10px;padding:12px;font:15px Arial,"Noto Sans Bengali",sans-serif;line-height:1.55}
 button{border:0;border-radius:10px;background:#1769aa;color:white;padding:11px 16px;font-size:15px;margin:8px 6px 0 0}.secondary{background:#40546a}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.char{border:1px solid #e1e6eb;border-radius:10px;padding:8px}.char img{width:100%;height:145px;object-fit:contain;background:#00e900;border-radius:7px}.char b{display:block;margin:7px 2px 3px}.result{padding:10px;border-bottom:1px solid #e6eaee;font-size:14px;line-height:1.55}.tag{display:inline-block;background:#edf3f8;border-radius:20px;padding:3px 8px;margin:3px 3px 0 0;font-size:12px}.warn{color:#9a5b00}.ok{color:#176b3a}.scene{border:1px solid #dfe6ed;border-radius:10px;padding:12px;margin:10px 0}.scene h3{font-size:15px;margin:0 0 8px}.status{font-size:13px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.char{border:1px solid #e1e6eb;border-radius:10px;padding:8px}.char img{width:100%;height:145px;object-fit:contain;background:#00e900;border-radius:7px}.char b{display:block;margin:7px 2px 3px}.result{padding:10px;border-bottom:1px solid #e6eaee;font-size:14px;line-height:1.55}.tag{display:inline-block;background:#edf3f8;border-radius:20px;padding:3px 8px;margin:3px 3px 0 0;font-size:12px}.warn{color:#9a5b00}.ok{color:#176b3a}.scene{border:1px solid #dfe6ed;border-radius:10px;padding:12px;margin:10px 0}.scene h3{font-size:15px;margin:0 0 8px}.status{font-size:13px;margin-top:8px}.progress-track{height:10px;background:#e8edf2;border-radius:20px;overflow:hidden;margin:8px 0}.progress-fill{height:100%;width:0;background:#1769aa;transition:width .4s;border-radius:20px}.time-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.time-box{background:#f4f7fa;border-radius:9px;padding:9px}.time-box b{display:block;font-size:18px;margin-top:3px}
 </style></head><body>
 <header><h1>বাংলা 2D কার্টুন মেকার</h1><p>চরিত্র লাইব্রেরি · গল্প বিশ্লেষণ · দৃশ্য ও কাজের পরিকল্পনা</p></header>
 <main>
@@ -25,6 +25,7 @@ button{border:0;border-radius:10px;background:#1769aa;color:white;padding:11px 1
 <textarea id="story" placeholder="এখানে সম্পূর্ণ গল্প ও সংলাপ পেস্ট করুন..."></textarea>
 <button onclick="parseStory()">শুধু সংলাপ যাচাই</button><button class="secondary" onclick="makePlan()">দৃশ্য ও কাজ বিশ্লেষণ</button><button onclick="makeMotionPlan()">অ্যানিমেশন টাইমলাইন তৈরি</button>
 <div id="status" class="status muted"></div></section>
+<section class="panel"><h2>কাজের সময় ও অগ্রগতি</h2><p class="muted">প্রতিটি ধাপের প্রকৃত অতিবাহিত সময় দেখাবে। বাকি সময় ও অগ্রগতির বার আনুমানিক হিসাব।</p><div id="taskProgress"><div class="muted">গল্প বিশ্লেষণ, ভয়েস তৈরি বা MP4 রেন্ডার শুরু হলে সময় এখানে দেখা যাবে।</div></div></section>
 <section class="panel"><h2>৩. দৃশ্য পরিকল্পনা</h2><div id="plan" class="muted">গল্প বিশ্লেষণ করলে দৃশ্য, চরিত্র ও শনাক্ত করা কাজ এখানে দেখা যাবে।</div></section>
 <section class="panel"><h2>৫. ব্যাকগ্রাউন্ড ও পরিবেশ অ্যানিমেশন</h2>
 <p class="muted">গ্রামের বাড়ি, বাজার, দিন-রাত, আকাশ, মেঘ, গাছের পাতা, উড়ন্ত পাখি, বৃষ্টি, বজ্রপাত, নদী-পুকুরের ঢেউ, হাঁস, গরু, আগুন ও ধোঁয়ার চলমান ভেক্টর প্রিভিউ। নিচের প্রিভিউতে একটি পরিবেশ বেছে নিন।</p>
@@ -70,6 +71,42 @@ button{border:0;border-radius:10px;background:#1769aa;color:white;padding:11px 1
 <script>
 let registry;
 let generatedAudioId=null;
+const taskClock={totalStarted:null,active:null,completed:{},timer:null};
+function fmtTime(ms){const sec=Math.max(0,Math.floor(ms/1000));return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
+function drawTaskProgress(){
+ const holder=document.getElementById("taskProgress");if(!holder)return;
+ const now=Date.now(),active=taskClock.active;
+ const elapsed=active?now-active.started:0;
+ const remaining=active?Math.max(0,active.estimate-elapsed):0;
+ const ratio=active?Math.min(92,Math.max(4,elapsed/Math.max(1,active.estimate)*88)):100;
+ const total=taskClock.totalStarted?now-taskClock.totalStarted:0;
+ const labels=[["story","গল্প বিশ্লেষণ"],["voice","ভয়েস তৈরি"],["video","MP4 রেন্ডার"]];
+ holder.innerHTML='<div class="time-grid">'+
+ '<div class="time-box"><span class="muted">বর্তমান ধাপ</span><b style="font-size:15px">'+(active?esc(active.label):"কোনো কাজ চলছে না")+'</b></div>'+
+ '<div class="time-box"><span class="muted">এই ধাপে সময়</span><b>'+fmtTime(elapsed)+'</b></div>'+
+ '<div class="time-box"><span class="muted">আনুমানিক বাকি</span><b>'+(active?fmtTime(remaining):"—")+'</b></div>'+
+ '<div class="time-box"><span class="muted">মোট অতিবাহিত</span><b>'+fmtTime(total)+'</b></div></div>'+
+ '<div class="progress-track"><div class="progress-fill" style="width:'+ratio+'%"></div></div>'+
+ '<div class="muted">'+(active?(active.detail||"কাজ চলছে…")+" · সময়ভিত্তিক আনুমানিক অগ্রগতি":"সর্বশেষ কাজের সময় নিচে দেখুন।")+'</div>'+
+ labels.map(([key,label])=>'<div class="result"><b>'+label+'</b> · '+(taskClock.completed[key]?"সম্পন্ন — "+fmtTime(taskClock.completed[key]):(active&&active.key===key?"চলছে":"অপেক্ষমাণ"))+'</div>').join("")+
+ '<div class="muted">নোট: বাকি সময়টি আগাম অনুমান; প্রকৃত কাজের গতি অনুযায়ী কমবেশি হতে পারে।</div>';
+}
+function beginTask(key,label,estimate,detail){
+ if(!taskClock.totalStarted)taskClock.totalStarted=Date.now();
+ if(taskClock.timer)clearInterval(taskClock.timer);
+ taskClock.active={key,label,started:Date.now(),estimate:Math.max(3000,estimate||10000),detail};
+ drawTaskProgress();taskClock.timer=setInterval(drawTaskProgress,500);
+}
+function finishTask(key){
+ if(taskClock.active&&taskClock.active.key===key)taskClock.completed[key]=Date.now()-taskClock.active.started;
+ taskClock.active=null;if(taskClock.timer){clearInterval(taskClock.timer);taskClock.timer=null;}drawTaskProgress();
+}
+function failTask(key,message){
+ if(taskClock.active&&taskClock.active.key===key)taskClock.completed[key]=Date.now()-taskClock.active.started;
+ taskClock.active=null;if(taskClock.timer){clearInterval(taskClock.timer);taskClock.timer=null;}
+ drawTaskProgress();
+ const holder=document.getElementById("taskProgress");if(holder)holder.innerHTML+='<div class="warn">'+esc(message)+'</div>';
+}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function asset(p){return "/static/characters/"+p}
 async function load(){try{let r=await fetch("/api/characters");registry=await r.json();let all=[...registry.main_characters,...registry.supporting_characters];document.getElementById("chars").innerHTML=all.map(c=>{let p=c.reference||c.sheet;return `<div class="char"><img src="${asset(p)}" alt="${esc(c.name_bn)}"><b>${esc(c.name_bn)}</b><span class="muted">${c.voice_slot==="friend"?"বন্ধু ভয়েস":"নিজস্ব ভয়েস"}</span></div>`}).join("")}catch(e){document.getElementById("chars").textContent="চরিত্র লোড করা যায়নি। পেজটি আবার খুলুন।"}}
@@ -90,12 +127,13 @@ function previewEnvironment(code,label){
 
 function story(){return document.getElementById("story").value}
 function showDialogues(rows){document.getElementById("out").innerHTML=rows.map((x,i)=>`<div class="result"><b>${i+1}. ${esc(x.speaker_label)}:</b> ${esc(x.text)}<br><span class="tag">${x.voice_slot==="friend"?"বন্ধু ভয়েস":esc(x.voice_slot)+" ভয়েস"}</span><span class="tag">${esc(x.visual_character||"চরিত্র শনাক্ত হয়নি")}</span>${x.needs_review?'<div class="warn">দৃশ্যের বক্তা যাচাই করতে হবে</div>':''}</div>`).join("")||"কোনো সংলাপ পাওয়া যায়নি।"}
-async function parseStory(){if(!story().trim()){alert("আগে গল্প লিখুন বা পেস্ট করুন।");return}try{let r=await fetch("/api/parse",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});let d=await r.json();showDialogues(d.dialogues)}catch(e){document.getElementById("out").textContent="বিশ্লেষণ করা যায়নি। আবার চেষ্টা করুন।"}}
-async function makePlan(){if(!story().trim()){alert("আগে গল্প লিখুন বা পেস্ট করুন।");return}let status=document.getElementById("status");status.textContent="গল্প বিশ্লেষণ হচ্ছে…";try{let r=await fetch("/api/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});if(!r.ok)throw new Error("API error");let d=await r.json();showDialogues(d.dialogues);document.getElementById("plan").innerHTML=`<p><b>মোট দৃশ্য:</b> ${d.summary.scene_count} &nbsp; <b>সংলাপ:</b> ${d.summary.dialogue_count} &nbsp; <b>যাচাই দরকার:</b> ${d.summary.scenes_need_review}</p>`+d.scenes.map(s=>`<div class="scene"><h3>দৃশ্য ${s.scene_number}</h3><div>${esc(s.narration)}</div><div><b>চরিত্র:</b> ${s.characters.length?s.characters.map(esc).join(", "):"শনাক্ত হয়নি"}</div><div><b>কাজ/অভিব্যক্তি:</b> ${s.actions.length?s.actions.map(a=>esc(a.label_bn)).join(", "):"শনাক্ত হয়নি"}</div><div><b>পরিবেশ:</b> ${s.environment.length?s.environment.map(a=>esc(a.label_bn)).join(", "):"বিশেষ কিছু শনাক্ত হয়নি"}</div><div class="tag">${s.needs_review?"হাতে যাচাই করুন":"প্রাথমিকভাবে শনাক্ত"}</div></div>`).join("");status.textContent=d.notice}catch(e){status.textContent="বিশ্লেষণ ব্যর্থ হয়েছে। Render-এর নতুন সংস্করণ চালু হলে আবার চেষ্টা করুন।"}}
+async function parseStory(){if(!story().trim()){alert("আগে গল্প লিখুন বা পেস্ট করুন।");return}beginTask("story","গল্প বিশ্লেষণ",2500,"বক্তা ও সংলাপ শনাক্ত করা হচ্ছে");try{let r=await fetch("/api/parse",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});let d=await r.json();showDialogues(d.dialogues);finishTask("story")}catch(e){failTask("story","গল্প বিশ্লেষণ ব্যর্থ হয়েছে");document.getElementById("out").textContent="বিশ্লেষণ করা যায়নি। আবার চেষ্টা করুন।"}}
+async function makePlan(){if(!story().trim()){alert("আগে গল্প লিখুন বা পেস্ট করুন।");return}let status=document.getElementById("status");status.textContent="গল্প বিশ্লেষণ হচ্ছে…";beginTask("story","গল্প ও দৃশ্য বিশ্লেষণ",3500,"দৃশ্য, চরিত্র ও কাজ শনাক্ত করা হচ্ছে");try{let r=await fetch("/api/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});if(!r.ok)throw new Error("API error");let d=await r.json();showDialogues(d.dialogues);document.getElementById("plan").innerHTML=`<p><b>মোট দৃশ্য:</b> ${d.summary.scene_count} &nbsp; <b>সংলাপ:</b> ${d.summary.dialogue_count} &nbsp; <b>যাচাই দরকার:</b> ${d.summary.scenes_need_review}</p>`+d.scenes.map(s=>`<div class="scene"><h3>দৃশ্য ${s.scene_number}</h3><div>${esc(s.narration)}</div><div><b>চরিত্র:</b> ${s.characters.length?s.characters.map(esc).join(", "):"শনাক্ত হয়নি"}</div><div><b>কাজ/অভিব্যক্তি:</b> ${s.actions.length?s.actions.map(a=>esc(a.label_bn)).join(", "):"শনাক্ত হয়নি"}</div><div><b>পরিবেশ:</b> ${s.environment.length?s.environment.map(a=>esc(a.label_bn)).join(", "):"বিশেষ কিছু শনাক্ত হয়নি"}</div><div class="tag">${s.needs_review?"হাতে যাচাই করুন":"প্রাথমিকভাবে শনাক্ত"}</div></div>`).join("");status.textContent=d.notice;finishTask("story")}catch(e){failTask("story","গল্প বিশ্লেষণ ব্যর্থ হয়েছে");status.textContent="বিশ্লেষণ ব্যর্থ হয়েছে। Render-এর নতুন সংস্করণ চালু হলে আবার চেষ্টা করুন।"}}
 
 async function makeMotionPlan(){
  if(!story().trim()){alert("আগে গল্প লিখুন বা পেস্ট করুন।");return}
  const status=document.getElementById("status");
+ beginTask("story","অ্যানিমেশন টাইমলাইন",3500,"চরিত্রের মুভমেন্ট ও দৃশ্যের কাজ সাজানো হচ্ছে");
  status.textContent="অ্যানিমেশনের টাইমলাইন তৈরি হচ্ছে…";
  try{
   const r=await fetch("/api/motion-plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});
@@ -109,8 +147,8 @@ async function makeMotionPlan(){
     '<div><b>পরিবেশের অ্যানিমেশন:</b> '+(s.environment_motions.length?s.environment_motions.map(e=>esc(e.label_bn)+' — '+esc(e.effect)+' <button class="secondary" onclick="previewEnvironment(&quot;'+esc(e.preview_code)+'&quot;,&quot;'+esc(e.label_bn)+'&quot;)">প্রিভিউ</button>').join(' · '):'বিশেষ পরিবেশগত মুভমেন্ট নেই')+'</div>'+
     (s.character_motions.length?s.character_motions.map(m=>'<div class="'+(m.render_ready?'ok':'warn')+'">'+esc(m.target_character||'চরিত্র')+' · '+esc(m.action)+' · '+(m.render_ready?'আসল স্প্রাইট-রিগে যুক্ত; MP4 রেন্ডারে চলবে':'রেন্ডার-রেডি নয় — এই action/character-এর rig সংযোগ যাচাই দরকার')+'</div>').join(''):'')+
     '<div class="tag">'+(s.render_ready?'রেন্ডার-পাইপলাইনে সংযুক্ত':'রেন্ডার সংযোগ যাচাই প্রয়োজন')+'</div></div>').join('');
-  status.textContent=d.motion_plan.notice;
- }catch(e){status.textContent="টাইমলাইন তৈরি হয়নি। Render-এ নতুন সংস্করণ চালু হলে আবার চেষ্টা করুন।"}
+  status.textContent=d.motion_plan.notice;finishTask("story");
+ }catch(e){failTask("story","অ্যানিমেশন টাইমলাইন তৈরি ব্যর্থ হয়েছে");status.textContent="টাইমলাইন তৈরি হয়নি। Render-এ নতুন সংস্করণ চালু হলে আবার চেষ্টা করুন।"}
 }
 
 
@@ -259,6 +297,8 @@ async function generateSpeech(){
  const status=document.getElementById("speechStatus");
  const audio=document.getElementById("speechAudio");
  if(!story().trim()){status.textContent="আগে গল্প পেস্ট করুন।";return}
+ const utteranceCount=story().split(/\\r?\\n/).filter(line=>/^[^:：]{1,35}[:：]\\s*.+/.test(line.trim())).length;
+ beginTask("voice","ভয়েস তৈরি",Math.max(12000,utteranceCount*4500),"Fish Audio থেকে সংলাপের অডিও আসছে");
  status.textContent="Fish Audio-তে সংলাপ পাঠানো হচ্ছে। সব সংলাপ তৈরি হতে কিছু সময় লাগতে পারে…";
  audio.innerHTML="";
  try{
@@ -270,8 +310,8 @@ async function generateSpeech(){
   audio.innerHTML='<audio controls preload="metadata" style="width:100%;margin-top:10px" src="'+esc(d.audio_url)+'"></audio>'+
    '<div><a href="'+esc(d.audio_url)+'" download="bangla-cartoon-voice.wav">অডিও ডাউনলোড</a></div>';
   showSpeechTimeline(d.segments);
-  status.textContent=d.segment_count+"টি সংলাপের অডিও তৈরি হয়েছে · মোট "+(d.duration_ms/1000).toFixed(1)+" সেকেন্ড। "+d.lip_sync_note;
- }catch(e){status.textContent="অডিও তৈরি হয়নি: "+e.message}
+  status.textContent=d.segment_count+"টি সংলাপের অডিও তৈরি হয়েছে · মোট "+(d.duration_ms/1000).toFixed(1)+" সেকেন্ড। "+d.lip_sync_note;finishTask("voice");
+ }catch(e){failTask("voice","ভয়েস তৈরি ব্যর্থ হয়েছে");status.textContent="অডিও তৈরি হয়নি: "+e.message}
 }
 
 
@@ -279,9 +319,11 @@ async function renderStoryVideo(){
  const status=document.getElementById("videoStatus");
  const holder=document.getElementById("videoResult");
  if(!story().trim()){status.textContent="আগে সম্পূর্ণ গল্প পেস্ট করুন।";return}
+ const durationValue=document.getElementById("videoDuration").value;
+ const expectedSeconds=durationValue?Number(durationValue):Math.max(30,Math.min(300,story().length/18));
+ beginTask("video","MP4 ভিডিও রেন্ডার",expectedSeconds*1800+12000,"দৃশ্য, চরিত্র, ক্যাপশন ও অডিও একসঙ্গে তৈরি হচ্ছে");
  status.textContent="চরিত্রের স্প্রাইট, হাঁটা/পোজ, মুখের cue, পরিবেশ ও অডিও একসঙ্গে রেন্ডার হচ্ছে…";
  holder.innerHTML="";
- const durationValue=document.getElementById("videoDuration").value;
  const payload={story:story(),audio_id:generatedAudioId};
  if(durationValue)payload.duration_seconds=Number(durationValue);
  try{
@@ -291,8 +333,8 @@ async function renderStoryVideo(){
    '<p><a href="'+esc(d.download_url)+'" download="'+esc(d.file_name)+'">MP4 ভিডিও ডাউনলোড করুন</a></p>'+
    '<div class="muted">দৃশ্য: '+d.scene_count+' · দৈর্ঘ্য: '+d.duration_seconds+' সেকেন্ড · '+(d.file_size_bytes/1048576).toFixed(2)+' MB · '+(d.audio_included?"ভয়েসসহ":"নীরব ভিডিও")+' · '+(d.characters_animated?"চরিত্র অ্যানিমেশন যুক্ত":"চরিত্র স্প্রাইট পাওয়া যায়নি")+' · '+(d.artwork_lip_sync?"মুখের cue যুক্ত":"ভয়েস-সমলয় মুখের cue নেই")+'</div>'+
    '<div class="warn">'+d.limitations.map(esc).join("<br>")+'</div>';
-  status.textContent="MP4 ভিডিও তৈরি হয়েছে। নিচে দেখে ডাউনলোড করুন।";
- }catch(e){status.textContent="ভিডিও তৈরি হয়নি: "+e.message}
+  status.textContent="MP4 ভিডিও তৈরি হয়েছে। নিচে দেখে ডাউনলোড করুন।";finishTask("video");
+ }catch(e){failTask("video","ভিডিও রেন্ডার ব্যর্থ হয়েছে");status.textContent="ভিডিও তৈরি হয়নি: "+e.message}
 }
 
 load();
