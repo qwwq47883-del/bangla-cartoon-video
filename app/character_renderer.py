@@ -116,12 +116,13 @@ def draw_character(frame: Image.Image, static_root: str | Path,
         travel = math.sin(elapsed_seconds * 2.2) * 8
     x = int(frame.width * center_x - width / 2 + travel)
     y = int(GROUND_Y - height - bounce)
-    # Ground shadow is separate from the source artwork.
-    shadow = Image.new("RGBA", frame.size, (0, 0, 0, 0))
-    shadow_draw = ImageDraw.Draw(shadow)
-    shadow_draw.ellipse((x + width*0.18, GROUND_Y-8, x+width*0.82, GROUND_Y+8),
-                        fill=(20, 30, 25, 65))
-    frame.alpha_composite(shadow)
+    # Draw the ground shadow directly on the existing frame. Creating a
+    # transparent full-frame shadow for every character used several extra
+    # megabytes per character per frame on small Render instances.
+    ImageDraw.Draw(frame, "RGBA").ellipse(
+        (x + width*0.18, GROUND_Y-8, x+width*0.82, GROUND_Y+8),
+        fill=(20, 30, 25, 65)
+    )
     frame.alpha_composite(sprite, (x, y))
 
     if speaking_shape:
