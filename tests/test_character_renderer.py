@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from app.rig_renderer import rig_character_image, load_character_rig, _rotate_chain
+from app.rig_renderer import rig_character_image, load_character_rig, _rotate_chain, extract_rig_parts
 from app.character_renderer import (
     active_mouth_shape, draw_character, load_sprite_manifest, _choose_pose
 )
@@ -118,6 +118,24 @@ class CharacterArtworkRendererTests(unittest.TestCase):
             self.assertEqual(parts[required].size, source.size)
             self.assertIsNotNone(parts[required].getchannel("A").getbbox(), f"empty cutout layer: {required}")
         self.assertEqual(parts["head"].getpixel((0, 0))[3], 0)
+
+    def test_every_registered_rig_exports_all_declared_parts(self):
+        ids = ["yamin", "faisal", "sharmin", "khala", "abdul_karim",
+               "abdul_hakim", "muntaha_khala", "kulsum_afa", "petni"]
+        # Opaque synthetic canvas checks the export contract and mask geometry;
+        # it does not claim visual accuracy against the real character artwork.
+        source = Image.new("RGBA", (200, 440), (180, 120, 90, 255))
+        for character_id in ids:
+            with self.subTest(character=character_id):
+                rig = load_character_rig(character_id)
+                parts = extract_rig_parts(source, rig)
+                for name in rig["parts_required"]:
+                    self.assertIn(name, parts, f"{character_id}: missing {name}")
+                    self.assertEqual(parts[name].size, source.size)
+                    self.assertIsNotNone(
+                        parts[name].getchannel("A").getbbox(),
+                        f"{character_id}: empty {name} mask on opaque fixture"
+                    )
 
     def test_cutout_never_invents_pixels_for_missing_source_limbs(self):
         source = Image.new("RGBA", (100, 220), (0, 0, 0, 0))
