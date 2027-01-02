@@ -23,8 +23,10 @@ from PIL import Image, ImageDraw
 
 try:
     from .environment_engine import EFFECTS, render_environment
+    from .character_renderer import load_sprite_manifest, draw_character, active_mouth_shape
 except ImportError:
     from environment_engine import EFFECTS, render_environment
+    from character_renderer import load_sprite_manifest, draw_character, active_mouth_shape
 
 WIDTH = 1280
 HEIGHT = 720
@@ -72,7 +74,7 @@ def _svg_overlay(scene_no: int, caption: str, characters: list[str], elapsed: fl
     </svg>'''.encode("utf-8")
 
 
-def build_video_manifest(scenes: list[dict], total_seconds: int | None = None) -> dict:
+def build_video_manifest(scenes: list[dict], total_seconds: int | None = None,\n                         speech_segments: list[dict] | None = None) -> dict:
     if not scenes:
         raise ValueError("ভিডিও তৈরির মতো কোনো দৃশ্য পাওয়া যায়নি।")
     duration_weights = [max(1, len(str(s.get("narration", "")))) for s in scenes]
@@ -220,4 +222,10 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
         "file_size_bytes": final_path.stat().st_size,
         **manifest,
         "audio_included": bool(audio_path),
+        "characters_animated": bool(sprite_library),
+        "character_ids_animated": sorted(
+            {cid for scene in manifest["scenes"] for cid in scene.get("characters", [])
+             if cid in sprite_library and sprite_library[cid]}
+        ),
+        "artwork_lip_sync": bool(speech_segments),
     }
