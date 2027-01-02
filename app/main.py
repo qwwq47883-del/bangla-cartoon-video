@@ -1,16 +1,19 @@
 from pathlib import Path
+import io
 import json
 import re
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.responses import HTMLResponse, FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 try:
     from .sprite_engine import build_sprite_library
     from .rig_engine import solve_character_pose, validate_rig, POSES
+    from .rig_renderer import rig_character_image
 except ImportError:
     from sprite_engine import build_sprite_library
     from rig_engine import solve_character_pose, validate_rig, POSES
+    from rig_renderer import rig_character_image
 try:
     from .motion_engine import build_motion_plan
     from .animation_engine import sample_animation, animation_catalog
@@ -293,6 +296,42 @@ def rig_status():
         "pose_library": sorted(POSES),
         "notice": "১৩-বোনের rig চরিত্রের cutout অংশে যুক্ত এবং MP4 renderer-এ ব্যবহৃত হয়; landmark এখনো normalized প্রাথমিক calibration।"
     }
+
+
+@app.get("/api/rigs/art-preview/{character_id}")
+def rig_art_preview(character_id: str, pose: str = "neutral"):
+    """Render the real character artwork with its attached cutout-bone rig."""
+    character = next((item for item in ALL_CHARACTERS if item.get("id") == character_id), None)
+    if character is None:
+        raise HTTPException(status_code=404, detail="চরিত্র পাওয়া যায়নি।")
+    try:
+        from .character_renderer import load_sprite_manifest
+    except ImportError:
+        from character_renderer import load_sprite_manifest
+    library = load_sprite_manifest(ROOT / "static")
+    if not library.get(character_id):
+        build_sprite_library(ALL_CHARACTERS, ROOT / "static")
+        library = load_sprite_manifest(ROOT / "static")
+    entries = library.get(character_id) or []
+    if not entries:
+        raise HTTPException(status_code=404, detail="চরিত্রের pose sprite পাওয়া যায়নি।")
+    sprite_path = ROOT / "static" / "generated_sprites" / character_id / entries[0]["file"]
+    try:
+        from PIL import Image
+        with Image.open(sprite_path) as source:
+            sprite = source.convert("RGBA").copy()
+        ratio = min(360 / max(1, sprite.height), 300 / max(1, sprite.width))
+        sprite = sprite.resize((max(1, int(sprite.width*ratio)), max(1, int(sprite.height*ratio))), Image.Resampling.LANCZOS)
+        rig = next((item for item in RIGS.get("rigs", []) if item.get("character_id") == character_id), None)
+        action_alias = {"neutral":"idle","walk_left":"walk","walk_right":"walk","look_left":"look","look_right":"look","point":"gesture"}
+        rendered = rig_character_image(sprite, character_id, action=action_alias.get(pose, pose), rig=rig)
+        canvas = Image.new("RGBA", (400, 440), (245, 248, 250, 255))
+        canvas.alpha_composite(rendered, ((400-rendered.width)//2, (420-rendered.height)//2))
+        output = io.BytesIO()
+        canvas.save(output, format="PNG")
+        return Response(content=output.getvalue(), media_type="image/png")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"রিগড চরিত্র প্রিভিউ তৈরি হয়নি: {exc}")
 
 
 @app.post("/api/rigs/solve")
