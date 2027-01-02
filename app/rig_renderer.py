@@ -13,16 +13,16 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 DEFAULT_LANDMARKS = {
-    "head": [0.50, 0.18, 0.50, 0.34],
+    "head": [0.16, 0.02, 0.84, 0.34],
     "neck": [0.50, 0.32],
-    "shoulder_center": [0.50, 0.36],
-    "left_shoulder": [0.34, 0.37], "right_shoulder": [0.66, 0.37],
+    "shoulder_center": [0.50, 0.34],
+    "left_shoulder": [0.34, 0.34], "right_shoulder": [0.66, 0.34],
     "left_elbow": [0.23, 0.50], "right_elbow": [0.77, 0.50],
     "left_wrist": [0.15, 0.60], "right_wrist": [0.85, 0.60],
-    "hip_center": [0.50, 0.63],
-    "left_hip": [0.42, 0.63], "right_hip": [0.58, 0.63],
-    "left_knee": [0.40, 0.80], "right_knee": [0.60, 0.80],
-    "left_ankle": [0.38, 0.95], "right_ankle": [0.62, 0.95],
+    "hip_center": [0.50, 0.70],
+    "left_hip": [0.42, 0.70], "right_hip": [0.58, 0.70],
+    "left_knee": [0.40, 0.83], "right_knee": [0.60, 0.83],
+    "left_ankle": [0.38, 0.96], "right_ankle": [0.62, 0.96],
     "left_toe": [0.30, 0.98], "right_toe": [0.70, 0.98],
 }
 POSE_DELTAS = {
@@ -121,6 +121,8 @@ def rig_character_image(source: Image.Image, character_id: str,
         ("right_thigh", hip_r, knee_r, max(8,w*.15)),
         ("left_shin", knee_l, ankle_l, max(7,w*.12)),
         ("right_shin", knee_r, ankle_r, max(7,w*.12)),
+        ("left_foot", ankle_l, _point(landmarks,"left_toe",image.size), max(6,w*.10)),
+        ("right_foot", ankle_r, _point(landmarks,"right_toe",image.size), max(6,w*.10)),
         ("left_upper_arm", shoulder_l, elbow_l, max(7,w*.12)),
         ("right_upper_arm", shoulder_r, elbow_r, max(7,w*.12)),
         ("left_forearm", elbow_l, wrist_l, max(6,w*.10)),
@@ -128,11 +130,11 @@ def rig_character_image(source: Image.Image, character_id: str,
     ]
     canvas = Image.new("RGBA", image.size, (0,0,0,0))
     # Rear limbs first, then torso, front limbs, and head.
-    for name, start, end, thickness in parts[:4]:
+    for name, start, end, thickness in parts[:6]:
         layer = _masked_part(image, [start,end], thickness)
         canvas.alpha_composite(_rotate_at(layer, start, delta.get(name,0)))
     canvas.alpha_composite(torso)
-    for name, start, end, thickness in parts[4:]:
+    for name, start, end, thickness in parts[6:]:
         layer = _masked_part(image, [start,end], thickness)
         canvas.alpha_composite(_rotate_at(layer, start, delta.get(name,0)))
     canvas.alpha_composite(_rotate_at(head, _point(landmarks,"neck",image.size),
