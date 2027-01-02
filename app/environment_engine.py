@@ -16,6 +16,15 @@ EFFECTS = {
     "fire": {"label_bn": "আগুন ও ধোঁয়া", "duration_ms": 700, "loop": True},
     "market": {"label_bn": "গ্রামের বাজার", "duration_ms": 6000, "loop": True},
     "house": {"label_bn": "গ্রামের বাড়ি", "duration_ms": 8000, "loop": True},
+    "school": {"label_bn": "গ্রামের স্কুল", "duration_ms": 8000, "loop": True},
+    "field": {"label_bn": "ধানের মাঠ", "duration_ms": 9000, "loop": True},
+    "road": {"label_bn": "গ্রামের রাস্তা", "duration_ms": 7000, "loop": True},
+    "kitchen": {"label_bn": "গ্রামের রান্নাঘর", "duration_ms": 8000, "loop": True},
+    "shop": {"label_bn": "ছোট দোকান", "duration_ms": 7000, "loop": True},
+    "forest": {"label_bn": "বাঁশঝাড় ও বন", "duration_ms": 10000, "loop": True},
+    "courtyard": {"label_bn": "বাড়ির উঠান", "duration_ms": 8000, "loop": True},
+    "farm": {"label_bn": "ফসলের ক্ষেত", "duration_ms": 9000, "loop": True},
+    "bridge": {"label_bn": "গ্রামের সেতু", "duration_ms": 9000, "loop": True},
 }
 
 CSS = """
@@ -89,14 +98,33 @@ def render_environment(effect="day"):
     trees = _trees() if effect in ("trees", "day", "night", "rain", "storm", "birds", "animals", "water", "market", "house") else ""
     house = _house() if effect in ("house", "market") else ""
     market = '<g><path d="M335 245h310l-28 -55H365Z" fill="#e3a13b" stroke="#744c2d" stroke-width="5"/><path d="M370 190v55m70 -55v55m70 -55v55m70 -55v55" stroke="#b94e3c" stroke-width="14"/></g>' if effect == "market" else ""
-    water_layer = water if effect in ("water", "animals") else ""
+    places = ""
+    if effect == "school":
+        places = '<g><rect x="315" y="205" width="340" height="195" fill="#f1d18e" stroke="#704a31" stroke-width="7"/><path d="M285 210L485 95L685 210Z" fill="#b94f3d" stroke="#704a31" stroke-width="7"/><rect x="445" y="300" width="75" height="100" fill="#80522e"/><g fill="#a9e2ef" stroke="#704a31" stroke-width="5"><rect x="350" y="245" width="65" height="55"/><rect x="555" y="245" width="65" height="55"/></g><path d="M380 205V145H590V205" fill="none" stroke="#704a31" stroke-width="5"/></g>'
+    elif effect == "field":
+        places = '<g stroke="#3e873f" stroke-width="7" fill="none"><path d="M0 390Q240 330 480 390T960 390M0 435Q240 375 480 435T960 435M0 480Q240 420 480 480T960 480"/></g><g fill="#d6b84b"><path d="M90 380l-18 -45 25 32 18 -45 0 58M245 365l-15 -48 25 35 18 -42 0 56M720 370l-15 -48 25 35 18 -42 0 56M850 390l-18 -45 25 32 18 -45 0 58"/></g>'
+    elif effect == "road":
+        places = '<path d="M390 365L570 365L850 540H110Z" fill="#b99a6a"/><path d="M470 365L490 365L520 540H465Z" fill="#e8d5aa" opacity=".75"/>'
+    elif effect == "kitchen":
+        places = '<g><path d="M330 265L485 145L640 265Z" fill="#9d5439" stroke="#704a31" stroke-width="7"/><rect x="355" y="260" width="260" height="140" fill="#d9b77f" stroke="#704a31" stroke-width="6"/><rect x="420" y="320" width="105" height="80" fill="#795039"/><path d="M380 400h210" stroke="#704a31" stroke-width="9"/><path d="M430 365q55 -50 110 0" fill="#d75c2c"/><ellipse cx="485" cy="325" rx="46" ry="12" fill="#555"/><path d="M445 325v-45q40 -22 80 0v45" fill="#8b8f91" stroke="#444" stroke-width="5"/></g>'
+    elif effect == "shop":
+        places = '<g><rect x="315" y="220" width="350" height="180" fill="#d8b77d" stroke="#704a31" stroke-width="7"/><path d="M290 225h400l-35 -75H325Z" fill="#d75b43" stroke="#704a31" stroke-width="6"/><path d="M330 225v-50h330v50" fill="#f3d08c"/><rect x="355" y="280" width="100" height="65" fill="#9fd2dc" stroke="#704a31" stroke-width="5"/><rect x="495" y="280" width="125" height="120" fill="#8b633f"/><path d="M490 310h130M490 350h130" stroke="#e8c88e" stroke-width="6"/></g>'
+    elif effect == "forest":
+        places = '<g fill="#2f7540"><circle cx="180" cy="250" r="115"/><circle cx="310" cy="275" r="90"/><circle cx="700" cy="250" r="125"/><circle cx="835" cy="280" r="100"/></g><g fill="#765034"><rect x="165" y="250" width="30" height="160"/><rect x="690" y="250" width="35" height="160"/><rect x="820" y="280" width="25" height="130"/></g>'
+    elif effect == "courtyard":
+        places = '<g><path d="M230 390V260L370 155L510 260V390Z" fill="#e9c28a" stroke="#704a31" stroke-width="6"/><path d="M205 265L370 125L535 265" fill="#a94f38" stroke="#704a31" stroke-width="8"/><rect x="345" y="300" width="55" height="90" fill="#80522e"/><path d="M100 410h760" stroke="#d4b78d" stroke-width="20"/><path d="M80 360v100m70 -100v100m70 -100v100m610 -100v100m70 -100v100" stroke="#80522e" stroke-width="7"/></g>'
+    elif effect == "farm":
+        places = '<g stroke="#3b813d" stroke-width="6" fill="none"><path d="M0 390Q240 340 480 390T960 390M0 430Q240 380 480 430T960 430M0 470Q240 420 480 470T960 470M0 510Q240 460 480 510T960 510"/></g><g fill="#caa83e"><path d="M130 395l-18 -42 28 30 16 -38 2 50M360 385l-18 -42 28 30 16 -38 2 50M650 390l-18 -42 28 30 16 -38 2 50M840 405l-18 -42 28 30 16 -38 2 50"/></g>'
+    elif effect == "bridge":
+        places = '<path d="M0 410H960V540H0Z" fill="#4ba7d3"/><path d="M180 410Q480 185 780 410" fill="none" stroke="#98704d" stroke-width="34"/><path d="M180 410Q480 185 780 410" fill="none" stroke="#e1c08c" stroke-width="8"/><path d="M180 410V455M780 410V455" stroke="#765034" stroke-width="12"/>'
+    water_layer = water if effect in ("water", "animals", "bridge") else ""
     fire_layer = fire if effect == "fire" else ""
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Animated cartoon environment preview">
 <style>{CSS}</style>
 <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="{sky}"/><stop offset="1" stop-color="#e4f2cf"/></linearGradient></defs>
 <rect width="960" height="540" fill="url(#sky)"/>{sky_extra}{clouds}
 <rect y="365" width="960" height="175" fill="{ground}"/>
-{trees}{house}{market}{water_layer}{animals}{flying}{fire_layer}{storm}{rain}
+{trees}{house}{market}{places}{water_layer}{animals}{flying}{fire_layer}{storm}{rain}
 <path d="M0 365 Q180 345 360 365 T720 365 T1080 365" fill="none" stroke="#3f7845" stroke-width="8"/>
 </svg>'''
 
