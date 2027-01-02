@@ -180,9 +180,12 @@ ENV_RULES = [
 ]
 
 def character_aliases(char: dict):
-    """Return approved Bengali spellings, falling back to the canonical name."""
-    aliases = char.get("aliases_bn") or [char["name_bn"]]
-    return sorted(set(aliases + [char["name_bn"]]), key=len, reverse=True)
+    """Return registered Bengali and English spellings for reliable speaker matching."""
+    aliases = list(char.get("aliases_bn") or [])
+    aliases.extend([char.get("name_bn", ""), char.get("name_en", "")])
+    return sorted({unicodedata.normalize("NFC", value).strip()
+                   for value in aliases if value and value.strip()},
+                  key=len, reverse=True)
 
 def find_character(text: str):
     """Find the most specific character-name match in a label or sentence."""
