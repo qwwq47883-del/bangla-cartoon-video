@@ -233,7 +233,7 @@ def parse_dialogues(story: str):
             "NFC", re.sub(r"\s+", " ", label)
         ).strip().casefold()
         is_scene_heading = re.fullmatch(
-            r"(?:দৃশ্য|scene)\\s*[-#ঃ:]?\\s*\\d+(?:\\s*[-–—:].*)?",
+            r"(?:দৃশ্য|scene)\s*[-#ঃ:]?\s*\d+(?:\s*[-–—:].*)?",
             normalized_label,
             flags=re.IGNORECASE
         ) is not None
