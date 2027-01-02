@@ -202,6 +202,7 @@ async function previewRig(characterId,poseName){
   target.innerHTML='<svg viewBox="0 0 500 500" role="img" aria-label="কঙ্কাল রিগ পোজ" style="width:100%;max-width:280px;background:#f5f8fa;border-radius:10px">'+lines+
    '<circle cx="'+(d.bones.find(b=>b.name==="head").end.x*500)+'" cy="'+(d.bones.find(b=>b.name==="head").end.y*500)+'" r="34" fill="none" stroke="#245b86" stroke-width="7"/></svg>'+
    '<div class="muted">পোজ: '+esc(poseName)+' · '+d.bones.length+'টি bone · '+Object.keys(d.joints).length+'টি joint</div>'+
+   '<img alt="রিগ যুক্ত আসল চরিত্রের প্রিভিউ" style="display:block;width:100%;max-width:300px;margin:10px auto;border-radius:10px" src="/api/rigs/art-preview/'+encodeURIComponent(characterId)+'?pose='+encodeURIComponent(poseName)+'&v='+Date.now()+'">'+
    '<div class="warn">'+esc(d.notice)+'</div>';
  }catch(e){target.textContent=e.message}
 }
