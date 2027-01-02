@@ -105,6 +105,9 @@ class CharacterArtworkRendererTests(unittest.TestCase):
         draw.rectangle((34, 70, 66, 154), fill=(245, 220, 20, 255))
         draw.line((34, 78, 22, 110, 15, 132), fill=(245, 220, 20, 255), width=10)
         draw.line((66, 78, 78, 110, 85, 132), fill=(245, 220, 20, 255), width=10)
+        # The fixture must contain leg pixels before asserting leg cutouts.
+        draw.line((42, 150, 40, 182, 38, 210), fill=(120, 120, 120, 255), width=12)
+        draw.line((58, 150, 60, 182, 62, 210), fill=(120, 120, 120, 255), width=12)
         rig = load_character_rig("yamin")
         from app.rig_renderer import extract_rig_parts
         parts = extract_rig_parts(source, rig)
