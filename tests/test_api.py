@@ -1,4 +1,7 @@
+import io
+import json
 import unittest
+import zipfile
 
 from fastapi.testclient import TestClient
 
@@ -68,12 +71,30 @@ class ApiIntegrationTests(unittest.TestCase):
         self.assertTrue(pose.json()["bones"])
         self.assertTrue(pose.json()["render_ready"])
         self.assertTrue(status.json()["rigs"][0]["renderer_attached"])
+        self.assertTrue(status.json()["visual_review_required"])
+        self.assertEqual(status.json()["total_rig_count"], 9)
 
     def test_real_character_art_preview_uses_attached_rig(self):
         response = self.client.get("/api/rigs/art-preview/yamin?pose=walk")
         self.assertEqual(response.status_code, 200, response.text[:200])
         self.assertEqual(response.headers.get("content-type"), "image/png")
         self.assertTrue(response.content[:4] == bytes([137, 80, 78, 71]))
+
+    def test_yamin_rig_parts_zip_contains_transparent_layers_and_quality_report(self):
+        response = self.client.get("/api/rigs/parts/yamin.zip")
+        self.assertEqual(response.status_code, 200, response.text[:200])
+        self.assertEqual(response.headers.get("content-type"), "application/zip")
+        with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+            names = set(archive.namelist())
+            self.assertIn("head.png", names)
+            self.assertIn("torso.png", names)
+            self.assertIn("left_upper_arm.png", names)
+            self.assertIn("parts_manifest.json", names)
+            manifest = json.loads(archive.read("parts_manifest.json"))
+            self.assertEqual(manifest["character_id"], "yamin")
+            self.assertTrue(manifest["visual_review_required"])
+            self.assertIn("head", manifest["part_stats"])
+            self.assertIn("missing_or_empty_required_parts", manifest)
 
     def test_supporting_character_art_preview_has_bone_rig(self):
         response = self.client.get("/api/rigs/art-preview/khala?pose=gesture")
