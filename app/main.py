@@ -315,7 +315,8 @@ def rig_art_preview(character_id: str, pose: str = "neutral"):
     entries = library.get(character_id) or []
     if not entries:
         raise HTTPException(status_code=404, detail="চরিত্রের pose sprite পাওয়া যায়নি।")
-    bind_pose = _choose_pose(entries, pose, 0.0)\n    sprite_path = ROOT / "static" / "generated_sprites" / character_id / bind_pose["file"]
+    bind_pose = _choose_pose(entries, pose, 0.0)
+    sprite_path = ROOT / "static" / "generated_sprites" / character_id / bind_pose["file"]
     try:
         from PIL import Image
         with Image.open(sprite_path) as source:

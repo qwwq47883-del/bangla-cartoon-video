@@ -162,6 +162,6 @@ def validate_rig(rig: dict) -> dict:
         "character_id":rig.get("character_id"), "bone_count":len(bones),
         "joint_count":len(neutral["joints"]) if neutral else 0,
         "valid":not errors, "errors":errors,
-        "calibration_status":"joint_attached_provisional_landmarks",
+        "calibration_status":rig.get("calibration_status", "joint_attached_provisional_landmarks"),
         "renderer_attached": bool(rig.get("landmarks"))
     }
