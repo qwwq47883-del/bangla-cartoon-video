@@ -1143,101 +1143,102 @@
       "bone_count": 13,
       "rig_notes": [
         "Landmarks calibrated to the front-facing full-body figure in khala character sheet.",
-        "Preserve original clothing, face, hairstyle and colors; no redesign."
+        "Preserve original clothing, face, hairstyle and colors; no redesign.",
+        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated."
       ],
       "landmarks": {
         "head": [
-          0.18,
-          0.01,
-          0.84,
-          0.29
+          0.22,
+          0.005,
+          0.78,
+          0.245
         ],
         "neck": [
           0.5,
-          0.29
+          0.245
         ],
         "shoulder_center": [
           0.5,
-          0.31
+          0.265
         ],
         "left_shoulder": [
-          0.23,
-          0.31
+          0.28,
+          0.265
         ],
         "right_shoulder": [
-          0.77,
-          0.31
+          0.72,
+          0.265
         ],
         "left_elbow": [
-          0.12,
-          0.5
+          0.17,
+          0.405
         ],
         "right_elbow": [
-          0.88,
-          0.5
+          0.83,
+          0.405
         ],
         "left_wrist": [
-          0.07,
-          0.67
+          0.12,
+          0.555
         ],
         "right_wrist": [
-          0.93,
-          0.67
+          0.88,
+          0.555
         ],
         "hip_center": [
           0.5,
-          0.59
+          0.55
         ],
         "left_hip": [
-          0.34,
-          0.59
+          0.35,
+          0.55
         ],
         "right_hip": [
-          0.66,
-          0.59
+          0.65,
+          0.55
         ],
         "left_knee": [
-          0.36,
+          0.38,
           0.78
         ],
         "right_knee": [
-          0.64,
+          0.62,
           0.78
         ],
         "left_ankle": [
-          0.36,
-          0.92
+          0.42,
+          0.96
         ],
         "right_ankle": [
-          0.64,
-          0.92
+          0.58,
+          0.96
         ],
         "left_toe": [
-          0.17,
+          0.25,
           0.985
         ],
         "right_toe": [
-          0.83,
+          0.75,
           0.985
         ]
       },
       "static_lower_body": true,
       "lower_body_polygon": [
         [
-          0.22,
-          0.55
+          0.24,
+          0.52
         ],
         [
-          0.78,
-          0.55
+          0.76,
+          0.52
         ],
         [
-          0.91,
-          0.99
+          0.87,
+          0.985
         ],
         [
-          0.09,
-          0.99
+          0.13,
+          0.985
         ]
       ]
     },
@@ -1255,14 +1256,9 @@
         "left_forearm",
         "right_upper_arm",
         "right_forearm",
-        "left_thigh",
-        "left_shin",
-        "right_thigh",
-        "right_shin",
-        "left_foot",
-        "right_foot",
         "eyes",
-        "mouth"
+        "mouth",
+        "lower_body"
       ],
       "pivot_points": [
         "neck",
@@ -1464,84 +1460,104 @@
       "bone_count": 13,
       "rig_notes": [
         "Landmarks calibrated to the front-facing full-body figure in abdul_karim character sheet.",
-        "Preserve original clothing, face, hairstyle and colors; no redesign."
+        "Preserve original clothing, face, hairstyle and colors; no redesign.",
+        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated."
       ],
       "landmarks": {
         "head": [
-          0.18,
-          0.01,
-          0.84,
-          0.29
+          0.22,
+          0.005,
+          0.78,
+          0.235
         ],
         "neck": [
           0.5,
-          0.29
+          0.235
         ],
         "shoulder_center": [
           0.5,
-          0.31
+          0.255
         ],
         "left_shoulder": [
-          0.21,
-          0.31
+          0.28,
+          0.255
         ],
         "right_shoulder": [
-          0.79,
-          0.31
+          0.72,
+          0.255
         ],
         "left_elbow": [
-          0.12,
-          0.5
+          0.18,
+          0.405
         ],
         "right_elbow": [
-          0.88,
-          0.5
+          0.82,
+          0.405
         ],
         "left_wrist": [
-          0.07,
-          0.67
+          0.12,
+          0.55
         ],
         "right_wrist": [
-          0.93,
-          0.67
+          0.88,
+          0.55
         ],
         "hip_center": [
           0.5,
-          0.6
+          0.55
         ],
         "left_hip": [
-          0.34,
-          0.6
+          0.35,
+          0.55
         ],
         "right_hip": [
-          0.66,
-          0.6
+          0.65,
+          0.55
         ],
         "left_knee": [
-          0.36,
-          0.8
+          0.39,
+          0.76
         ],
         "right_knee": [
-          0.64,
-          0.8
+          0.61,
+          0.76
         ],
         "left_ankle": [
-          0.36,
-          0.93
+          0.42,
+          0.95
         ],
         "right_ankle": [
-          0.64,
-          0.93
+          0.58,
+          0.95
         ],
         "left_toe": [
-          0.17,
+          0.24,
           0.985
         ],
         "right_toe": [
-          0.83,
+          0.76,
           0.985
         ]
-      }
+      },
+      "static_lower_body": true,
+      "lower_body_polygon": [
+        [
+          0.25,
+          0.52
+        ],
+        [
+          0.75,
+          0.52
+        ],
+        [
+          0.83,
+          0.965
+        ],
+        [
+          0.17,
+          0.965
+        ]
+      ]
     },
     {
       "character_id": "abdul_hakim",
@@ -1557,14 +1573,9 @@
         "left_forearm",
         "right_upper_arm",
         "right_forearm",
-        "left_thigh",
-        "left_shin",
-        "right_thigh",
-        "right_shin",
-        "left_foot",
-        "right_foot",
         "eyes",
-        "mouth"
+        "mouth",
+        "lower_body"
       ],
       "pivot_points": [
         "neck",
@@ -1766,84 +1777,104 @@
       "bone_count": 13,
       "rig_notes": [
         "Landmarks calibrated to the front-facing full-body figure in abdul_hakim character sheet.",
-        "Preserve original clothing, face, hairstyle and colors; no redesign."
+        "Preserve original clothing, face, hairstyle and colors; no redesign.",
+        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated."
       ],
       "landmarks": {
         "head": [
-          0.17,
-          0.01,
-          0.85,
-          0.29
+          0.21,
+          0.005,
+          0.79,
+          0.235
         ],
         "neck": [
           0.5,
-          0.29
+          0.235
         ],
         "shoulder_center": [
           0.5,
-          0.31
+          0.255
         ],
         "left_shoulder": [
-          0.21,
-          0.31
+          0.28,
+          0.255
         ],
         "right_shoulder": [
-          0.79,
-          0.31
+          0.72,
+          0.255
         ],
         "left_elbow": [
-          0.12,
-          0.5
+          0.18,
+          0.405
         ],
         "right_elbow": [
-          0.88,
-          0.5
+          0.82,
+          0.405
         ],
         "left_wrist": [
-          0.07,
-          0.67
+          0.12,
+          0.55
         ],
         "right_wrist": [
-          0.93,
-          0.67
+          0.88,
+          0.55
         ],
         "hip_center": [
           0.5,
-          0.6
+          0.55
         ],
         "left_hip": [
-          0.34,
-          0.6
+          0.35,
+          0.55
         ],
         "right_hip": [
-          0.66,
-          0.6
+          0.65,
+          0.55
         ],
         "left_knee": [
-          0.36,
-          0.8
+          0.39,
+          0.76
         ],
         "right_knee": [
-          0.64,
-          0.8
+          0.61,
+          0.76
         ],
         "left_ankle": [
-          0.36,
-          0.93
+          0.42,
+          0.95
         ],
         "right_ankle": [
-          0.64,
-          0.93
+          0.58,
+          0.95
         ],
         "left_toe": [
-          0.17,
+          0.24,
           0.985
         ],
         "right_toe": [
-          0.83,
+          0.76,
           0.985
         ]
-      }
+      },
+      "static_lower_body": true,
+      "lower_body_polygon": [
+        [
+          0.25,
+          0.52
+        ],
+        [
+          0.75,
+          0.52
+        ],
+        [
+          0.83,
+          0.965
+        ],
+        [
+          0.17,
+          0.965
+        ]
+      ]
     },
     {
       "character_id": "muntaha_khala",
@@ -2063,101 +2094,102 @@
       "bone_count": 13,
       "rig_notes": [
         "Landmarks calibrated to the front-facing full-body figure in muntaha_khala character sheet.",
-        "Preserve original clothing, face, hairstyle and colors; no redesign."
+        "Preserve original clothing, face, hairstyle and colors; no redesign.",
+        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated."
       ],
       "landmarks": {
         "head": [
-          0.18,
-          0.01,
-          0.84,
-          0.29
+          0.22,
+          0.005,
+          0.78,
+          0.245
         ],
         "neck": [
           0.5,
-          0.29
+          0.245
         ],
         "shoulder_center": [
           0.5,
-          0.31
+          0.265
         ],
         "left_shoulder": [
-          0.23,
-          0.31
+          0.28,
+          0.265
         ],
         "right_shoulder": [
-          0.77,
-          0.31
+          0.72,
+          0.265
         ],
         "left_elbow": [
-          0.12,
-          0.5
+          0.17,
+          0.405
         ],
         "right_elbow": [
-          0.88,
-          0.5
+          0.83,
+          0.405
         ],
         "left_wrist": [
-          0.07,
-          0.67
+          0.12,
+          0.555
         ],
         "right_wrist": [
-          0.93,
-          0.67
+          0.88,
+          0.555
         ],
         "hip_center": [
           0.5,
-          0.59
+          0.55
         ],
         "left_hip": [
-          0.34,
-          0.59
+          0.35,
+          0.55
         ],
         "right_hip": [
-          0.66,
-          0.59
+          0.65,
+          0.55
         ],
         "left_knee": [
-          0.36,
+          0.38,
           0.78
         ],
         "right_knee": [
-          0.64,
+          0.62,
           0.78
         ],
         "left_ankle": [
-          0.36,
-          0.92
+          0.42,
+          0.96
         ],
         "right_ankle": [
-          0.64,
-          0.92
+          0.58,
+          0.96
         ],
         "left_toe": [
-          0.17,
+          0.25,
           0.985
         ],
         "right_toe": [
-          0.83,
+          0.75,
           0.985
         ]
       },
       "static_lower_body": true,
       "lower_body_polygon": [
         [
-          0.22,
-          0.55
+          0.24,
+          0.52
         ],
         [
-          0.78,
-          0.55
+          0.76,
+          0.52
         ],
         [
-          0.91,
-          0.99
+          0.87,
+          0.985
         ],
         [
-          0.09,
-          0.99
+          0.13,
+          0.985
         ]
       ]
     },
@@ -2175,14 +2207,9 @@
         "left_forearm",
         "right_upper_arm",
         "right_forearm",
-        "left_thigh",
-        "left_shin",
-        "right_thigh",
-        "right_shin",
-        "left_foot",
-        "right_foot",
         "eyes",
-        "mouth"
+        "mouth",
+        "lower_body"
       ],
       "pivot_points": [
         "neck",
@@ -2384,84 +2411,104 @@
       "bone_count": 13,
       "rig_notes": [
         "Landmarks calibrated to the front-facing full-body figure in kulsum_afa character sheet.",
-        "Preserve original clothing, face, hairstyle and colors; no redesign."
+        "Preserve original clothing, face, hairstyle and colors; no redesign.",
+        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated."
       ],
       "landmarks": {
         "head": [
-          0.17,
-          0.01,
-          0.85,
-          0.29
+          0.22,
+          0.005,
+          0.78,
+          0.235
         ],
         "neck": [
           0.5,
-          0.29
+          0.235
         ],
         "shoulder_center": [
           0.5,
-          0.31
+          0.255
         ],
         "left_shoulder": [
-          0.22,
-          0.31
+          0.28,
+          0.255
         ],
         "right_shoulder": [
-          0.78,
-          0.31
+          0.72,
+          0.255
         ],
         "left_elbow": [
-          0.12,
-          0.5
+          0.17,
+          0.415
         ],
         "right_elbow": [
-          0.88,
-          0.5
+          0.83,
+          0.415
         ],
         "left_wrist": [
-          0.07,
-          0.67
+          0.12,
+          0.565
         ],
         "right_wrist": [
-          0.93,
-          0.67
+          0.88,
+          0.565
         ],
         "hip_center": [
           0.5,
-          0.59
+          0.56
         ],
         "left_hip": [
           0.34,
-          0.59
+          0.56
         ],
         "right_hip": [
           0.66,
-          0.59
+          0.56
         ],
         "left_knee": [
-          0.36,
-          0.78
+          0.39,
+          0.79
         ],
         "right_knee": [
-          0.64,
-          0.78
+          0.61,
+          0.79
         ],
         "left_ankle": [
-          0.36,
-          0.92
+          0.42,
+          0.96
         ],
         "right_ankle": [
-          0.64,
-          0.92
+          0.58,
+          0.96
         ],
         "left_toe": [
-          0.17,
+          0.25,
           0.985
         ],
         "right_toe": [
-          0.83,
+          0.75,
           0.985
         ]
-      }
+      },
+      "static_lower_body": true,
+      "lower_body_polygon": [
+        [
+          0.21,
+          0.48
+        ],
+        [
+          0.79,
+          0.48
+        ],
+        [
+          0.87,
+          0.985
+        ],
+        [
+          0.13,
+          0.985
+        ]
+      ]
     },
     {
       "character_id": "petni",
@@ -2681,101 +2728,102 @@
       "bone_count": 13,
       "rig_notes": [
         "Landmarks calibrated to the front-facing full-body figure in petni character sheet.",
-        "Preserve original clothing, face, hairstyle and colors; no redesign."
+        "Preserve original clothing, face, hairstyle and colors; no redesign.",
+        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated."
       ],
       "landmarks": {
         "head": [
-          0.12,
+          0.16,
           0,
-          0.88,
-          0.32
+          0.84,
+          0.28
         ],
         "neck": [
           0.5,
-          0.31
+          0.27
         ],
         "shoulder_center": [
           0.5,
-          0.33
+          0.29
         ],
         "left_shoulder": [
-          0.22,
-          0.33
+          0.28,
+          0.29
         ],
         "right_shoulder": [
-          0.78,
-          0.33
+          0.72,
+          0.29
         ],
         "left_elbow": [
-          0.12,
-          0.52
+          0.17,
+          0.44
         ],
         "right_elbow": [
-          0.88,
-          0.52
+          0.83,
+          0.44
         ],
         "left_wrist": [
-          0.07,
-          0.69
+          0.12,
+          0.59
         ],
         "right_wrist": [
-          0.93,
-          0.69
+          0.88,
+          0.59
         ],
         "hip_center": [
           0.5,
-          0.6
+          0.58
         ],
         "left_hip": [
-          0.32,
-          0.6
+          0.34,
+          0.58
         ],
         "right_hip": [
-          0.68,
-          0.6
+          0.66,
+          0.58
         ],
         "left_knee": [
-          0.34,
-          0.8
+          0.38,
+          0.79
         ],
         "right_knee": [
-          0.66,
-          0.8
+          0.62,
+          0.79
         ],
         "left_ankle": [
-          0.34,
-          0.94
+          0.42,
+          0.96
         ],
         "right_ankle": [
-          0.66,
-          0.94
+          0.58,
+          0.96
         ],
         "left_toe": [
-          0.15,
+          0.24,
           0.985
         ],
         "right_toe": [
-          0.85,
+          0.76,
           0.985
         ]
       },
       "static_lower_body": true,
       "lower_body_polygon": [
         [
-          0.2,
-          0.55
+          0.16,
+          0.48
         ],
         [
-          0.8,
-          0.55
+          0.84,
+          0.48
         ],
         [
-          0.98,
-          0.99
+          0.96,
+          0.985
         ],
         [
-          0.02,
-          0.99
+          0.04,
+          0.985
         ]
       ],
       "rear_hair_polygons": [
