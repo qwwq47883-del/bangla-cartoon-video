@@ -251,6 +251,48 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
     image = source.convert("RGBA")
     if rig and rig.get("character_id") == "yamin":
         masks = _yamin_cutout_masks(image.size)
+        # A traced polygon can miss a simplified/test sprite or a differently
+        # cropped approved pose. In that case, fall back only for that empty
+        # layer to its calibrated joint segment; never return a blank PNG.
+        lm = dict(DEFAULT_LANDMARKS)
+        if isinstance(rig.get("landmarks"), dict):
+            lm.update(rig["landmarks"])
+        for name, a, b, radius, extend_start, extend_end in _segment_specs(lm, image.size):
+            layer = _extract(image, masks[name])
+            if layer.getchannel("A").getbbox() is None:
+                masks[name] = _capsule_mask(
+                    image.size, a, b, radius, extend_start, extend_end)
+        for name in ("head", "torso", "eyes", "mouth", "hair", "neck"):
+            layer = _extract(image, masks[name])
+            if layer.getchannel("A").getbbox() is None:
+                if name == "head":
+                    head = lm["head"]
+                    fallback = Image.new("L", image.size, 0)
+                    box = (round(head[0]*w), round(head[1]*h),
+                           round(head[2]*w), round(head[3]*h))
+                    ImageDraw.Draw(fallback).rounded_rectangle(
+                        box, radius=max(3, round((box[2]-box[0])*.28)), fill=255)
+                    masks[name] = fallback
+                elif name == "torso":
+                    fallback = Image.new("L", image.size, 0)
+                    d = ImageDraw.Draw(fallback)
+                    ls, rs = _pt(lm, "left_shoulder", image.size), _pt(lm, "right_shoulder", image.size)
+                    lh, rh = _pt(lm, "left_hip", image.size), _pt(lm, "right_hip", image.size)
+                    d.polygon([ls, rs, rh, lh], fill=255)
+                    masks[name] = fallback
+                elif name in ("eyes", "mouth"):
+                    head = lm["head"]
+                    fallback = Image.new("L", image.size, 0)
+                    x1, x2 = round(head[0]*w), round(head[2]*w)
+                    y1, y2 = round(head[1]*h), round(head[3]*h)
+                    if name == "eyes":
+                        box = (round(x1+(x2-x1)*.28), round(y1+(y2-y1)*.48),
+                               round(x1+(x2-x1)*.72), round(y1+(y2-y1)*.70))
+                    else:
+                        box = (round(x1+(x2-x1)*.42), round(y1+(y2-y1)*.75),
+                               round(x1+(x2-x1)*.58), round(y1+(y2-y1)*.91))
+                    ImageDraw.Draw(fallback).rectangle(box, fill=255)
+                    masks[name] = fallback
         return {name: _extract(image, mask) for name, mask in masks.items()}
     w, h = image.size
     lm = dict(DEFAULT_LANDMARKS)
