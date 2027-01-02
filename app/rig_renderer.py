@@ -133,14 +133,23 @@ def rig_character_image(source: Image.Image, character_id: str,
     for name, start, end, thickness in parts[:6]:
         layer = _masked_part(image, [start,end], thickness)
         canvas.alpha_composite(_rotate_at(layer, start, delta.get(name,0)))
-    canvas.alpha_composite(torso)
+    canvas.alpha_composite(_rotate_at(
+        torso, _point(landmarks, "hip_center", image.size), delta.get("torso", 0)
+    ))
     for name, start, end, thickness in parts[6:]:
-        layer = _masked_part(image, [start,end], thickness)
-        canvas.alpha_composite(_rotate_at(layer, start, delta.get(name,0)))
-    canvas.alpha_composite(_rotate_at(head, _point(landmarks,"neck",image.size),
-                                      delta.get("head",0)))
-    # Keep source pixels as a low-alpha backing only where cutout masks miss.
-    # This prevents accidental transparent pinholes at joints.
+        layer = _masked_part(image, [start, end], thickness)
+        canvas.alpha_composite(_rotate_at(layer, start, delta.get(name, 0)))
+    # Palms are separate attached pieces at the wrist joints.
+    for wrist_name in ("left_wrist", "right_wrist"):
+        wx, wy = _point(landmarks, wrist_name, image.size)
+        palm = Image.new("RGBA", image.size, (0, 0, 0, 0))
+        palm_mask = Image.new("L", image.size, 0)
+        radius = max(4, int(w * 0.055))
+        ImageDraw.Draw(palm_mask).ellipse((wx-radius, wy-radius, wx+radius, wy+radius), fill=255)
+        palm.paste(image, (0, 0), palm_mask)
+        canvas.alpha_composite(palm)
+    canvas.alpha_composite(_rotate_at(head, _point(landmarks, "neck", image.size),
+                                      delta.get("head", 0)))
     return canvas
 
 def load_character_rig(character_id: str) -> dict | None:
