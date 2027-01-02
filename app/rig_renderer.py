@@ -359,11 +359,14 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
     ], fill=255)
     # Keep only dark source-art pixels in the hair region; this avoids
     # accidentally exporting forehead/skin as a second hair layer.
-    hsv_saturation = image.convert("RGB").convert("HSV").getchannel("S")
+    rgb_image = image.convert("RGB")
+    gray_image = rgb_image.convert("L")
+    hsv_saturation = rgb_image.convert("HSV").getchannel("S")
     low_chroma = hsv_saturation.point(lambda value: 255 if value < 68 else 0)
-    hair_mask = ImageChops.multiply(hair_region, low_chroma)
-    dark = image.convert("RGB").convert("L").point(
-        lambda value: 255 if value < 92 else 0)
+    hair_pixels = ImageChops.multiply(
+        low_chroma, gray_image.point(lambda value: 255 if value < 220 else 0))
+    hair_mask = ImageChops.multiply(hair_region, hair_pixels)
+    dark = gray_image.point(lambda value: 255 if value < 92 else 0)
     if rig and rig.get("rear_hair_polygons"):
         rear_region = Image.new("L", image.size, 0)
         rear_draw = ImageDraw.Draw(rear_region)
@@ -399,11 +402,17 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
         parts["lower_body"] = _extract(image, lower)
 
     if rig and rig.get("rear_hair_polygons"):
-        hair = Image.new("L", image.size, 0)
-        d = ImageDraw.Draw(hair)
+        hair_region = Image.new("L", image.size, 0)
+        d = ImageDraw.Draw(hair_region)
         for points in rig["rear_hair_polygons"]:
             d.polygon([(round(x*w), round(y*h)) for x,y in points], fill=255)
-        parts["rear_hair"] = _extract(image, hair)
+        rgb = image.convert("RGB")
+        gray = rgb.convert("L")
+        saturation = rgb.convert("HSV").getchannel("S")
+        hair_pixels = ImageChops.multiply(
+            saturation.point(lambda value: 255 if value < 68 else 0),
+            gray.point(lambda value: 255 if value < 220 else 0))
+        parts["rear_hair"] = _extract(image, ImageChops.multiply(hair_region, hair_pixels))
 
     if rig and rig.get("character_id") == "sharmin":
         # Keep Sharmin's braid and dupatta as separately exportable source-pixel
@@ -414,15 +423,28 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
         braid_draw.line((bx, by, round(w*.62), round(h*.43),
                          round(w*.61), round(h*.66)),
                         fill=255, width=max(3, round(w*.075)), joint="curve")
-        parts["hair_and_braid"] = _extract(image, ImageChops.lighter(hair_mask, braid))
-        drape = Image.new("L", image.size, 0)
+        braid_pixels = ImageChops.multiply(
+            ImageChops.lighter(dark, hair_pixels), braid)
+        parts["hair_and_braid"] = _extract(image, ImageChops.lighter(hair_mask, braid_pixels))
+        drape_region = Image.new("L", image.size, 0)
         dx, dy = _pt(lm, "shoulder_drape", image.size)
-        ImageDraw.Draw(drape).polygon([
+        ImageDraw.Draw(drape_region).polygon([
             (round(w*.48), round(h*.31)), (round(w*.67), round(h*.32)),
             (round(w*.82), round(h*.66)), (round(w*.66), round(h*.73)),
             (dx, dy), (round(w*.46), round(h*.48))
         ], fill=255)
-        parts["dupatta"] = _extract(image, drape)
+        # Turquoise-only source pixels prevent the scarf layer from duplicating
+        # skin, hair, or the dark-green tunic beneath it.
+        drape_mask = Image.new("L", image.size, 0)
+        source_pixels = image.convert("RGB").load()
+        drape_pixels = drape_mask.load()
+        for py in range(h):
+            for px in range(w):
+                rr, gg, bb = source_pixels[px, py]
+                if gg > rr * 1.22 and bb > rr * 1.22 and gg > 75 and bb > 75:
+                    drape_pixels[px, py] = 255
+        parts["dupatta"] = _extract(
+            image, ImageChops.multiply(drape_region, drape_mask))
 
     return parts
 
