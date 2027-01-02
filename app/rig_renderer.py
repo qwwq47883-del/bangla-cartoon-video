@@ -112,7 +112,7 @@ def rig_character_image(source: Image.Image, character_id: str,
     lm = dict(DEFAULT_LANDMARKS)
     if rig and isinstance(rig.get("landmarks"), dict):
         lm.update(rig["landmarks"])
-    if rig and rig.get("calibration_status") != "reference_sheet_calibrated_front_bind_pose":
+    if character_id in {"yamin", "faisal", "sharmin"} and rig and rig.get("calibration_status") != "reference_sheet_calibrated_front_bind_pose":
         raise ValueError(f"{character_id}: reference-sheet calibrated landmarks are required; refusing generic provisional rig.")
     required = set(DEFAULT_LANDMARKS)
     if not required.issubset(lm):
@@ -158,7 +158,7 @@ def rig_character_image(source: Image.Image, character_id: str,
         ex,ey=round(w*.61),round(h*.63)
         ImageDraw.Draw(braid).line((bx,by,round(w*.62),round(h*.43),ex,ey),
                                    fill=255,width=max(4,round(w*.10)),joint="curve")
-        for cx,cy in ((bx,by),(round(w*.62),round(h*.43),(ex,ey))):
+        for cx,cy in ((bx,by),(round(w*.62),round(h*.43)),(ex,ey)):
             ImageDraw.Draw(braid).ellipse((cx-w*.045,cy-w*.045,cx+w*.045,cy+w*.045),fill=255)
         canvas.alpha_composite(_extract(image,braid))
     return canvas
