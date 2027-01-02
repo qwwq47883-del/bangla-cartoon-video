@@ -214,6 +214,7 @@ async function loadRigs(){
    '<div class="scene"><h3>'+esc(g.display_name)+'</h3>'+
    '<div><b>Bone:</b> '+g.bone_count+' · <b>Joint:</b> '+g.joint_count+'</div>'+
    '<div><b>আলাদা অংশ:</b> '+g.parts_required.map(esc).join(', ')+'</div>'+
+   '<div><a href="/api/rigs/parts/'+encodeURIComponent(g.character_id)+'.zip">এই চরিত্রের আলাদা transparent PNG কাটিং ZIP ডাউনলোড</a></div>'+
    '<div class="tag">'+(g.valid?'রিগ কাঠামো পরীক্ষায় ঠিক আছে':'রিগে সমস্যা আছে')+'</div>'+
    '<div class="warn">অবস্থা: '+(g.renderer_attached?'চরিত্রের artwork-এর সঙ্গে bone rig যুক্ত; normalized landmark প্রাথমিক':'bone rig প্রস্তুত; artwork attachment নেই')+'</div>'+
    (g.reference_note?'<div class="warn">'+esc(g.reference_note)+'</div>':'')+
