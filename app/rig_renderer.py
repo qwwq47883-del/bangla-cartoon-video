@@ -359,9 +359,11 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
     ], fill=255)
     # Keep only dark source-art pixels in the hair region; this avoids
     # accidentally exporting forehead/skin as a second hair layer.
+    hsv_saturation = image.convert("RGB").convert("HSV").getchannel("S")
+    low_chroma = hsv_saturation.point(lambda value: 255 if value < 68 else 0)
+    hair_mask = ImageChops.multiply(hair_region, low_chroma)
     dark = image.convert("RGB").convert("L").point(
         lambda value: 255 if value < 92 else 0)
-    hair_mask = ImageChops.multiply(hair_region, dark)
     if rig and rig.get("rear_hair_polygons"):
         rear_region = Image.new("L", image.size, 0)
         rear_draw = ImageDraw.Draw(rear_region)
