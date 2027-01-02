@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw
 from app.rig_renderer import rig_character_image, load_character_rig
 
 CHARACTER_HEIGHT = 365
-GROUND_Y = 565
+GROUND_Y = 500
 
 
 @lru_cache(maxsize=256)
