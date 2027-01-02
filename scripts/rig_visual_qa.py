@@ -1,6 +1,13 @@
 """Build human-reviewable QA sheets from the real installed character artwork."""
 from pathlib import Path
 import json
+import sys
+
+# GitHub Actions executes this file with scripts/ as sys.path[0]. Add the
+# repository root so the app namespace package is importable from CI.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 from PIL import Image, ImageDraw, ImageFont
 
