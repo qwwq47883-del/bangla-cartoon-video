@@ -45,14 +45,19 @@ def _choose_pose(entries: list[dict], action: str, elapsed: float) -> dict:
         # poses gives a real drawn walk/run cycle rather than moving a stick rig.
         rate = 7.0 if action == "run" else 3.5
         return entries[int(elapsed * rate) % len(entries)]
+    ratios = [
+        float(item.get("width", 1)) / max(1, float(item.get("height", 1)))
+        for item in entries
+    ]
     if action == "sit":
-        return max(entries, key=lambda item: (
-            float(item.get("width", 1)) / max(1, float(item.get("height", 1)))))
-    if action in ("stand", "look", "turn", "gesture", "laugh", "cry", "shout",
-                  "whisper", "happy", "angry", "scared", "surprised", "play", "action"):
-        # Keep the first/front pose as the base; later frames remain available
-        # for locomotion and pose cycling, avoiding arbitrary identity changes.
-        return entries[0]
+        return entries[max(range(len(entries)), key=lambda index: ratios[index])]
+    if action == "stand":
+        return entries[min(range(len(entries)), key=lambda index: ratios[index])]
+    if action in ("gesture", "shout", "happy", "scared", "surprised", "play", "action"):
+        # Wide full-body poses are more likely to contain visibly extended arms.
+        return entries[max(range(len(entries)), key=lambda index: ratios[index])]
+    if action in ("look", "turn", "laugh", "cry", "angry", "whisper"):
+        return entries[min(len(entries)-1, 1 + int(elapsed * 1.8) % max(1, len(entries)-1))]
     return entries[0]
 
 
@@ -111,7 +116,7 @@ def draw_character(frame: Image.Image, static_root: str | Path,
     bounce = math.sin(phase) * (9 if action in ("walk", "run") else 2)
     travel = 0.0
     if action in ("walk", "run"):
-        travel = math.sin(min(1.0, elapsed_seconds / 4.0) * math.pi / 2) * 82
+        travel = math.sin(min(1.0, elapsed_seconds / 4.0) * math.pi / 2) * 150
     elif action == "look":
         travel = math.sin(elapsed_seconds * 1.8) * 3
     elif action == "turn":
