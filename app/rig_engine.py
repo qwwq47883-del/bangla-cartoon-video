@@ -133,9 +133,9 @@ def solve_character_pose(rig: dict, pose_name: str = "neutral", overrides: dict 
         "character_id":rig["character_id"], "display_name":rig["display_name"],
         "pose":pose_name, "coordinate_space":"normalized_0_to_1",
         "joints":joints, "bones":list(solved.values()), "attachments":attachments,
-        "calibration_status":"provisional_sprite_alignment_required",
-        "render_ready":False,
-        "notice":"এটি হাড়/জয়েন্টের গাণিতিক পোজ। আসল ছবিতে বসাতে প্রতিটি স্প্রাইটের পিভট মিলিয়ে নিতে হবে।"
+        "calibration_status":"joint_attached_provisional_landmarks",
+        "render_ready":bool(rig.get("landmarks")),
+        "notice":"১৩-বোনের joint rig চরিত্রের cutout অংশে যুক্ত; normalized landmark-এর pixel-level calibration এখনও উন্নত করা প্রয়োজন।"
     }
 
 
@@ -162,5 +162,6 @@ def validate_rig(rig: dict) -> dict:
         "character_id":rig.get("character_id"), "bone_count":len(bones),
         "joint_count":len(neutral["joints"]) if neutral else 0,
         "valid":not errors, "errors":errors,
-        "calibration_status":"provisional_sprite_alignment_required"
+        "calibration_status":"joint_attached_provisional_landmarks",
+        "renderer_attached": bool(rig.get("landmarks"))
     }
