@@ -82,6 +82,22 @@ class CharacterArtworkRendererTests(unittest.TestCase):
         self.assertNotEqual(list(neutral.getdata()), list(walking.getdata()))
         self.assertGreater(neutral.getbbox()[2], 0)
 
+    def test_all_registered_characters_have_reference_calibrated_art_rigs(self):
+        ids = ["yamin", "faisal", "sharmin", "khala", "abdul_karim",
+               "abdul_hakim", "muntaha_khala", "kulsum_afa", "petni"]
+        source = Image.new("RGBA", (100, 220), (0, 0, 0, 0))
+        for character_id in ids:
+            with self.subTest(character=character_id):
+                rig = load_character_rig(character_id)
+                self.assertEqual(rig["calibration_status"],
+                                 "reference_sheet_calibrated_front_bind_pose")
+                rendered = rig_character_image(source, character_id, "walk",
+                                                phase=0.4, rig=rig)
+                self.assertEqual(rendered.size, source.size)
+        self.assertTrue(load_character_rig("khala")["static_lower_body"])
+        self.assertTrue(load_character_rig("muntaha_khala")["static_lower_body"])
+        self.assertTrue(load_character_rig("petni")["rear_hair_polygons"])
+
     def test_mouth_cue_tracks_the_active_speaker_only(self):
         segments = [{
             "visual_character": "yamin", "start_ms": 100, "end_ms": 500,
