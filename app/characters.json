@@ -21,13 +21,14 @@
       "name_en": "Faisal Mama",
       "voice_slot": "faisal",
       "sheet": "cartoon_character_library_v1/01_Main_Characters/Faisal_Mama/Faisal_Mama_Animation_Reference_Sheet.png",
-      "notes": "বর্তমান শিটটি অস্থায়ী রেফারেন্স; ব্যবহারকারীর আসল রেফারেন্স ছবির সঙ্গে মিলিয়ে নিশ্চিত করতে হবে।",
+      "notes": "অনুমোদিত রেফারেন্স শিট অনুযায়ী কালো খাড়া চুল, হালকা পিচ রঙের মুখ, লাল/কমলা ছোট হাতার গেঞ্জি (টি-শার্ট) এবং কালো লম্বা প্যান্ট। মুখ, চুল, পোশাক, অনুপাত বা রং বদলানো যাবে না।",
       "aliases_bn": [
         "ফয়সাল মামা",
         "ফয়সাল মামা",
         "ফয়সাল",
         "ফয়সাল"
-      ]
+      ],
+      "reference": "cartoon_character_library_v1/01_Main_Characters/Faisal_Mama/Faisal_Mama_Animation_Reference_Sheet.png"
     },
     {
       "id": "sharmin",

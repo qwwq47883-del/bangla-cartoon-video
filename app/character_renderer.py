@@ -40,11 +40,16 @@ def load_sprite_manifest(static_root: str | Path) -> dict:
 
 
 def _choose_pose(entries: list[dict], action: str, elapsed: float) -> dict:
-    # Use one upright source pose as the rig's bind pose. Sitting, walking,
-    # gestures and head turns are then produced by joint rotations, rather
-    # than swapping to a different full-body drawing whose pivots would not align.
-    return min(entries, key=lambda item:
-               float(item.get("width", 1)) / max(1, float(item.get("height", 1))))
+    # Bind to the front-facing, top-left full-body pose in the approved sheet.
+    # The old narrowest-aspect heuristic selected a side/profile view, which
+    # made all normalized joint pivots visibly misalign.
+    full_body = [item for item in entries
+                 if float(item.get("height", 0)) >= 1.35 * max(1, float(item.get("width", 1)))]
+    candidates = full_body or entries
+    def sheet_position(item):
+        box = item.get("bbox") or {}
+        return (int(box.get("top", 10**9)), int(box.get("left", 10**9)))
+    return min(candidates, key=sheet_position)
 
 def _mouth(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int],
            shape: str, scale: float) -> None:

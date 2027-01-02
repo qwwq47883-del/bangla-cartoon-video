@@ -3,7 +3,8 @@
 Every limb is extracted into its own RGBA layer with deliberately extended
 joint caps. The overlap is intentional: it hides the original cut edge during
 rotation and prevents transparent holes at shoulders, elbows, hips and knees.
-Landmarks are per-character and normalized to the source sprite.
+Landmarks are calibrated per character from the front-facing full-body pose in its
+approved reference sheet. Each source sprite must be that same front bind pose.
 """
 from __future__ import annotations
 
@@ -111,6 +112,8 @@ def rig_character_image(source: Image.Image, character_id: str,
     lm = dict(DEFAULT_LANDMARKS)
     if rig and isinstance(rig.get("landmarks"), dict):
         lm.update(rig["landmarks"])
+    if rig and rig.get("calibration_status") != "reference_sheet_calibrated_front_bind_pose":
+        raise ValueError(f"{character_id}: reference-sheet calibrated landmarks are required; refusing generic provisional rig.")
     required = set(DEFAULT_LANDMARKS)
     if not required.issubset(lm):
         raise ValueError("রিগে প্রয়োজনীয় joint landmark নেই: "+", ".join(sorted(required-set(lm))))
@@ -140,10 +143,24 @@ def rig_character_image(source: Image.Image, character_id: str,
         canvas.alpha_composite(_rotate(_extract(image,_capsule_mask(image.size,a,b,r,es,ee)),a,delta.get(name,0)))
     headbox=lm["head"]
     hm=Image.new("L",image.size,0)
-    ImageDraw.Draw(hm).ellipse((round(headbox[0]*w),round(headbox[1]*h),
-                                round(headbox[2]*w),round(headbox[3]*h)),fill=255)
+    # A softly rounded head silhouette retains the hairstyle better than a
+    # generic circular crop while still allowing a small head turn.
+    hb=(round(headbox[0]*w),round(headbox[1]*h),round(headbox[2]*w),round(headbox[3]*h))
+    ImageDraw.Draw(hm).rounded_rectangle(hb,radius=max(3,round((hb[2]-hb[0])*.28)),fill=255)
     neck=_pt(lm,"neck",image.size)
     canvas.alpha_composite(_rotate(_extract(image,hm),neck,delta.get("head",0)))
+    # Sharmin's long braid and dupatta are identity-defining accessories.
+    # Keep the braid as a separate, gently overlapping overlay so torso cuts
+    # do not erase it at the shoulder/chest.
+    if character_id == "sharmin":
+        braid=Image.new("L",image.size,0)
+        bx,by=_pt(lm,"braid_root",image.size)
+        ex,ey=round(w*.61),round(h*.63)
+        ImageDraw.Draw(braid).line((bx,by,round(w*.62),round(h*.43),ex,ey),
+                                   fill=255,width=max(4,round(w*.10)),joint="curve")
+        for cx,cy in ((bx,by),(round(w*.62),round(h*.43),(ex,ey))):
+            ImageDraw.Draw(braid).ellipse((cx-w*.045,cy-w*.045,cx+w*.045,cy+w*.045),fill=255)
+        canvas.alpha_composite(_extract(image,braid))
     return canvas
 
 def load_character_rig(character_id: str) -> dict | None:

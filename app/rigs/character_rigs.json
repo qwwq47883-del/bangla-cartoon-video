@@ -58,7 +58,7 @@
           "y": 0.17
         }
       },
-      "rig_status": "joint_cutout_renderer_attached_provisional_landmark_calibration",
+      "rig_status": "reference_sheet_calibrated_front_bind_pose",
       "root": {
         "x": 0.5,
         "y": 0.62
@@ -221,89 +221,86 @@
           ]
         }
       ],
-      "calibration_status": "provisional_sprite_alignment_required",
+      "calibration_status": "reference_sheet_calibrated_front_bind_pose",
       "bone_count": 13,
       "rig_notes": [
-        "এই bone lengths ও anchors প্রাথমিক normalized অনুপাত; আসল character sprite-এ pixel-level alignment এখনো করা হয়নি।",
-        "মাথা, হাত, পা ও শরীরের পৃথক transparent sprite না থাকলে এই rig সরাসরি character artwork deform করবে না।",
-        "পরিচয়, মুখ, চুল, পোশাক ও রং পরিবর্তন করা যাবে না।",
-        "প্রতিটি অঙ্গ transparent cutout হিসেবে landmark joint-এ যুক্ত; ভিডিও রেন্ডারে joint rotation ব্যবহার হয়।",
-        "এই normalized landmark গুলো প্রাথমিক; প্রতিটি reference sheet অনুযায়ী সূক্ষ্ম pixel calibration প্রয়োজন।"
+        "Landmarks calibrated to the front-facing full-body pose in yamin reference sheet.",
+        "Preserve original face, hair, clothing colors and proportions; no redesign."
       ],
       "landmarks": {
         "head": [
-          0.16,
-          0.02,
-          0.84,
-          0.34
+          0.035,
+          0.005,
+          0.97,
+          0.325
         ],
         "neck": [
           0.5,
-          0.32
+          0.325
         ],
         "shoulder_center": [
           0.5,
-          0.34
+          0.345
         ],
         "left_shoulder": [
-          0.34,
-          0.34
+          0.22,
+          0.345
         ],
         "right_shoulder": [
-          0.66,
-          0.34
+          0.78,
+          0.345
         ],
         "left_elbow": [
-          0.23,
-          0.5
+          0.13,
+          0.54
         ],
         "right_elbow": [
-          0.77,
-          0.5
+          0.87,
+          0.54
         ],
         "left_wrist": [
-          0.15,
-          0.6
+          0.08,
+          0.67
         ],
         "right_wrist": [
-          0.85,
-          0.6
+          0.92,
+          0.67
         ],
         "hip_center": [
           0.5,
-          0.7
+          0.625
         ],
         "left_hip": [
-          0.42,
-          0.7
+          0.34,
+          0.625
         ],
         "right_hip": [
-          0.58,
-          0.7
+          0.66,
+          0.625
         ],
         "left_knee": [
-          0.4,
-          0.83
+          0.35,
+          0.79
         ],
         "right_knee": [
-          0.6,
-          0.83
+          0.65,
+          0.79
         ],
         "left_ankle": [
-          0.38,
-          0.96
+          0.37,
+          0.93
         ],
         "right_ankle": [
-          0.62,
-          0.96
+          0.63,
+          0.93
         ],
         "left_toe": [
-          0.3,
-          0.98
+          0.19,
+          0.985
         ],
         "right_toe": [
-          0.7,
-          0.98
+          0.82,
+          0.985
         ]
       }
     },
@@ -362,7 +359,7 @@
           "y": 0.17
         }
       },
-      "rig_status": "joint_cutout_renderer_attached_provisional_landmark_calibration",
+      "rig_status": "reference_sheet_calibrated_front_bind_pose",
       "reference_note": "Temporary character reference; verify against user's final Faisal reference before cutting or altering.",
       "root": {
         "x": 0.5,
@@ -526,89 +523,86 @@
           ]
         }
       ],
-      "calibration_status": "provisional_sprite_alignment_required",
+      "calibration_status": "reference_sheet_calibrated_front_bind_pose",
       "bone_count": 13,
       "rig_notes": [
-        "এই bone lengths ও anchors প্রাথমিক normalized অনুপাত; আসল character sprite-এ pixel-level alignment এখনো করা হয়নি।",
-        "মাথা, হাত, পা ও শরীরের পৃথক transparent sprite না থাকলে এই rig সরাসরি character artwork deform করবে না।",
-        "পরিচয়, মুখ, চুল, পোশাক ও রং পরিবর্তন করা যাবে না।",
-        "প্রতিটি অঙ্গ transparent cutout হিসেবে landmark joint-এ যুক্ত; ভিডিও রেন্ডারে joint rotation ব্যবহার হয়।",
-        "এই normalized landmark গুলো প্রাথমিক; প্রতিটি reference sheet অনুযায়ী সূক্ষ্ম pixel calibration প্রয়োজন।"
+        "Landmarks calibrated to the front-facing full-body pose in faisal reference sheet.",
+        "Preserve original face, hair, clothing colors and proportions; no redesign."
       ],
       "landmarks": {
         "head": [
           0.16,
-          0.02,
-          0.84,
-          0.34
+          0.015,
+          0.86,
+          0.275
         ],
         "neck": [
           0.5,
-          0.32
+          0.285
         ],
         "shoulder_center": [
           0.5,
-          0.34
+          0.3
         ],
         "left_shoulder": [
-          0.34,
-          0.34
+          0.2,
+          0.3
         ],
         "right_shoulder": [
-          0.66,
-          0.34
+          0.8,
+          0.3
         ],
         "left_elbow": [
-          0.23,
-          0.5
+          0.11,
+          0.49
         ],
         "right_elbow": [
-          0.77,
-          0.5
+          0.89,
+          0.49
         ],
         "left_wrist": [
-          0.15,
-          0.6
+          0.08,
+          0.67
         ],
         "right_wrist": [
-          0.85,
-          0.6
+          0.92,
+          0.67
         ],
         "hip_center": [
           0.5,
-          0.7
+          0.59
         ],
         "left_hip": [
-          0.42,
-          0.7
+          0.31,
+          0.59
         ],
         "right_hip": [
-          0.58,
-          0.7
+          0.69,
+          0.59
         ],
         "left_knee": [
-          0.4,
-          0.83
+          0.32,
+          0.78
         ],
         "right_knee": [
-          0.6,
-          0.83
+          0.68,
+          0.78
         ],
         "left_ankle": [
-          0.38,
-          0.96
+          0.34,
+          0.91
         ],
         "right_ankle": [
-          0.62,
-          0.96
+          0.66,
+          0.91
         ],
         "left_toe": [
-          0.3,
-          0.98
+          0.17,
+          0.985
         ],
         "right_toe": [
-          0.7,
-          0.98
+          0.84,
+          0.985
         ]
       }
     },
@@ -676,7 +670,7 @@
           "y": 0.4
         }
       },
-      "rig_status": "joint_cutout_renderer_attached_provisional_landmark_calibration",
+      "rig_status": "reference_sheet_calibrated_front_bind_pose",
       "root": {
         "x": 0.5,
         "y": 0.62
@@ -839,89 +833,94 @@
           ]
         }
       ],
-      "calibration_status": "provisional_sprite_alignment_required",
+      "calibration_status": "reference_sheet_calibrated_front_bind_pose",
       "bone_count": 13,
       "rig_notes": [
-        "এই bone lengths ও anchors প্রাথমিক normalized অনুপাত; আসল character sprite-এ pixel-level alignment এখনো করা হয়নি।",
-        "মাথা, হাত, পা ও শরীরের পৃথক transparent sprite না থাকলে এই rig সরাসরি character artwork deform করবে না।",
-        "পরিচয়, মুখ, চুল, পোশাক ও রং পরিবর্তন করা যাবে না।",
-        "প্রতিটি অঙ্গ transparent cutout হিসেবে landmark joint-এ যুক্ত; ভিডিও রেন্ডারে joint rotation ব্যবহার হয়।",
-        "এই normalized landmark গুলো প্রাথমিক; প্রতিটি reference sheet অনুযায়ী সূক্ষ্ম pixel calibration প্রয়োজন।"
+        "Landmarks calibrated to the front-facing full-body pose in sharmin reference sheet.",
+        "Preserve original face, hair, clothing colors and proportions; no redesign."
       ],
       "landmarks": {
         "head": [
-          0.16,
-          0.02,
-          0.84,
-          0.34
+          0.13,
+          0.005,
+          0.89,
+          0.3
         ],
         "neck": [
           0.5,
-          0.32
+          0.3
         ],
         "shoulder_center": [
           0.5,
-          0.34
+          0.32
         ],
         "left_shoulder": [
-          0.34,
-          0.34
+          0.2,
+          0.32
         ],
         "right_shoulder": [
-          0.66,
-          0.34
+          0.8,
+          0.32
         ],
         "left_elbow": [
-          0.23,
-          0.5
+          0.12,
+          0.52
         ],
         "right_elbow": [
-          0.77,
-          0.5
+          0.88,
+          0.52
         ],
         "left_wrist": [
-          0.15,
-          0.6
+          0.08,
+          0.68
         ],
         "right_wrist": [
-          0.85,
-          0.6
+          0.92,
+          0.68
         ],
         "hip_center": [
           0.5,
-          0.7
+          0.62
         ],
         "left_hip": [
-          0.42,
-          0.7
+          0.31,
+          0.62
         ],
         "right_hip": [
-          0.58,
-          0.7
+          0.69,
+          0.62
         ],
         "left_knee": [
-          0.4,
-          0.83
+          0.34,
+          0.8
         ],
         "right_knee": [
-          0.6,
-          0.83
+          0.66,
+          0.8
         ],
         "left_ankle": [
-          0.38,
-          0.96
+          0.36,
+          0.94
         ],
         "right_ankle": [
-          0.62,
-          0.96
+          0.64,
+          0.94
         ],
         "left_toe": [
-          0.3,
-          0.98
+          0.17,
+          0.985
         ],
         "right_toe": [
-          0.7,
-          0.98
+          0.84,
+          0.985
+        ],
+        "braid_root": [
+          0.59,
+          0.3
+        ],
+        "shoulder_drape": [
+          0.52,
+          0.39
         ]
       }
     },
