@@ -202,10 +202,20 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
                                  if cid in sprite_library and sprite_library[cid]]
                 if character_ids:
                     count = len(character_ids)
+                    actions = scene.get("actions", [])
                     for char_index, character_id in enumerate(character_ids):
                         center = (char_index + 1) / (count + 1)
-                        actions = scene.get("actions", [])
-                        action = actions[0].get("code", "idle") if actions else "idle"
+                        # Apply an action only to its detected target. If the
+                        # parser has no target, use the first visible character;
+                        # do not make every character perform the same action.
+                        action = "idle"
+                        for motion in actions:
+                            target = motion.get("target_character")
+                            if target is None and character_ids:
+                                target = character_ids[0]
+                            if target == character_id:
+                                action = str(motion.get("code", "idle"))
+                                break
                         absolute_ms = int((scene["start_seconds"] + phase) * 1000)
                         mouth_shape = active_mouth_shape(speech_segments, character_id, absolute_ms)
                         draw_character(
@@ -244,6 +254,11 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
     else:
         silent_path.replace(final_path)
 
+    animated_character_ids = sorted({
+        cid for scene in manifest["scenes"] for cid in scene.get("characters", [])
+        if cid in sprite_library and sprite_library[cid]
+    })
+    visible_lip_sync_ids = sorted(set(animated_character_ids) & set(manifest.get("lip_sync_character_ids", [])))
     return {
         "video_id": video_id,
         "download_url": f"/api/video/download/{video_id}",
@@ -252,11 +267,8 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
         "file_size_bytes": final_path.stat().st_size,
         **manifest,
         "audio_included": bool(audio_path),
-        "characters_animated": bool(sprite_library),
-        "character_ids_animated": sorted(
-            {cid for scene in manifest["scenes"] for cid in scene.get("characters", [])
-             if cid in sprite_library and sprite_library[cid]}
-        ),
-        "artwork_lip_sync": bool(manifest.get("lip_sync_character_ids")),
-        "lip_sync_character_ids": manifest.get("lip_sync_character_ids", []),
+        "characters_animated": bool(animated_character_ids),
+        "character_ids_animated": animated_character_ids,
+        "artwork_lip_sync": bool(visible_lip_sync_ids),
+        "lip_sync_character_ids": visible_lip_sync_ids,
     }
