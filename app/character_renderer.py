@@ -38,28 +38,11 @@ def load_sprite_manifest(static_root: str | Path) -> dict:
 
 
 def _choose_pose(entries: list[dict], action: str, elapsed: float) -> dict:
-    if len(entries) == 1:
-        return entries[0]
-    if action in ("walk", "run"):
-        # Animation sheets are extracted in reading order. Cycling the complete
-        # poses gives a real drawn walk/run cycle rather than moving a stick rig.
-        rate = 7.0 if action == "run" else 3.5
-        return entries[int(elapsed * rate) % len(entries)]
-    ratios = [
-        float(item.get("width", 1)) / max(1, float(item.get("height", 1)))
-        for item in entries
-    ]
-    if action == "sit":
-        return entries[max(range(len(entries)), key=lambda index: ratios[index])]
-    if action == "stand":
-        return entries[min(range(len(entries)), key=lambda index: ratios[index])]
-    if action in ("gesture", "shout", "happy", "scared", "surprised", "play", "action"):
-        # Wide full-body poses are more likely to contain visibly extended arms.
-        return entries[max(range(len(entries)), key=lambda index: ratios[index])]
-    if action in ("look", "turn", "laugh", "cry", "angry", "whisper"):
-        return entries[min(len(entries)-1, 1 + int(elapsed * 1.8) % max(1, len(entries)-1))]
-    return entries[0]
-
+    # Use one upright source pose as the rig's bind pose. Sitting, walking,
+    # gestures and head turns are then produced by joint rotations, rather
+    # than swapping to a different full-body drawing whose pivots would not align.
+    return min(entries, key=lambda item:
+               float(item.get("width", 1)) / max(1, float(item.get("height", 1))))
 
 def _mouth(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int],
            shape: str, scale: float) -> None:
