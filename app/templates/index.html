@@ -258,14 +258,24 @@ async function renderStoryVideo(){
 
  const durationValue=document.getElementById("videoDuration").value;
  const expectedSeconds=durationValue?Number(durationValue):Math.max(30,Math.min(300,story().length/18));
- beginTask("video","MP4 ভিডিও রেন্ডার",expectedSeconds*1800+12000,"দৃশ্য, চরিত্র, ক্যাপশন ও অডিও একসঙ্গে তৈরি হচ্ছে");
- status.textContent="চরিত্রের স্প্রাইট, হাঁটা/পোজ, মুখের cue, পরিবেশ ও অডিও একসঙ্গে রেন্ডার হচ্ছে…";
+ beginTask("video","নীরব MP4 ভিডিও রেন্ডার",expectedSeconds*1800+12000,"দৃশ্য, চরিত্র, মুখের cue ও পরিবেশ রেন্ডার হচ্ছে");
+ status.textContent="নীরব কার্টুন ভিডিও তৈরি হচ্ছে—চরিত্রের স্প্রাইট, পোজ, মুখের cue ও পরিবেশ সাজানো হচ্ছে…";
  holder.innerHTML="";
  const payload={story:story()};
  if(durationValue)payload.duration_seconds=Number(durationValue);
  try{
   const r=await fetch("/api/video/render",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  const d=await r.json();if(!r.ok)throw new Error(d.detail||"ভিডিও তৈরি হয়নি");
+  const raw=await r.text();
+  let d={};
+  if(raw.trim()){
+   try{d=JSON.parse(raw)}catch(parseError){
+    const preview=raw.replace(/\s+/g," ").slice(0,240);
+    throw new Error("সার্ভার JSON পাঠায়নি (HTTP "+r.status+"). উত্তর: "+preview);
+   }
+  }else{
+   throw new Error("সার্ভার ফাঁকা উত্তর দিয়েছে (HTTP "+r.status+"). রেন্ডার অনুরোধটি সার্ভারে শেষ হয়নি; কিছুক্ষণ পর আবার চেষ্টা করুন।");
+  }
+  if(!r.ok)throw new Error(d.detail||("HTTP "+r.status+": ভিডিও তৈরি হয়নি"));
   holder.innerHTML='<video controls playsinline preload="metadata" style="width:100%;margin-top:12px;border-radius:10px" src="'+esc(d.download_url)+'"></video>'+
    '<p><a href="'+esc(d.download_url)+'" download="'+esc(d.file_name)+'">MP4 ভিডিও ডাউনলোড করুন</a></p>'+
    '<div class="muted">দৃশ্য: '+d.scene_count+' · দৈর্ঘ্য: '+d.duration_seconds+' সেকেন্ড · '+(d.file_size_bytes/1048576).toFixed(2)+' MB · '+"নীরব ভিডিও"+' · '+(d.characters_animated?"চরিত্র অ্যানিমেশন যুক্ত":"চরিত্র স্প্রাইট পাওয়া যায়নি")+' · '+(d.artwork_lip_sync?"বক্তাভিত্তিক মুখের cue যুক্ত":"মুখের cue নেই")+'</div>'+
