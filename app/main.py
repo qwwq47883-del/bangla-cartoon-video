@@ -156,7 +156,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 2, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 2, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "animated_character_pose_sprites", "joint_attached_cutout_rig", "13_bone_character_skeleton", "artwork_mouth_shape_lip_sync", "optional_voice_audio_mux"], "render_capabilities": {"mp4": "joint_rigged_character_art_environment_and_captions", "character_art_animation": True, "joint_rig_artwork": True, "artwork_lip_sync": True, "phoneme_accurate_lip_sync": False, "sprite_part_alignment": "provisional_normalized_landmarks"}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 2, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 2, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "animated_character_pose_sprites", "joint_attached_cutout_rig", "13_bone_character_skeleton", "artwork_mouth_shape_lip_sync", "optional_voice_audio_mux"], "render_capabilities": {"mp4": "joint_rigged_character_art_environment_and_captions", "character_art_animation": True, "joint_rig_artwork": True, "artwork_lip_sync": True, "phoneme_accurate_lip_sync": False, "sprite_part_alignment": "reference_sheet_calibrated_landmarks_for_main_characters; supporting_character_calibration_pending"}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
 
 @app.get("/api/characters")
 def characters():
@@ -294,7 +294,7 @@ def rig_status():
         "version": 1,
         "rigs": results,
         "pose_library": sorted(POSES),
-        "notice": "১৩-বোনের rig চরিত্রের cutout অংশে যুক্ত এবং MP4 renderer-এ ব্যবহৃত হয়; landmark এখনো normalized প্রাথমিক calibration।"
+        "notice": "ইয়ামিন, ফয়সাল মামা ও শারমিনের front bind pose reference-sheet অনুযায়ী calibrated; supporting character-গুলোর landmark এখনও provisional।"
     }
 
 
@@ -305,9 +305,9 @@ def rig_art_preview(character_id: str, pose: str = "neutral"):
     if character is None:
         raise HTTPException(status_code=404, detail="চরিত্র পাওয়া যায়নি।")
     try:
-        from .character_renderer import load_sprite_manifest
+        from .character_renderer import load_sprite_manifest, _choose_pose
     except ImportError:
-        from character_renderer import load_sprite_manifest
+        from character_renderer import load_sprite_manifest, _choose_pose
     library = load_sprite_manifest(ROOT / "static")
     if not library.get(character_id):
         build_sprite_library(ALL_CHARACTERS, ROOT / "static")
@@ -315,7 +315,7 @@ def rig_art_preview(character_id: str, pose: str = "neutral"):
     entries = library.get(character_id) or []
     if not entries:
         raise HTTPException(status_code=404, detail="চরিত্রের pose sprite পাওয়া যায়নি।")
-    sprite_path = ROOT / "static" / "generated_sprites" / character_id / entries[0]["file"]
+    bind_pose = _choose_pose(entries, pose, 0.0)\n    sprite_path = ROOT / "static" / "generated_sprites" / character_id / bind_pose["file"]
     try:
         from PIL import Image
         with Image.open(sprite_path) as source:
@@ -353,7 +353,7 @@ def animation_actions():
     """List available time-based skeletal animation clips."""
     return {
         "actions": animation_catalog(),
-        "notice": "এগুলো কঙ্কাল-ভিত্তিক অ্যানিমেশন ক্লিপ; আসল ছবির অঙ্গ-স্প্রাইট যুক্ত হলে artwork নড়বে।"
+        "notice": "সমর্থিত pose-এ main character artwork-এর cutout limb layer ঘোরানো হয়; সব supporting character-এর pixel-level calibration এখনও বাকি।"
     }
 
 
