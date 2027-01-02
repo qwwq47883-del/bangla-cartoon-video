@@ -28,9 +28,11 @@ except ImportError:
     from environment_engine import EFFECTS, render_environment
     from character_renderer import load_sprite_manifest, draw_character, active_mouth_shape
 
-WIDTH = 1280
-HEIGHT = 720
-FPS = 12
+# Conservative defaults for Render's 512 MiB free instance.
+# Keep the full 16:9 frame while reducing per-frame memory and encoder pressure.
+WIDTH = 960
+HEIGHT = 540
+FPS = 8
 MAX_VIDEO_SECONDS = 300
 OUTPUT_ROOT = Path("/tmp/bangla-cartoon-renders")
 
@@ -136,6 +138,7 @@ def action_for_character(actions: list[dict], character_id: str,
 def render_story_video(scenes: list[dict], total_seconds: int | None = None,
                        speech_segments: list[dict] | None = None,
                        static_root: str | Path | None = None) -> dict:
+    """Stream frames to ffmpeg with bounded memory for small Render instances."""
     speech_segments = speech_segments or []
     manifest = build_video_manifest(scenes, total_seconds, speech_segments)
     static_root = Path(static_root) if static_root else Path(__file__).resolve().parent / "static"
@@ -149,82 +152,93 @@ def render_story_video(scenes: list[dict], total_seconds: int | None = None,
         ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo",
         "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", str(FPS),
         "-i", "-", "-an", "-c:v", "libx264", "-preset", "ultrafast",
-        "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(silent_path)
+        "-threads", "1", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+        str(silent_path)
     ]
     process = subprocess.Popen(silent_cmd, stdin=subprocess.PIPE,
                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     try:
         for scene in manifest["scenes"]:
             background_svg = render_environment(scene["environment"])
-            background = Image.open(
-                __import__("io").BytesIO(cairosvg.svg2png(
-                    bytestring=background_svg.encode("utf-8"),
-                    output_width=WIDTH, output_height=HEIGHT
-                ))
-            ).convert("RGB")
+            background_png = cairosvg.svg2png(
+                bytestring=background_svg.encode("utf-8"),
+                output_width=WIDTH, output_height=HEIGHT
+            )
+            with Image.open(__import__("io").BytesIO(background_png)) as source:
+                background = source.convert("RGB").copy()
+            del background_png, background_svg
+
             overlay_svg = _svg_overlay(scene["scene_number"], scene["caption"],
                                        scene["characters"], 0.0)
-            overlay = Image.open(
-                __import__("io").BytesIO(cairosvg.svg2png(bytestring=overlay_svg))
-            ).convert("RGBA")
+            with Image.open(__import__("io").BytesIO(cairosvg.svg2png(
+                    bytestring=overlay_svg))) as source:
+                overlay = source.convert("RGBA").copy()
+            del overlay_svg
+
             frame_count = max(1, round(scene["duration_seconds"] * FPS))
             effect = scene["environment"]
+            character_ids = [cid for cid in scene.get("characters", [])
+                             if cid in sprite_library and sprite_library[cid]]
+            count = len(character_ids)
+            actions = scene.get("actions", [])
+
             for local_index in range(frame_count):
-                progress = local_index / max(1, frame_count - 1)
-                scale = 1.0 + 0.02 * progress
-                resized = background.resize((round(WIDTH*scale), round(HEIGHT*scale)), Image.Resampling.LANCZOS)
-                left = (resized.width - WIDTH) // 2
-                top = (resized.height - HEIGHT) // 2
-                frame = resized.crop((left, top, left+WIDTH, top+HEIGHT)).convert("RGBA")
-                draw = ImageDraw.Draw(frame, "RGBA")
                 phase = local_index / FPS
+                # Avoid allocating a second enlarged background for a tiny zoom.
+                frame = background.copy().convert("RGBA")
+                draw = ImageDraw.Draw(frame, "RGBA")
                 if effect in ("rain", "storm"):
                     for drop in range(85):
                         x = (drop * 137 + int(phase * 190)) % WIDTH
                         y = (drop * 71 + int(phase * 330)) % HEIGHT
                         draw.line((x, y, x-12, y+28), fill=(205, 232, 255, 175), width=2)
                     if effect == "storm" and int(phase * 2.4) % 7 == 0:
-                        draw.polygon([(880, 95), (850, 210), (890, 195), (855, 310), (940, 165), (900, 178)],
+                        draw.polygon([(660, 70), (638, 158), (670, 146),
+                                      (644, 233), (705, 124), (678, 134)],
                                      fill=(255, 250, 190, 190))
                 elif effect == "water":
                     for wave in range(9):
-                        y = 510 + wave * 15
+                        y = 382 + wave * 11
                         x = int((phase * 75 + wave * 95) % (WIDTH + 180)) - 90
-                        draw.arc((x, y, x+150, y+30), 185, 350, fill=(205, 239, 255, 150), width=3)
+                        draw.arc((x, y, x+150, y+30), 185, 350,
+                                 fill=(205, 239, 255, 150), width=3)
                 elif effect == "birds":
                     for bird in range(5):
-                        x = int((bird * 260 + phase * 95) % (WIDTH + 100)) - 50
-                        y = 130 + bird * 31 + int(math.sin(phase * 2 + bird) * 16)
-                        draw.arc((x, y, x+22, y+16), 190, 330, fill=(35, 52, 68, 230), width=3)
-                        draw.arc((x+18, y, x+40, y+16), 210, 350, fill=(35, 52, 68, 230), width=3)
+                        x = int((bird * 195 + phase * 95) % (WIDTH + 100)) - 50
+                        y = 98 + bird * 25 + int(math.sin(phase * 2 + bird) * 13)
+                        draw.arc((x, y, x+22, y+16), 190, 330,
+                                 fill=(35, 52, 68, 230), width=3)
+                        draw.arc((x+18, y, x+40, y+16), 210, 350,
+                                 fill=(35, 52, 68, 230), width=3)
                 elif effect == "fire":
-                    flicker = int(8 * math.sin(phase * 13))
-                    draw.polygon([(WIDTH-180, HEIGHT-125), (WIDTH-150, HEIGHT-220-flicker),
-                                  (WIDTH-120, HEIGHT-125)], fill=(255, 165, 42, 210))
-                    draw.polygon([(WIDTH-166, HEIGHT-125), (WIDTH-150, HEIGHT-185+flicker),
-                                  (WIDTH-135, HEIGHT-125)], fill=(255, 235, 105, 230))
-                character_ids = [cid for cid in scene.get("characters", [])
-                                 if cid in sprite_library and sprite_library[cid]]
-                if character_ids:
-                    count = len(character_ids)
-                    actions = scene.get("actions", [])
+                    flicker = int(6 * math.sin(phase * 13))
+                    draw.polygon([(WIDTH-135, HEIGHT-95), (WIDTH-112, HEIGHT-168-flicker),
+                                  (WIDTH-90, HEIGHT-95)], fill=(255, 165, 42, 210))
+                    draw.polygon([(WIDTH-124, HEIGHT-95), (WIDTH-112, HEIGHT-140+flicker),
+                                  (WIDTH-101, HEIGHT-95)], fill=(255, 235, 105, 230))
+
+                if count:
                     for char_index, character_id in enumerate(character_ids):
                         center = (char_index + 1) / (count + 1)
-                        # Apply an action only to its detected target. If the
-                        # parser has no target, use the first visible character;
-                        # do not make every character perform the same action.
                         action = action_for_character(
                             actions, character_id,
-                            first_character_id=character_ids[0] if character_ids else None
+                            first_character_id=character_ids[0]
                         )
                         absolute_ms = int((scene["start_seconds"] + phase) * 1000)
-                        mouth_shape = active_mouth_shape(speech_segments, character_id, absolute_ms)
+                        mouth_shape = active_mouth_shape(
+                            speech_segments, character_id, absolute_ms
+                        )
                         draw_character(
                             frame, static_root, character_id, sprite_library[character_id],
                             phase, action, center_x=center, speaking_shape=mouth_shape
                         )
+
                 frame.alpha_composite(overlay)
                 process.stdin.write(frame.convert("RGB").tobytes())
+                del draw, frame
+
+            del background, overlay
+
         process.stdin.close()
         stderr = process.stderr.read().decode("utf-8", "replace") if process.stderr else ""
         if process.stderr:
@@ -236,15 +250,23 @@ def render_story_video(scenes: list[dict], total_seconds: int | None = None,
         if process.poll() is None:
             process.kill()
             process.wait()
+        if process.stdin and not process.stdin.closed:
+            process.stdin.close()
+        for temporary_path in (silent_path, final_path):
+            try:
+                temporary_path.unlink(missing_ok=True)
+            except OSError:
+                pass
         raise
 
     silent_path.replace(final_path)
-
     animated_character_ids = sorted({
         cid for scene in manifest["scenes"] for cid in scene.get("characters", [])
         if cid in sprite_library and sprite_library[cid]
     })
-    visible_lip_sync_ids = sorted(set(animated_character_ids) & set(manifest.get("lip_sync_character_ids", [])))
+    visible_lip_sync_ids = sorted(
+        set(animated_character_ids) & set(manifest.get("lip_sync_character_ids", []))
+    )
     return {
         "video_id": video_id,
         "download_url": f"/api/video/download/{video_id}",
