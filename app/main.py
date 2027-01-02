@@ -60,27 +60,75 @@ ALL_CHARACTERS = REGISTRY["main_characters"] + REGISTRY["supporting_characters"]
 
 VIDEO_JOBS: dict[str, dict] = {}
 VIDEO_JOBS_LOCK = threading.Lock()
+VIDEO_JOB_DIR = Path("/tmp/bangla-cartoon-video-jobs")
+VIDEO_JOB_DIR.mkdir(parents=True, exist_ok=True)
+
+def _save_video_job(job_id: str, data: dict):
+    path = VIDEO_JOB_DIR / f"{job_id}.json"
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    temp.replace(path)
+
+def _read_video_job(job_id: str) -> dict | None:
+    path = VIDEO_JOB_DIR / f"{job_id}.json"
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
 
 def _run_video_job(job_id: str, story: str, duration_seconds: int | None):
-    RENDER_LOCK.acquire()
-    with VIDEO_JOBS_LOCK:
-        VIDEO_JOBS[job_id] = {"status": "running"}
-    try:
-        planned = plan_story(StoryRequest(story=story))
-        if not planned.get("scenes"): raise ValueError("গল্প থেকে কোনো দৃশ্য তৈরি হয়নি।")
-        sprite_manifest_path = ROOT / "static" / "generated_sprites" / "manifest.json"
-        if not sprite_manifest_path.is_file():
-            build_sprite_library(ALL_CHARACTERS, ROOT / "static")
-        speech_segments = build_silent_lip_sync(story, planned["scenes"], duration_seconds)
-        result = render_story_video(planned["scenes"], total_seconds=duration_seconds,
-                                    speech_segments=speech_segments, static_root=ROOT / "static")
+    with RENDER_LOCK:
+        data = _read_video_job(job_id) or {"story": story, "duration_seconds": duration_seconds}
+        data.update({"status": "running", "error": None})
+        _save_video_job(job_id, data)
         with VIDEO_JOBS_LOCK:
-            VIDEO_JOBS[job_id] = {"status": "completed", "result": result}
-    except Exception as exc:
+            VIDEO_JOBS[job_id] = data
+        try:
+            planned = plan_story(StoryRequest(story=story))
+            if not planned.get("scenes"):
+                raise ValueError("গল্প থেকে কোনো দৃশ্য তৈরি হয়নি।")
+            sprite_manifest_path = ROOT / "static" / "generated_sprites" / "manifest.json"
+            if not sprite_manifest_path.is_file():
+                build_sprite_library(ALL_CHARACTERS, ROOT / "static")
+            speech_segments = build_silent_lip_sync(story, planned["scenes"], duration_seconds)
+            result = render_story_video(planned["scenes"], total_seconds=duration_seconds,
+                                        speech_segments=speech_segments, static_root=ROOT / "static")
+            data.update({"status": "completed", "result": result, "error": None})
+        except Exception as exc:
+            data.update({"status": "failed", "error": str(exc)[:1200]})
+        _save_video_job(job_id, data)
         with VIDEO_JOBS_LOCK:
-            VIDEO_JOBS[job_id] = {"status": "failed", "error": str(exc)[:1200]}
-    finally:
-        RENDER_LOCK.release()
+            VIDEO_JOBS[job_id] = data
+
+@app.on_event("startup")
+def resume_interrupted_video_jobs():
+    # Render may restart the web process while FFmpeg is working. Restore queued
+    # and interrupted jobs from disk and restart them instead of losing job IDs.
+    for path in VIDEO_JOB_DIR.glob("*.json"):
+        try:
+            job_id = path.stem
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if data.get("status") not in {"queued", "running"}:
+                continue
+            story = str(data.get("story") or "")
+            if not story:
+                data.update({"status": "failed", "error": "রিস্টার্টের পর গল্পের তথ্য পাওয়া যায়নি।"})
+                _save_video_job(job_id, data)
+                continue
+            data["status"] = "queued"
+            _save_video_job(job_id, data)
+            with VIDEO_JOBS_LOCK:
+                VIDEO_JOBS[job_id] = data
+            threading.Thread(
+                target=_run_video_job,
+                args=(job_id, story, data.get("duration_seconds")),
+                daemon=True,
+                name=f"video-render-{job_id[:8]}"
+            ).start()
+        except (OSError, json.JSONDecodeError):
+            continue
 
 # Bangla/English action vocabulary. These are planning hints, not rendered animation yet.
 ACTION_RULES = [
@@ -552,17 +600,24 @@ def environment_preview(effect: str):
 
 
 @app.post("/api/video/render")
-def render_video(req: VideoRenderRequest, background_tasks: BackgroundTasks):
-    """Queue a silent MP4 render and return immediately to the browser."""
+def render_video(req: VideoRenderRequest):
+    """Persist a silent MP4 render job and return immediately."""
     story = req.story.strip()
     if not story:
         raise HTTPException(status_code=422, detail="আগে সম্পূর্ণ গল্প দিন।")
     if len(story) > 120000:
         raise HTTPException(status_code=413, detail="গল্পটি অনেক বড়; ১,২০,০০০ অক্ষরের মধ্যে দিন।")
     job_id = uuid.uuid4().hex
+    data = {"status": "queued", "story": story, "duration_seconds": req.duration_seconds}
+    _save_video_job(job_id, data)
     with VIDEO_JOBS_LOCK:
-        VIDEO_JOBS[job_id] = {"status": "queued"}
-    background_tasks.add_task(_run_video_job, job_id, story, req.duration_seconds)
+        VIDEO_JOBS[job_id] = data
+    threading.Thread(
+        target=_run_video_job,
+        args=(job_id, story, req.duration_seconds),
+        daemon=True,
+        name=f"video-render-{job_id[:8]}"
+    ).start()
     return {"job_id": job_id, "status": "queued", "status_url": f"/api/video/status/{job_id}"}
 
 @app.get("/api/video/status/{job_id}")
@@ -571,9 +626,12 @@ def video_job_status(job_id: str):
         raise HTTPException(status_code=404, detail="রেন্ডার কাজ পাওয়া যায়নি।")
     with VIDEO_JOBS_LOCK:
         job = VIDEO_JOBS.get(job_id)
-        if job is None:
-            raise HTTPException(status_code=404, detail="রেন্ডার কাজটি সার্ভারে পাওয়া যাচ্ছে না। আবার শুরু করুন।")
-        return dict(job)
+    if job is None:
+        job = _read_video_job(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="রেন্ডার কাজের তথ্য পাওয়া যায়নি। নতুন করে রেন্ডার শুরু করুন।")
+    public_job = {key: value for key, value in job.items() if key != "story"}
+    return public_job
 
 
 @app.get("/api/video/download/{video_id}")
