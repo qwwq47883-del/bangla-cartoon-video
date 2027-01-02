@@ -53,26 +53,28 @@ def _wrap(text: str, limit: int = 46) -> list[str]:
 
 
 def _svg_overlay(scene_no: int, caption: str, characters: list[str], elapsed: float) -> bytes:
-    lines = _wrap(caption, 50)[:3]
+    lines = _wrap(caption, 46)[:3]
     caption_text = "".join(
-        f'<text x="64" y="{HEIGHT-118+i*42}" font-size="30" fill="#ffffff" '
+        f'<text x="48" y="{HEIGHT-105+i*29}" font-size="24" fill="#ffffff" '
         f'font-family="Noto Sans Bengali, sans-serif">{html.escape(line)}</text>'
         for i, line in enumerate(lines)
     )
     names = " · ".join(characters[:4]) if characters else "গল্পের দৃশ্য"
+    panel_y = HEIGHT - 135
+    progress_y = HEIGHT - 6
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}">
       <defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#071526" stop-opacity=".48"/>
       <stop offset=".55" stop-color="#071526" stop-opacity="0"/>
       <stop offset="1" stop-color="#071526" stop-opacity=".88"/></linearGradient></defs>
-      <rect width="1280" height="720" fill="url(#shade)"/>
-      <rect x="28" y="26" width="180" height="46" rx="18" fill="#142c42" fill-opacity=".85"/>
-      <text x="48" y="57" fill="white" font-size="23" font-family="sans-serif">দৃশ্য {scene_no}</text>
-      <text x="1245" y="55" text-anchor="end" fill="white" font-size="19" font-family="Noto Sans Bengali, sans-serif">{html.escape(names)}</text>
-      <rect x="34" y="565" width="1212" height="128" rx="18" fill="#081522" fill-opacity=".78"/>
+      <rect width="{WIDTH}" height="{HEIGHT}" fill="url(#shade)"/>
+      <rect x="20" y="20" width="150" height="38" rx="15" fill="#142c42" fill-opacity=".85"/>
+      <text x="38" y="46" fill="white" font-size="19" font-family="sans-serif">দৃশ্য {scene_no}</text>
+      <text x="{WIDTH-28}" y="44" text-anchor="end" fill="white" font-size="16" font-family="Noto Sans Bengali, sans-serif">{html.escape(names)}</text>
+      <rect x="26" y="{panel_y}" width="{WIDTH-52}" height="112" rx="15" fill="#081522" fill-opacity=".78"/>
       {caption_text}
-      <rect x="34" y="700" width="1212" height="5" fill="#ffffff" fill-opacity=".25"/>
-      <rect x="34" y="700" width="{max(0,min(1212,elapsed*1212)):.1f}" height="5" fill="#ffd45b"/>
+      <rect x="26" y="{progress_y}" width="{WIDTH-52}" height="4" fill="#ffffff" fill-opacity=".25"/>
+      <rect x="26" y="{progress_y}" width="{max(0,min(WIDTH-52,elapsed*(WIDTH-52))):.1f}" height="4" fill="#ffd45b"/>
     </svg>'''.encode("utf-8")
 
 
