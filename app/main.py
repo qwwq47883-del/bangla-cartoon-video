@@ -3,6 +3,7 @@ import io
 import json
 import re
 import zipfile
+import unicodedata
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -128,38 +129,42 @@ def detect_terms(text: str, rules):
     return found
 
 def parse_dialogues(story: str):
-    """Parse only actual speaker-prefixed dialogue; ignore scene notes and narration."""
+    """Parse dialogue labels consistently and avoid false speaker-review warnings."""
     rows = []
     metadata_labels = {
         "স্থান", "সময়", "সময়", "উপস্থিত চরিত্র", "কাজ", "দৃশ্য",
         "scene", "location", "time", "characters", "action"
     }
-    generic_speakers = {"বন্ধু", "বর্ণনাকারী", "narrator", "voiceover"}
+    generic_speakers = {
+        "বন্ধু", "বর্ণনা", "বর্ণনাকারী", "narrator", "voiceover",
+        "voice over", "বয়ান", "বয়ান"
+    }
     for source_line, raw in enumerate(story.splitlines(), start=1):
         line = raw.strip()
         if not line or line.startswith(("#", "---", "—")):
             continue
         match = re.match(r"^([^:：]{1,35})[:：]\s*(.*)$", line)
-        # Plain scene descriptions/headings are not dialogue and must not
-        # create a false "speaker needs review" warning.
         if not match:
             continue
         label, spoken = match.group(1).strip(), match.group(2).strip()
-        normalized_label = re.sub(r"\\s+", " ", label).strip().lower()
+        normalized_label = unicodedata.normalize(
+            "NFC", re.sub(r"\s+", " ", label)
+        ).strip().casefold()
         if normalized_label in metadata_labels or not spoken:
             continue
-        direct = find_character(label)
-        is_generic = normalized_label in generic_speakers
-        visual = direct
+        direct = find_character(unicodedata.normalize("NFC", label))
+        is_generic = (
+            normalized_label in generic_speakers
+            or re.fullmatch(r"বন্ধু(?:\s*[-#]?\s*\d+)?", normalized_label) is not None
+        )
         rows.append({
             "speaker_label": label,
             "text": spoken,
             "voice_slot": direct["voice_slot"] if direct else "friend",
-            "visual_character": visual["id"] if visual else None,
-            # "বন্ধু" is a valid generic/supporting voice slot. It has no
-            # fixed visual identity, so absence of a character sprite is not
-            # a speaker-validation error.
-            "needs_review": visual is None and not is_generic,
+            "visual_character": direct["id"] if direct else None,
+            # Generic friend/narration labels intentionally use the friend voice
+            # and do not require a fixed visual character identity.
+            "needs_review": direct is None and not is_generic,
             "source_line": source_line
         })
     return rows
