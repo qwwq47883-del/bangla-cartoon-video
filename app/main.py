@@ -360,6 +360,25 @@ def plan_story(req: StoryRequest):
         paragraph = block["text"]
         chars = find_characters(paragraph)
         actions = detect_terms(paragraph, ACTION_RULES)
+        # Bind each detected action to the character named closest before the
+        # action phrase; fall back to the first mentioned character only when
+        # the sentence does not identify an actor.
+        for action in actions:
+            variants = next((rule[0] for rule in ACTION_RULES if rule[1] == action["code"]), ())
+            positions = [paragraph.lower().find(term.lower()) for term in variants
+                         if paragraph.lower().find(term.lower()) >= 0]
+            action_pos = min(positions) if positions else len(paragraph)
+            actor_matches = []
+            for character in ALL_CHARACTERS:
+                for alias in character_aliases(character):
+                    pos = paragraph.find(alias)
+                    if pos >= 0:
+                        actor_matches.append((pos, len(alias), character["id"]))
+            before = [item for item in actor_matches if item[0] <= action_pos]
+            selected = max(before, key=lambda item: (item[0], item[1])) if before else (
+                min(actor_matches, key=lambda item: item[0]) if actor_matches else None
+            )
+            action["target_character"] = selected[2] if selected else (chars[0] if chars else None)
         environment = detect_terms(paragraph, ENV_RULES)
         scene_dialogues = [
             d for d in dialogues
@@ -386,7 +405,7 @@ def plan_story(req: StoryRequest):
             "characters_found": sorted({c for scene in scenes for c in scene["characters"]}),
             "scenes_need_review": sum(1 for scene in scenes if scene["needs_review"])
         },
-        "notice": "দৃশ্য, সংলাপ, চরিত্র ও পরিবেশ শনাক্ত করার প্রাথমিক পরিকল্পনা। শনাক্ত করা হাঁটা/দৌড়/বসা/দাঁড়ানোর মতো কিছু কাজ MP4-তে pose-sprite দিয়ে দেখানো হয়; সব action এখনও সমর্থিত নয়।"
+        "notice": "প্রতিটি শনাক্ত action সংশ্লিষ্ট চরিত্রের সঙ্গে যুক্ত করা হয়; MP4-তে কেবল বাস্তবে cutout-rig renderer-এ সংযুক্ত action-ই চালানো হয়।"
     }
 
 
