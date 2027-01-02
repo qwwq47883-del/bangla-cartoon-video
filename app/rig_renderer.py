@@ -464,6 +464,11 @@ def rig_character_image(source: Image.Image, character_id: str,
         raise ValueError("রিগে প্রয়োজনীয় joint landmark নেই: "+", ".join(sorted(required-set(lm))))
 
     delta = dict(POSE_DELTAS.get(action, {}))
+    # The approved front-facing source image is the exact bind pose. Returning
+    # it unchanged for neutral actions prevents mask-edge seams, missing pixels,
+    # and accidental identity drift when no joint is meant to move.
+    if not delta and action not in ("walk", "run"):
+        return image.copy()
     if action in ("walk", "run"):
         wave = math.sin(phase*(9.0 if action=="run" else 5.5))
         delta.update({
