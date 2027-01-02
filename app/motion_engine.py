@@ -1,15 +1,15 @@
-"""Reusable motion-plan definitions for the Bangla 2D Cartoon Maker.
-
-This module produces rig-independent keyframe instructions. It does not draw
-or render characters; the renderer will later map these normalized poses to
-the user's approved character sprites/rigs.
-"""
+"""Motion timelines connected to the character cutout-sprite rig renderer."""
 from __future__ import annotations
 
 try:
     from .animation_engine import CLIPS
 except ImportError:
     from animation_engine import CLIPS
+
+try:
+    from .rig_renderer import POSE_DELTAS, load_character_rig
+except ImportError:
+    from rig_renderer import POSE_DELTAS, load_character_rig
 
 ACTION_MOTIONS = {
     "walk": {
@@ -193,10 +193,21 @@ def build_motion_plan(scenes: list[dict]) -> dict:
             profile = ACTION_MOTIONS.get(code)
             if profile:
                 clip = CLIPS.get(code)
+                target_character = next(iter(scene.get("characters") or []), None)
+                rig = load_character_rig(target_character) if target_character else None
+                renderer_attached = bool(
+                    rig and rig.get("landmarks")
+                    and rig.get("calibration_status") == "reference_sheet_calibrated_front_bind_pose"
+                )
+                renderer_action = code if code in POSE_DELTAS else None
+                render_ready = bool(renderer_attached and renderer_action)
                 motions.append({
                     "action": code,
+                    "renderer_action": renderer_action,
                     "label_bn": action.get("label_bn", code),
-                    "target_character": next(iter(scene.get("characters") or []), None),
+                    "target_character": target_character,
+                    "rig_attached": renderer_attached,
+                    "render_ready": render_ready,
                     **profile,
                     **({
                         "duration_ms": clip["duration_ms"],
@@ -222,11 +233,11 @@ def build_motion_plan(scenes: list[dict]) -> dict:
             "character_motions": motions,
             "environment_motions": environment,
             "requires_sprite_rig": bool(motions),
-            "render_ready": False,
+            "render_ready": all(item["render_ready"] for item in motions) if motions else True,
         })
     return {
         "version": 1,
         "coordinate_system": "normalized_0_to_1",
         "scenes": planned_scenes,
-        "notice": "এটি অ্যানিমেশনের নির্দেশনা/টাইমলাইন। আসল চরিত্রের স্প্রাইট-রিগ যুক্ত না হওয়া পর্যন্ত এটি ভিডিও রেন্ডার করে না।",
+        "notice": "সমর্থিত মুভমেন্টগুলো আসল character pose-sprite ও cutout-rig renderer-এ যুক্ত। যে action বা character-এর rig সংযোগ নেই, সেটি আলাদাভাবে render-ready নয় হিসেবে দেখানো হবে।",
     }
