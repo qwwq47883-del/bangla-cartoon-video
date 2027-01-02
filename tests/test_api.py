@@ -16,7 +16,7 @@ class ApiIntegrationTests(unittest.TestCase):
         data = response.json()
         self.assertEqual(data["status"], "ok")
         self.assertEqual(data["render_capabilities"]["mp4"],
-                         "animated_character_pose_sprites_environment_and_captions")
+                         "joint_rigged_character_art_environment_and_captions")
         self.assertTrue(data["render_capabilities"]["character_art_animation"])
         self.assertTrue(data["render_capabilities"]["artwork_lip_sync"])
         self.assertFalse(data["render_capabilities"]["phoneme_accurate_lip_sync"])
