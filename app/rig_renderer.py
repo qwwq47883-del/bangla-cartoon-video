@@ -179,10 +179,10 @@ def _normalised_polygon_mask(size, points, expand=0):
 
 
 def _yamin_cutout_masks(size):
-    """Reference-sheet traced masks for Yamin's front-facing bind pose.
+    """Normalized region masks for Yamin's front-facing bind pose.
 
-    Coordinates follow the full-body front pose in Yamin_Animation_Reference_Sheet.
-    Adjacent masks deliberately overlap at joints; source RGB is never repainted.
+    Adjacent masks deliberately overlap at joints. These masks only select pixels
+    from the supplied sprite; they never synthesize missing body artwork.
     """
     shapes = {
         "head": [
@@ -252,9 +252,9 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
     if rig and rig.get("character_id") == "yamin":
         w, h = image.size
         masks = _yamin_cutout_masks(image.size)
-        # A traced polygon can miss a simplified/test sprite or a differently
-        # cropped approved pose. In that case, fall back only for that empty
-        # layer to its calibrated joint segment; never return a blank PNG.
+        # A polygon can miss a simplified sprite or a differently cropped pose.
+        # Widen the selection around the calibrated joint, but preserve source
+        # alpha: if the source has no pixels there, the resulting layer stays empty.
         lm = dict(DEFAULT_LANDMARKS)
         if isinstance(rig.get("landmarks"), dict):
             lm.update(rig["landmarks"])
