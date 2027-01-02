@@ -36,6 +36,11 @@ POSE_DELTAS = {
     "laugh": {"head": -7}, "cry": {"head": 9},
     "angry": {"left_upper_arm": -22, "right_upper_arm": 22},
     "whisper": {"head": 4, "torso": -3},
+    "sleep": {"head": 8, "left_upper_arm": 8, "right_upper_arm": -8},
+    "play": {"left_upper_arm": -38, "right_upper_arm": 38,
+             "left_forearm": 18, "right_forearm": -18},
+    "action": {"right_upper_arm": -78, "right_forearm": 28,
+               "left_upper_arm": 18},
 }
 
 DEFAULT_LANDMARKS = {
