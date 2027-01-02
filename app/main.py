@@ -211,7 +211,7 @@ def detect_terms(text: str, rules):
     return found
 
 def parse_dialogues(story: str):
-    """Parse dialogue labels consistently and avoid false speaker-review warnings."""
+    """Parse explicit speaker labels and common quoted dialogue in Bengali stories."""
     rows = []
     metadata_labels = {
         "স্থান", "সময়", "সময়", "উপস্থিত চরিত্র", "কাজ", "দৃশ্য",
@@ -222,59 +222,65 @@ def parse_dialogues(story: str):
         "character position", "character movement", "camera", "background",
         "description", "direction", "sound effect"
     }
-    generic_speakers = {
-        "বন্ধু", "বর্ণনা", "বর্ণনাকারী", "narrator", "voiceover",
-        "voice over", "বয়ান", "বয়ান"
-    }
+    generic_speakers = {"বন্ধু", "বর্ণনা", "বর্ণনাকারী", "narrator", "voiceover",
+                        "voice over", "বয়ান", "বয়ান"}
     for source_line, raw in enumerate(story.splitlines(), start=1):
         line = raw.strip()
         if not line or line.startswith(("#", "---", "—")):
             continue
-        match = re.match(r"^([^:：]{1,35})[:：]\s*(.*)$", line)
-        if not match:
+        match = re.match(r"^([^:：]{1,55})[:：]\s*(.*)$", line)
+        if match:
+            raw_label, spoken = match.group(1).strip(), match.group(2).strip()
+            label = re.sub(r"^[\s*_]+|[\s*_]+$", "", raw_label).strip()
+            normalized_label = unicodedata.normalize("NFC", label)
+            normalized_label = re.sub(r"[\s\-–—_]+", " ", normalized_label).strip(" .।:ঃ").casefold()
+            is_scene_heading = re.fullmatch(
+                r"(?:দৃশ্য|scene)\s*[-#ঃ:]?\s*\d+(?:\s*[-–—:].*)?",
+                normalized_label, flags=re.IGNORECASE
+            ) is not None
+            metadata_prefixes = (
+                "ক্যামেরা", "ব্যাকগ্রাউন্ড", "পেছনের দৃশ্য", "আশেপাশে", "চারপাশে",
+                "পরিবেশ", "দৃশ্যের", "চরিত্রের অবস্থান", "চরিত্রের মুভমেন্ট",
+                "চরিত্রের চলাফেরা", "মুভমেন্ট", "অ্যাকশন", "নির্দেশনা", "সাউন্ড",
+                "আলো", "আবহাওয়া", "আবহাওয়া", "সময়", "সময়", "স্থান", "লোকেশন",
+                "কী কী থাকবে", "যা যা থাকবে", "উপকরণ", "প্রপস"
+            )
+            is_metadata = (
+                normalized_label in metadata_labels
+                or any(normalized_label.startswith(prefix) for prefix in metadata_prefixes)
+                or normalized_label in {"surroundings", "props", "camera movement", "camera angle"}
+            )
+            if is_metadata or is_scene_heading or not spoken:
+                continue
+            direct = find_character(label)
+            is_generic = normalized_label in generic_speakers or re.fullmatch(
+                r"বন্ধু(?:\s*[-#]?\s*\d+)?", normalized_label
+            ) is not None
+            rows.append({
+                "speaker_label": label,
+                "text": spoken,
+                "voice_slot": direct["voice_slot"] if direct else "friend",
+                "visual_character": direct["id"] if direct else None,
+                "needs_review": direct is None and not is_generic,
+                "source_line": source_line
+            })
             continue
-        label, spoken = match.group(1).strip(), match.group(2).strip()
-        normalized_label = unicodedata.normalize(
-            "NFC", re.sub(r"\\s+", " ", label)
-        ).strip().casefold()
-        normalized_label = re.sub(r"[\\s\\-–—_]+", " ", normalized_label).strip(" .।:ঃ")
-        is_scene_heading = re.fullmatch(
-            r"(?:দৃশ্য|scene)\\s*[-#ঃ:]?\\s*\\d+(?:\\s*[-–—:].*)?",
-            normalized_label,
-            flags=re.IGNORECASE
-        ) is not None
-        metadata_prefixes = (
-            "ক্যামেরা", "ব্যাকগ্রাউন্ড", "পেছনের দৃশ্য", "আশেপাশে",
-            "চারপাশে", "পরিবেশ", "দৃশ্যের", "চরিত্রের অবস্থান",
-            "চরিত্রের মুভমেন্ট", "চরিত্রের চলাফেরা", "মুভমেন্ট",
-            "অ্যাকশন", "নির্দেশনা", "সাউন্ড", "আলো", "আবহাওয়া",
-            "আবহাওয়া", "সময়", "সময়", "স্থান", "লোকেশন",
-            "কী কী থাকবে", "যা যা থাকবে", "উপকরণ", "প্রপস"
-        )
-        is_metadata = (
-            normalized_label in metadata_labels
-            or any(normalized_label.startswith(prefix) for prefix in metadata_prefixes)
-            or normalized_label in {"surroundings", "props", "camera movement", "camera angle"}
-        )
-        if is_metadata or is_scene_heading or not spoken:
-            continue
-        direct = find_character(unicodedata.normalize("NFC", label))
-        is_generic = (
-            normalized_label in generic_speakers
-            or re.fullmatch(r"বন্ধু(?:\s*[-#]?\s*\d+)?", normalized_label) is not None
-        )
-        rows.append({
-            "speaker_label": label,
-            "text": spoken,
-            "voice_slot": direct["voice_slot"] if direct else "friend",
-            "visual_character": direct["id"] if direct else None,
-            # Generic friend/narration labels intentionally use the friend voice
-            # and do not require a fixed visual character identity.
-            "needs_review": direct is None and not is_generic,
-            "source_line": source_line
-        })
+        quote_matches = re.findall(r"[“\"]([^”\"]{2,500})[”\"]|‘([^’]{2,500})’", line)
+        if quote_matches:
+            speaker = find_character(line)
+            if speaker:
+                for first, second in quote_matches:
+                    spoken = (first or second).strip()
+                    if spoken:
+                        rows.append({
+                            "speaker_label": speaker["name_bn"],
+                            "text": spoken,
+                            "voice_slot": speaker["voice_slot"],
+                            "visual_character": speaker["id"],
+                            "needs_review": False,
+                            "source_line": source_line
+                        })
     return rows
-
 
 def build_silent_lip_sync(story: str, scenes: list[dict], duration_seconds: int | None = None):
     """Create estimated, speaker-specific mouth cues without generating or requiring audio."""
@@ -367,7 +373,9 @@ def plan_story(req: StoryRequest):
         paragraph_blocks.append({"text": "\n".join(current),
                                  "start_line": start_line,
                                  "end_line": len(lines)})
-    # Keep consecutive dialogue lines in the same scene; splitting every\n    # non-empty line created one-scene-per-dialogue timelines.\n    scenes = []
+    # Keep consecutive dialogue lines in the same scene; splitting every
+    # non-empty line created one-scene-per-dialogue timelines.
+    scenes = []
     for index, block in enumerate(paragraph_blocks, start=1):
         paragraph = block["text"]
         chars = find_characters(paragraph)
