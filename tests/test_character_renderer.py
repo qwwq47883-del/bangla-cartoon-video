@@ -5,6 +5,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from app.rig_renderer import rig_character_image, load_character_rig
 from app.character_renderer import (
     active_mouth_shape, draw_character, load_sprite_manifest
 )
@@ -45,6 +46,24 @@ class CharacterArtworkRendererTests(unittest.TestCase):
             self.assertTrue(draw_character(opened, folder, "yamin", entries, 0.0,
                                             speaking_shape="open"))
             self.assertNotEqual(list(closed.getdata()), list(opened.getdata()))
+
+    def test_bone_rig_is_attached_and_rotates_real_character_pixels(self):
+        source = Image.new("RGBA", (100, 220), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(source)
+        draw.ellipse((16, 4, 84, 74), fill=(245, 190, 155, 255))
+        draw.rectangle((34, 70, 66, 154), fill=(245, 220, 20, 255))
+        draw.line((34, 78, 22, 110, 15, 132), fill=(245, 220, 20, 255), width=10)
+        draw.line((66, 78, 78, 110, 85, 132), fill=(245, 220, 20, 255), width=10)
+        draw.line((42, 150, 40, 182, 38, 210), fill=(120, 120, 120, 255), width=12)
+        draw.line((58, 150, 60, 182, 62, 210), fill=(120, 120, 120, 255), width=12)
+        rig = load_character_rig("yamin")
+        self.assertIsNotNone(rig)
+        self.assertEqual(len(rig.get("bones", [])), 13)
+        neutral = rig_character_image(source, "yamin", "idle", rig=rig)
+        walking = rig_character_image(source, "yamin", "walk", phase=0.7, rig=rig)
+        self.assertEqual(neutral.size, source.size)
+        self.assertNotEqual(list(neutral.getdata()), list(walking.getdata()))
+        self.assertGreater(neutral.getbbox()[2], 0)
 
     def test_mouth_cue_tracks_the_active_speaker_only(self):
         segments = [{
