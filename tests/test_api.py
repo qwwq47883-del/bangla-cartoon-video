@@ -73,7 +73,7 @@ class ApiIntegrationTests(unittest.TestCase):
         response = self.client.get("/api/rigs/art-preview/yamin?pose=walk")
         self.assertEqual(response.status_code, 200, response.text[:200])
         self.assertEqual(response.headers.get("content-type"), "image/png")
-        self.assertTrue(response.content.startswith(b"\\x89PNG"))
+        self.assertTrue(response.content[:4] == bytes([137, 80, 78, 71]))
 
     def test_unknown_rig_is_not_found(self):
         response = self.client.post("/api/rigs/solve",
