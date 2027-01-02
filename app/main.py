@@ -2,6 +2,7 @@ from pathlib import Path
 import io
 import json
 import re
+import zipfile
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, Response
 from fastapi.staticfiles import StaticFiles
