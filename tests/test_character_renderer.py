@@ -30,7 +30,15 @@ class CharacterArtworkRendererTests(unittest.TestCase):
         }), encoding="utf-8")
         return generated
 
-    def test_bind_pose_chooses_front_facing_first_full_body_not_profile(self):\n        entries = [\n            {"file":"profile.png","width":55,"height":220,"bbox":{"top":4,"left":130}},\n            {"file":"front.png","width":82,"height":220,"bbox":{"top":4,"left":22}},\n            {"file":"expression.png","width":150,"height":120,"bbox":{"top":250,"left":12}},\n        ]\n        self.assertEqual(_choose_pose(entries, "walk", 0)["file"], "front.png")\n\n    def test_manifest_loads_installed_pose_sprites(self):
+    def test_bind_pose_chooses_front_facing_first_full_body_not_profile(self):
+        entries = [
+            {"file":"profile.png","width":55,"height":220,"bbox":{"top":4,"left":130}},
+            {"file":"front.png","width":82,"height":220,"bbox":{"top":4,"left":22}},
+            {"file":"expression.png","width":150,"height":120,"bbox":{"top":250,"left":12}},
+        ]
+        self.assertEqual(_choose_pose(entries, "walk", 0)["file"], "front.png")
+
+    def test_manifest_loads_installed_pose_sprites(self):
         with tempfile.TemporaryDirectory() as folder:
             self._fixture(folder)
             library = load_sprite_manifest(folder)
@@ -47,7 +55,16 @@ class CharacterArtworkRendererTests(unittest.TestCase):
                                             speaking_shape="open"))
             self.assertNotEqual(list(closed.getdata()), list(opened.getdata()))
 
-    def test_child_forearm_inherits_parent_upper_arm_transform(self):\n        layer = Image.new("RGBA", (100, 220), (0, 0, 0, 0))\n        ImageDraw.Draw(layer).rectangle((70, 90, 90, 115), fill=(255, 0, 0, 255))\n        rig = load_character_rig("yamin")\n        deltas = {"right_upper_arm": -55, "right_forearm": 0}\n        inherited = _rotate_chain(layer, "right_forearm", rig["landmarks"], layer.size, deltas)\n        local_only = _rotate_chain(layer, "right_forearm", rig["landmarks"], layer.size, {"right_forearm": 0})\n        self.assertNotEqual(inherited.getbbox(), local_only.getbbox())\n\n    def test_bone_rig_is_attached_and_rotates_real_character_pixels(self):
+    def test_child_forearm_inherits_parent_upper_arm_transform(self):
+        layer = Image.new("RGBA", (100, 220), (0, 0, 0, 0))
+        ImageDraw.Draw(layer).rectangle((70, 90, 90, 115), fill=(255, 0, 0, 255))
+        rig = load_character_rig("yamin")
+        deltas = {"right_upper_arm": -55, "right_forearm": 0}
+        inherited = _rotate_chain(layer, "right_forearm", rig["landmarks"], layer.size, deltas)
+        local_only = _rotate_chain(layer, "right_forearm", rig["landmarks"], layer.size, {"right_forearm": 0})
+        self.assertNotEqual(inherited.getbbox(), local_only.getbbox())
+
+    def test_bone_rig_is_attached_and_rotates_real_character_pixels(self):
         source = Image.new("RGBA", (100, 220), (0, 0, 0, 0))
         draw = ImageDraw.Draw(source)
         draw.ellipse((16, 4, 84, 74), fill=(245, 190, 155, 255))
