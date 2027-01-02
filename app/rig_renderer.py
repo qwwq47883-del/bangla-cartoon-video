@@ -86,14 +86,20 @@ def _segment_specs(lm, size):
     w, h = size
     # Radius and end overlaps are scaled to the actual sprite, not fixed pixels.
     specs = []
-    for side in ("left", "right"):
-        specs += [
-            (side+"_thigh", side+"_hip", side+"_knee", max(5,w*.075), w*.035,w*.035),
-            (side+"_shin", side+"_knee", side+"_ankle", max(4,w*.060), w*.035,w*.030),
-            (side+"_foot", side+"_ankle", side+"_toe", max(3,w*.045), w*.025,w*.015),
-            (side+"_upper_arm", side+"_shoulder", side+"_elbow", max(4,w*.060), w*.035,w*.035),
-            (side+"_forearm", side+"_elbow", side+"_wrist", max(3,w*.050), w*.035,w*.030),
-        ]
+    for part in ("thigh", "shin", "foot"):
+        for side in ("left", "right"):
+            start = {"thigh":"hip", "shin":"knee", "foot":"ankle"}[part]
+            end = {"thigh":"knee", "shin":"ankle", "foot":"toe"}[part]
+            radius = {"thigh":w*.075, "shin":w*.060, "foot":w*.045}[part]
+            specs.append((side+"_"+part, side+"_"+start, side+"_"+end,
+                          max(3,radius), w*.035, w*.030))
+    for part in ("upper_arm", "forearm"):
+        for side in ("left", "right"):
+            start = "shoulder" if part=="upper_arm" else "elbow"
+            end = "elbow" if part=="upper_arm" else "wrist"
+            radius = w*.060 if part=="upper_arm" else w*.050
+            specs.append((side+"_"+part, side+"_"+start, side+"_"+end,
+                          max(3,radius), w*.035, w*.030))
     return [(n,_pt(lm,a,size),_pt(lm,b,size),r,es,ee) for n,a,b,r,es,ee in specs]
 
 def rig_character_image(source: Image.Image, character_id: str,

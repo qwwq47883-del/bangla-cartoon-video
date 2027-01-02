@@ -12,6 +12,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from app.rig_renderer import rig_character_image, load_character_rig
+
 CHARACTER_HEIGHT = 365
 GROUND_Y = 565
 
@@ -93,6 +95,9 @@ def draw_character(frame: Image.Image, static_root: str | Path,
         width = 430
         height = max(1, round(width * original_h / original_w))
     sprite = sprite.resize((width, height), Image.Resampling.LANCZOS)
+    rig = load_character_rig(character_id)
+    if rig is not None:
+        sprite = rig_character_image(sprite, character_id, action, elapsed_seconds, rig)
 
     # Subtle body bounce plus scene-level travel for the walk/run cycle.
     phase = elapsed_seconds * (10.5 if action == "run" else 6.3)
