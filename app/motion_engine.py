@@ -196,7 +196,7 @@ def build_motion_plan(scenes: list[dict]) -> dict:
                 motions.append({
                     "action": code,
                     "label_bn": action.get("label_bn", code),
-                    "target_character": scene.get("characters", [None])[0],
+                    "target_character": next(iter(scene.get("characters") or []), None),
                     **profile,
                     **({
                         "duration_ms": clip["duration_ms"],
