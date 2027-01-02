@@ -376,20 +376,22 @@ def rig_character_image(source: Image.Image, character_id: str,
             "right_thigh":delta.get("right_thigh",0)-22*wave,
         })
     if character_id == "yamin":
-        masks = _yamin_cutout_masks(image.size)
+        # Use the exact same pixel-preserving extracted layers as the export path,
+        # so preview animation and downloadable cutouts cannot disagree.
+        parts = extract_rig_parts(image, rig)
         canvas = Image.new("RGBA", image.size, (0, 0, 0, 0))
         # Back-to-front compositing: legs, torso, arms, then head.
         for name in ("left_thigh", "right_thigh", "left_shin", "right_shin",
                      "left_foot", "right_foot"):
-            layer = _extract(image, masks[name])
+            layer = parts[name]
             canvas.alpha_composite(_rotate_chain(layer, name, lm, image.size, delta))
-        torso = _extract(image, masks["torso"])
+        torso = parts["torso"]
         canvas.alpha_composite(_rotate_chain(torso, "torso", lm, image.size, delta))
         for name in ("left_upper_arm", "right_upper_arm",
                      "left_forearm", "right_forearm"):
-            layer = _extract(image, masks[name])
+            layer = parts[name]
             canvas.alpha_composite(_rotate_chain(layer, name, lm, image.size, delta))
-        head = _extract(image, masks["head"])
+        head = parts["head"]
         canvas.alpha_composite(_rotate_chain(head, "head", lm, image.size, delta))
         return canvas
     canvas = Image.new("RGBA", image.size, (0,0,0,0))
