@@ -255,30 +255,33 @@ async function renderStoryVideo(){
  const status=document.getElementById("videoStatus");
  const holder=document.getElementById("videoResult");
  if(!story().trim()){status.textContent="আগে সম্পূর্ণ গল্প পেস্ট করুন।";return}
-
  const durationValue=document.getElementById("videoDuration").value;
  const expectedSeconds=durationValue?Number(durationValue):Math.max(30,Math.min(300,story().length/18));
- beginTask("video","নীরব MP4 ভিডিও রেন্ডার",expectedSeconds*1800+12000,"দৃশ্য, চরিত্র, মুখের cue ও পরিবেশ রেন্ডার হচ্ছে");
- status.textContent="নীরব কার্টুন ভিডিও তৈরি হচ্ছে—চরিত্রের স্প্রাইট, পোজ, মুখের cue ও পরিবেশ সাজানো হচ্ছে…";
- holder.innerHTML="";
- const payload={story:story()};
- if(durationValue)payload.duration_seconds=Number(durationValue);
+ beginTask("video","নীরব MP4 ভিডিও রেন্ডার",expectedSeconds*1800+12000,"সার্ভারে রেন্ডার কাজ জমা হচ্ছে…");
+ status.textContent="রেন্ডার কাজ সার্ভারে জমা হচ্ছে…";holder.innerHTML="";
+ const payload={story:story()};if(durationValue)payload.duration_seconds=Number(durationValue);
  try{
-  const r=await fetch("/api/video/render",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  const raw=await r.text();
-  let d={};
-  if(raw.trim()){
-   try{d=JSON.parse(raw)}catch(parseError){
-    const preview=raw.replace(/\s+/g," ").slice(0,240);
-    throw new Error("সার্ভার JSON পাঠায়নি (HTTP "+r.status+"). উত্তর: "+preview);
-   }
-  }else{
-   throw new Error("সার্ভার ফাঁকা উত্তর দিয়েছে (HTTP "+r.status+"). রেন্ডার অনুরোধটি সার্ভারে শেষ হয়নি; কিছুক্ষণ পর আবার চেষ্টা করুন।");
+  const response=await fetch("/api/video/render",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const raw=await response.text();let queued={};
+  try{queued=JSON.parse(raw)}catch(e){throw new Error("সার্ভার কাজের আইডি দেয়নি (HTTP "+response.status+"). "+raw.slice(0,220))}
+  if(!response.ok)throw new Error(queued.detail||("HTTP "+response.status+": রেন্ডার শুরু হয়নি"));
+  if(!queued.job_id)throw new Error("সার্ভার রেন্ডার কাজের আইডি পাঠায়নি।");
+  status.textContent="রেন্ডার শুরু হয়েছে। পেজ খোলা রাখুন—শেষ হলে ভিডিও এখানে দেখা যাবে।";
+  let d=null;
+  for(let attempt=0;attempt<1800;attempt++){
+   await new Promise(resolve=>setTimeout(resolve,2000));
+   const check=await fetch("/api/video/status/"+encodeURIComponent(queued.job_id),{cache:"no-store"});
+   const checkText=await check.text();let job={};
+   try{job=JSON.parse(checkText)}catch(e){throw new Error("রেন্ডারের অবস্থা পড়া যায়নি (HTTP "+check.status+").")}
+   if(!check.ok)throw new Error(job.detail||("রেন্ডার অবস্থা HTTP "+check.status));
+   if(job.status==="completed"){d=job.result;break}
+   if(job.status==="failed")throw new Error(job.error||"সার্ভারে ভিডিও রেন্ডার ব্যর্থ হয়েছে।");
+   status.textContent=job.status==="queued"?"রেন্ডার লাইনে অপেক্ষা করছে…":"ভিডিও রেন্ডার চলছে… পেজ খোলা রাখুন।";
   }
-  if(!r.ok)throw new Error(d.detail||("HTTP "+r.status+": ভিডিও তৈরি হয়নি"));
+  if(!d)throw new Error("রেন্ডার অনেকক্ষণ চলেছে; কাজের অবস্থা এখনও পাওয়া যায়নি।");
   holder.innerHTML='<video controls playsinline preload="metadata" style="width:100%;margin-top:12px;border-radius:10px" src="'+esc(d.download_url)+'"></video>'+
    '<p><a href="'+esc(d.download_url)+'" download="'+esc(d.file_name)+'">MP4 ভিডিও ডাউনলোড করুন</a></p>'+
-   '<div class="muted">দৃশ্য: '+d.scene_count+' · দৈর্ঘ্য: '+d.duration_seconds+' সেকেন্ড · '+(d.file_size_bytes/1048576).toFixed(2)+' MB · '+"নীরব ভিডিও"+' · '+(d.characters_animated?"চরিত্র অ্যানিমেশন যুক্ত":"চরিত্র স্প্রাইট পাওয়া যায়নি")+' · '+(d.artwork_lip_sync?"বক্তাভিত্তিক মুখের cue যুক্ত":"মুখের cue নেই")+'</div>'+
+   '<div class="muted">দৃশ্য: '+d.scene_count+' · দৈর্ঘ্য: '+d.duration_seconds+' সেকেন্ড · '+(d.file_size_bytes/1048576).toFixed(2)+' MB · নীরব ভিডিও · '+(d.characters_animated?"চরিত্র অ্যানিমেশন যুক্ত":"চরিত্র স্প্রাইট পাওয়া যায়নি")+' · '+(d.artwork_lip_sync?"বক্তাভিত্তিক মুখের cue যুক্ত":"মুখের cue নেই")+'</div>'+
    '<div class="warn">'+d.limitations.map(esc).join("<br>")+'</div>';
   status.textContent="MP4 ভিডিও তৈরি হয়েছে। নিচে দেখে ডাউনলোড করুন।";finishTask("video");
  }catch(e){failTask("video","ভিডিও রেন্ডার ব্যর্থ হয়েছে",e.message);status.textContent="ভিডিও তৈরি হয়নি: "+e.message}
