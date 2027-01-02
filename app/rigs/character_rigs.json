@@ -360,7 +360,7 @@
         }
       },
       "rig_status": "reference_sheet_calibrated_front_bind_pose",
-      "reference_note": "Temporary character reference; verify against user's final Faisal reference before cutting or altering.",
+      "reference_note": "অনুমোদিত রেফারেন্স: কালো খাড়া চুল, হালকা পিচ রঙের মুখ, লাল/কমলা ছোট হাতার গেঞ্জি (টি-শার্ট), কালো লম্বা প্যান্ট, খালি পা।",
       "root": {
         "x": 0.5,
         "y": 0.62
@@ -526,8 +526,8 @@
       "calibration_status": "reference_sheet_calibrated_front_bind_pose",
       "bone_count": 13,
       "rig_notes": [
-        "Landmarks calibrated to the front-facing full-body pose in faisal reference sheet.",
-        "Preserve original face, hair, clothing colors and proportions; no redesign."
+        "Faisal Mama's bind pose landmarks are calibrated to the front-facing figure in the approved reference sheet.",
+        "Preserve the red short-sleeved shirt, black trousers, hairstyle, face, colors and proportions exactly."
       ],
       "landmarks": {
         "head": [
@@ -604,7 +604,8 @@
           0.84,
           0.985
         ]
-      }
+      },
+      "reference": "cartoon_character_library_v1/01_Main_Characters/Faisal_Mama/Faisal_Mama_Animation_Reference_Sheet.png"
     },
     {
       "character_id": "sharmin",
