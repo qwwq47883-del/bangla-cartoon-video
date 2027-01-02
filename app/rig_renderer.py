@@ -430,9 +430,8 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
 def rig_character_image(source: Image.Image, character_id: str,
                         action: str = "idle", phase: float = 0.0,
                         rig: dict | None = None) -> Image.Image:
-    """Extract and articulate independent body-part layers from a full-body sprite."""
+    """Animate every registered character from the same exported source-pixel cutout masks."""
     image = source.convert("RGBA")
-    w,h = image.size
     lm = dict(DEFAULT_LANDMARKS)
     if rig and isinstance(rig.get("landmarks"), dict):
         lm.update(rig["landmarks"])
@@ -441,85 +440,53 @@ def rig_character_image(source: Image.Image, character_id: str,
     required = set(DEFAULT_LANDMARKS)
     if not required.issubset(lm):
         raise ValueError("রিগে প্রয়োজনীয় joint landmark নেই: "+", ".join(sorted(required-set(lm))))
+
     delta = dict(POSE_DELTAS.get(action, {}))
-    if action in ("walk","run"):
+    if action in ("walk", "run"):
         wave = math.sin(phase*(9.0 if action=="run" else 5.5))
         delta.update({
-            "left_upper_arm":delta.get("left_upper_arm",0)+18*wave,
-            "right_upper_arm":delta.get("right_upper_arm",0)-18*wave,
-            "left_thigh":delta.get("left_thigh",0)+22*wave,
-            "right_thigh":delta.get("right_thigh",0)-22*wave,
+            "left_upper_arm": delta.get("left_upper_arm", 0)+18*wave,
+            "right_upper_arm": delta.get("right_upper_arm", 0)-18*wave,
+            "left_thigh": delta.get("left_thigh", 0)+22*wave,
+            "right_thigh": delta.get("right_thigh", 0)-22*wave,
         })
-    if character_id == "yamin":
-        # Use the exact same pixel-preserving extracted layers as the export path,
-        # so preview animation and downloadable cutouts cannot disagree.
-        parts = extract_rig_parts(image, rig)
-        canvas = Image.new("RGBA", image.size, (0, 0, 0, 0))
-        # Back-to-front compositing: legs, torso, arms, then head.
+
+    parts = extract_rig_parts(image, rig)
+    canvas = Image.new("RGBA", image.size, (0, 0, 0, 0))
+
+    # Back-to-front layering. Garments that cover the legs stay as one
+    # source-pixel lower-body layer; exposed legs rotate independently.
+    if rig and rig.get("static_lower_body"):
+        if "lower_body" in parts:
+            canvas.alpha_composite(parts["lower_body"])
+    else:
         for name in ("left_thigh", "right_thigh", "left_shin", "right_shin",
                      "left_foot", "right_foot"):
-            layer = parts[name]
-            canvas.alpha_composite(_rotate_chain(layer, name, lm, image.size, delta))
-        torso = parts["torso"]
-        canvas.alpha_composite(_rotate_chain(torso, "torso", lm, image.size, delta))
-        for name in ("left_upper_arm", "right_upper_arm",
-                     "left_forearm", "right_forearm"):
-            layer = parts[name]
-            canvas.alpha_composite(_rotate_chain(layer, name, lm, image.size, delta))
-        head = parts["head"]
-        canvas.alpha_composite(_rotate_chain(head, "head", lm, image.size, delta))
-        return canvas
-    canvas = Image.new("RGBA", image.size, (0,0,0,0))
-    # Rear legs, then torso, then arms, then head: standard cut-out depth order.
-    # Sari/ghost-skirt characters keep their lower garment as one continuous
-    # sprite so leg rotation cannot cut holes through the fabric.
-    if rig and rig.get("static_lower_body"):
-        lower_mask=Image.new("L",image.size,0)
-        polygon=[(round(x*w),round(y*h)) for x,y in rig.get("lower_body_polygon",[[.22,.55],[.78,.55],[.91,.99],[.09,.99]])]
-        ImageDraw.Draw(lower_mask).polygon(polygon,fill=255)
-        canvas.alpha_composite(_extract(image,lower_mask))
-    else:
-        for name,a,b,r,es,ee in _segment_specs(lm,image.size)[:6]:
-            canvas.alpha_composite(_rotate_chain(_extract(image,_capsule_mask(image.size,a,b,r,es,ee)),name,lm,image.size,delta))
-    # Long rear hair is an identity-defining silhouette; draw it behind the
-    # torso and arms so the face/head can still rotate independently.
-    if rig and rig.get("rear_hair_polygons"):
-        for points in rig["rear_hair_polygons"]:
-            hair_mask=Image.new("L",image.size,0)
-            poly=[(round(x*w),round(y*h)) for x,y in points]
-            ImageDraw.Draw(hair_mask).polygon(poly,fill=255)
-            canvas.alpha_composite(_extract(image,hair_mask))
-    torso_mask = Image.new("L", image.size, 0)
-    d = ImageDraw.Draw(torso_mask)
-    ls=_pt(lm,"left_shoulder",image.size); rs=_pt(lm,"right_shoulder",image.size)
-    lh=_pt(lm,"left_hip",image.size); rh=_pt(lm,"right_hip",image.size)
-    # Shoulder/hip overlap is wider than the visible joint to avoid seams.
-    d.polygon([(ls[0]-w*.035,ls[1]-h*.015),(rs[0]+w*.035,rs[1]-h*.015),
-               (rh[0]+w*.025,rh[1]+h*.035),(lh[0]-w*.025,lh[1]+h*.035)],fill=255)
-    hip=_pt(lm,"hip_center",image.size)
-    canvas.alpha_composite(_rotate_chain(_extract(image,torso_mask),"torso",lm,image.size,delta))
-    for name,a,b,r,es,ee in _segment_specs(lm,image.size)[6:]:
-        canvas.alpha_composite(_rotate_chain(_extract(image,_capsule_mask(image.size,a,b,r,es,ee)),name,lm,image.size,delta))
-    headbox=lm["head"]
-    hm=Image.new("L",image.size,0)
-    # A softly rounded head silhouette retains the hairstyle better than a
-    # generic circular crop while still allowing a small head turn.
-    hb=(round(headbox[0]*w),round(headbox[1]*h),round(headbox[2]*w),round(headbox[3]*h))
-    ImageDraw.Draw(hm).rounded_rectangle(hb,radius=max(3,round((hb[2]-hb[0])*.28)),fill=255)
-    neck=_pt(lm,"neck",image.size)
-    canvas.alpha_composite(_rotate_chain(_extract(image,hm),"head",lm,image.size,delta))
-    # Sharmin's long braid and dupatta are identity-defining accessories.
-    # Keep the braid as a separate, gently overlapping overlay so torso cuts
-    # do not erase it at the shoulder/chest.
-    if character_id == "sharmin":
-        braid=Image.new("L",image.size,0)
-        bx,by=_pt(lm,"braid_root",image.size)
-        ex,ey=round(w*.61),round(h*.63)
-        ImageDraw.Draw(braid).line((bx,by,round(w*.62),round(h*.43),ex,ey),
-                                   fill=255,width=max(4,round(w*.10)),joint="curve")
-        for cx,cy in ((bx,by),(round(w*.62),round(h*.43)),(ex,ey)):
-            ImageDraw.Draw(braid).ellipse((cx-w*.045,cy-w*.045,cx+w*.045,cy+w*.045),fill=255)
-        canvas.alpha_composite(_rotate_chain(_extract(image,braid),"head",lm,image.size,delta))
+            if name in parts:
+                canvas.alpha_composite(_rotate_chain(parts[name], name, lm, image.size, delta))
+
+    # Hair falling behind the shoulders must remain behind the torso.
+    if "hair" in parts:
+        canvas.alpha_composite(parts["hair"])
+    if "rear_hair" in parts:
+        canvas.alpha_composite(parts["rear_hair"])
+
+    if "torso" in parts:
+        canvas.alpha_composite(_rotate_chain(parts["torso"], "torso", lm, image.size, delta))
+
+    # Scarves/dupattas are retained as source pixels and layered over the torso.
+    if "dupatta" in parts:
+        canvas.alpha_composite(parts["dupatta"])
+
+    for name in ("left_upper_arm", "right_upper_arm", "left_forearm", "right_forearm"):
+        if name in parts:
+            canvas.alpha_composite(_rotate_chain(parts[name], name, lm, image.size, delta))
+
+    # Braid is a foreground accessory on Sharmin; keep its silhouette intact.
+    if "hair_and_braid" in parts:
+        canvas.alpha_composite(parts["hair_and_braid"])
+    if "head" in parts:
+        canvas.alpha_composite(_rotate_chain(parts["head"], "head", lm, image.size, delta))
     return canvas
 
 def load_character_rig(character_id: str) -> dict | None:
