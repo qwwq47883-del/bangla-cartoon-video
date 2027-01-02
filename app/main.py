@@ -20,13 +20,13 @@ try:
     from .motion_engine import build_motion_plan
     from .animation_engine import sample_animation, animation_catalog
     from .environment_engine import render_environment, environment_catalog
-    from .speech_engine import generate_story_audio, build_lip_sync, infer_emotion
+    from .speech_engine import build_lip_sync, infer_emotion
     from .video_engine import render_story_video
 except ImportError:  # support running from inside the app directory
     from motion_engine import build_motion_plan
     from animation_engine import sample_animation, animation_catalog
     from environment_engine import render_environment, environment_catalog
-    from speech_engine import generate_story_audio, build_lip_sync, infer_emotion
+    from speech_engine import build_lip_sync, infer_emotion
     from video_engine import render_story_video
 
 ROOT = Path(__file__).resolve().parent
@@ -48,12 +48,6 @@ class AnimationSampleRequest(BaseModel):
     action: str
     elapsed_ms: float = 0
     loop: bool | None = None
-
-class SpeechGenerateRequest(BaseModel):
-    story: str = Field(max_length=120000)
-    voice_ids: dict[str, str]
-    api_key: str | None = None
-    model: str = "s2.1-pro-free"
 
 class VideoRenderRequest(BaseModel):
     story: str = Field(max_length=120000)
@@ -169,13 +163,62 @@ def parse_dialogues(story: str):
         })
     return rows
 
+
+def build_silent_lip_sync(story: str, scenes: list[dict], duration_seconds: int | None = None):
+    """Create estimated, speaker-specific mouth cues without generating or requiring audio."""
+    rows = [row for row in parse_dialogues(story) if row.get("text", "").strip()]
+    if not rows or not scenes:
+        return []
+    scene_weights = [max(1, len(str(scene.get("narration", "")))) for scene in scenes]
+    total_weight = sum(scene_weights)
+    seconds = max(8, min(300, int(duration_seconds or max(12, total_weight // 18))))
+    total_ms = seconds * 1000
+    timeline_cursor = 0.0
+    segments = []
+    for scene, scene_weight in zip(scenes, scene_weights):
+        scene_duration = total_ms * scene_weight / total_weight
+        scene_start = timeline_cursor
+        scene_end = scene_start + scene_duration
+        scene_rows = [
+            row for row in rows
+            if scene.get("source_line_start", 0) <= row.get("source_line", 0) <= scene.get("source_line_end", 0)
+        ]
+        # Spread only this scene's spoken lines across this scene's visual duration.
+        # Non-character narration and unknown speakers never animate a character mouth.
+        if scene_rows:
+            gap_ms = min(180.0, scene_duration * 0.025 / max(1, len(scene_rows) - 1)) if len(scene_rows) > 1 else 0.0
+            available = max(1.0, scene_duration - gap_ms * (len(scene_rows) - 1))
+            weights = [max(1, len(row["text"])) for row in scene_rows]
+            weight_total = sum(weights)
+            cursor = scene_start
+            for index, (row, weight) in enumerate(zip(scene_rows, weights)):
+                segment_duration = available * weight / weight_total
+                start_ms = int(round(cursor))
+                end_ms = int(round(min(scene_end, cursor + segment_duration)))
+                visual_character = row.get("visual_character")
+                segments.append({
+                    "index": len(segments) + 1,
+                    "speaker_label": row["speaker_label"],
+                    "visual_character": visual_character,
+                    "text": row["text"],
+                    "emotion": infer_emotion(row["text"]),
+                    "start_ms": start_ms,
+                    "end_ms": max(start_ms + 1, end_ms),
+                    "duration_ms": max(1, end_ms - start_ms),
+                    "lip_sync": build_lip_sync(row["text"], start_ms, max(1, end_ms - start_ms)),
+                    "source_line": row.get("source_line"),
+                })
+                cursor = end_ms + gap_ms
+        timeline_cursor = scene_end
+    return segments
+
 @app.get("/", response_class=HTMLResponse)
 def home():
     return (ROOT / "templates" / "index.html").read_text(encoding="utf-8")
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 2, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 2, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "animated_character_pose_sprites", "joint_attached_cutout_rig", "13_bone_character_skeleton", "artwork_mouth_shape_lip_sync", "optional_voice_audio_mux"], "render_capabilities": {"mp4": "joint_rigged_character_art_environment_and_captions", "character_art_animation": True, "joint_rig_artwork": True, "artwork_lip_sync": True, "phoneme_accurate_lip_sync": False, "sprite_part_alignment": "reference_sheet_calibrated_front_bind_pose_for_all_registered_characters"}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 2, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 2, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "bengali_lip_sync_timeline", "mp4_storyboard_render", "animated_character_pose_sprites", "joint_attached_cutout_rig", "13_bone_character_skeleton", "artwork_mouth_shape_lip_sync", "silent_story_video_render"], "render_capabilities": {"mp4": "silent_joint_rigged_character_art_environment_and_dialogue_lip_sync", "character_art_animation": True, "joint_rig_artwork": True, "artwork_lip_sync": True, "silent_video": True, "phoneme_accurate_lip_sync": False, "sprite_part_alignment": "reference_sheet_calibrated_front_bind_pose_for_all_registered_characters"}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
 
 @app.get("/api/characters")
 def characters():
@@ -473,64 +516,6 @@ def environment_preview(effect: str):
         raise HTTPException(status_code=404, detail=str(exc))
 
 
-@app.post("/api/speech/plan")
-def speech_plan(req: StoryRequest):
-    """Return speaker/emotion assignments and estimated Bengali mouth cues."""
-    rows = parse_dialogues(req.story)
-    cursor = 0
-    segments = []
-    for index, row in enumerate(rows):
-        text = row.get("text", "").strip()
-        if not text:
-            continue
-        duration = max(650, min(6500, len(text) * 115))
-        segments.append({
-            "index": index + 1, "speaker_label": row["speaker_label"],
-            "voice_slot": row["voice_slot"], "visual_character": row.get("visual_character"), "text": text,
-            "emotion": infer_emotion(text), "start_ms": cursor,
-            "end_ms": cursor + duration, "duration_ms": duration,
-            "lip_sync": build_lip_sync(text, cursor, duration),
-            "source_line": row.get("source_line"),
-        })
-        cursor += duration + 180
-    return {
-        "segments": segments,
-        "duration_estimate_ms": max(0, cursor - 180) if segments else 0,
-        "notice": "এটি আনুমানিক ভয়েস ও মুখের নড়াচড়ার পরিকল্পনা; আসল অডিও তৈরি হলে প্রকৃত অডিও দৈর্ঘ্য দিয়ে টাইমলাইন তৈরি হবে।",
-    }
-
-
-@app.post("/api/speech/generate")
-def generate_speech(req: SpeechGenerateRequest):
-    """Generate each parsed utterance with its assigned Fish Audio voice."""
-    if req.model not in ("s2.1-pro-free", "s3-pro-free", "s2.1-pro", "s3-pro"):
-        raise HTTPException(status_code=422, detail="Fish Audio model নির্বাচনটি সমর্থিত নয়।")
-    if not req.story.strip():
-        raise HTTPException(status_code=422, detail="আগে সম্পূর্ণ গল্প দিন।")
-    rows = parse_dialogues(req.story.strip())
-    try:
-        result = generate_story_audio(rows, req.voice_ids, req.api_key, req.model)
-        timeline_path = Path(result["audio_path"]).with_suffix(".json")
-        timeline_path.write_text(
-            json.dumps(result["segments"], ensure_ascii=False), encoding="utf-8"
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc))
-    except RuntimeError as exc:
-        raise HTTPException(status_code=502, detail=str(exc))
-    return {key: value for key, value in result.items() if key != "audio_path"}
-
-
-@app.get("/api/speech/audio/{audio_id}")
-def get_speech_audio(audio_id: str):
-    if not re.fullmatch(r"[0-9a-f]{32}", audio_id):
-        raise HTTPException(status_code=404, detail="অডিও পাওয়া যায়নি।")
-    path = Path("/tmp/bangla-cartoon-audio") / f"{audio_id}.wav"
-    if not path.is_file():
-        raise HTTPException(status_code=404, detail="অডিওটি সার্ভারে আর পাওয়া যাচ্ছে না। আবার তৈরি করুন।")
-    return FileResponse(path, media_type="audio/wav", filename="bangla-cartoon-voice.wav")
-
-
 @app.post("/api/video/render")
 def render_video(req: VideoRenderRequest):
     """Render a story MP4 with character pose sprites and optional timed mouth overlays."""
@@ -539,21 +524,6 @@ def render_video(req: VideoRenderRequest):
         raise HTTPException(status_code=422, detail="আগে সম্পূর্ণ গল্প দিন।")
     if len(story) > 120000:
         raise HTTPException(status_code=413, detail="গল্পটি অনেক বড়; ১,২০,০০০ অক্ষরের মধ্যে দিন।")
-    audio_path = None
-    speech_segments = []
-    if req.audio_id:
-        if not re.fullmatch(r"[0-9a-f]{32}", req.audio_id):
-            raise HTTPException(status_code=422, detail="অডিও আইডি সঠিক নয়।")
-        candidate = Path("/tmp/bangla-cartoon-audio") / f"{req.audio_id}.wav"
-        if not candidate.is_file():
-            raise HTTPException(status_code=404, detail="এই অডিওটি সার্ভারে পাওয়া যায়নি। আগে আবার ভয়েস তৈরি করুন।")
-        audio_path = str(candidate)
-        timeline_path = candidate.with_suffix(".json")
-        if timeline_path.is_file():
-            try:
-                speech_segments = json.loads(timeline_path.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                speech_segments = []
     planned = plan_story(StoryRequest(story=story))
     if not planned.get("scenes"):
         raise HTTPException(status_code=422, detail="গল্প থেকে কোনো দৃশ্য তৈরি হয়নি।")
@@ -561,8 +531,9 @@ def render_video(req: VideoRenderRequest):
         sprite_manifest_path = ROOT / "static" / "generated_sprites" / "manifest.json"
         if not sprite_manifest_path.is_file():
             build_sprite_library(ALL_CHARACTERS, ROOT / "static")
+        speech_segments = build_silent_lip_sync(story, planned["scenes"], req.duration_seconds)
         result = render_story_video(
-            planned["scenes"], audio_path, req.duration_seconds,
+            planned["scenes"], audio_path=None, total_seconds=req.duration_seconds,
             speech_segments=speech_segments, static_root=ROOT / "static"
         )
     except (ValueError, RuntimeError) as exc:
