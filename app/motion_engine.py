@@ -182,6 +182,15 @@ ENVIRONMENT_MOTIONS = {
     "day": {"loop": True, "duration_ms": 12000, "effect": "daylight"},
     "market": {"loop": True, "duration_ms": 6000, "effect": "market_activity"},
     "house": {"loop": True, "duration_ms": 8000, "effect": "village_house"},
+    "school": {"loop": True, "duration_ms": 8000, "effect": "schoolyard_activity"},
+    "field": {"loop": True, "duration_ms": 9000, "effect": "field_wind"},
+    "road": {"loop": True, "duration_ms": 7000, "effect": "roadside_activity"},
+    "kitchen": {"loop": True, "duration_ms": 8000, "effect": "kitchen_smoke"},
+    "shop": {"loop": True, "duration_ms": 7000, "effect": "shop_activity"},
+    "forest": {"loop": True, "duration_ms": 10000, "effect": "forest_leaves"},
+    "courtyard": {"loop": True, "duration_ms": 8000, "effect": "courtyard_breeze"},
+    "farm": {"loop": True, "duration_ms": 9000, "effect": "crop_sway"},
+    "bridge": {"loop": True, "duration_ms": 9000, "effect": "bridge_water_ripples"},
 }
 
 def build_motion_plan(scenes: list[dict]) -> dict:
