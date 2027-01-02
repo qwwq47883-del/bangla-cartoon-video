@@ -52,6 +52,12 @@ class ApiIntegrationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.json()["motion_plan"]["scenes"]), 1)
 
+    def test_sitting_action_is_detected_for_video_pose(self):
+        response = self.client.post("/api/plan",
+                                    json={"story": "ইয়ামিন চেয়ারে বসে আছে।"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("sit", {action["code"] for action in response.json()["scenes"][0]["actions"]})
+
     def test_rig_status_and_pose_solver(self):
         status = self.client.get("/api/rigs/status")
         self.assertEqual(status.status_code, 200)
