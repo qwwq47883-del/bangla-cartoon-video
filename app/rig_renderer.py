@@ -140,3 +140,13 @@ def rig_character_image(source: Image.Image, character_id: str,
     # Keep source pixels as a low-alpha backing only where cutout masks miss.
     # This prevents accidental transparent pinholes at joints.
     return canvas
+
+def load_character_rig(character_id: str) -> dict | None:
+    """Load the character-specific skeleton and landmark attachment map."""
+    config_path = Path(__file__).resolve().parent / "rigs" / "character_rigs.json"
+    try:
+        data = json.loads(config_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return next((rig for rig in data.get("rigs", [])
+                 if rig.get("character_id") == character_id), None)
