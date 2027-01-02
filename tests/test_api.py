@@ -61,7 +61,7 @@ class ApiIntegrationTests(unittest.TestCase):
     def test_rig_status_and_pose_solver(self):
         status = self.client.get("/api/rigs/status")
         self.assertEqual(status.status_code, 200)
-        self.assertGreaterEqual(len(status.json()["rigs"]), 3)
+        self.assertEqual(len(status.json()["rigs"]), 9)
         pose = self.client.post("/api/rigs/solve",
                                 json={"character_id": "yamin", "pose": "neutral"})
         self.assertEqual(pose.status_code, 200)
@@ -74,6 +74,11 @@ class ApiIntegrationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text[:200])
         self.assertEqual(response.headers.get("content-type"), "image/png")
         self.assertTrue(response.content[:4] == bytes([137, 80, 78, 71]))
+
+    def test_supporting_character_art_preview_has_bone_rig(self):
+        response = self.client.get("/api/rigs/art-preview/khala?pose=gesture")
+        self.assertEqual(response.status_code, 200, response.text[:200])
+        self.assertEqual(response.headers.get("content-type"), "image/png")
 
     def test_unknown_rig_is_not_found(self):
         response = self.client.post("/api/rigs/solve",
