@@ -194,7 +194,7 @@ def rig_character_image(source: Image.Image, character_id: str,
     hip=_pt(lm,"hip_center",image.size)
     canvas.alpha_composite(_rotate_chain(_extract(image,torso_mask),"torso",lm,image.size,delta))
     for name,a,b,r,es,ee in _segment_specs(lm,image.size)[6:]:
-        canvas.alpha_composite(_rotate(_extract(image,_capsule_mask(image.size,a,b,r,es,ee)),a,delta.get(name,0)))
+        canvas.alpha_composite(_rotate_chain(_extract(image,_capsule_mask(image.size,a,b,r,es,ee)),name,lm,image.size,delta))
     headbox=lm["head"]
     hm=Image.new("L",image.size,0)
     # A softly rounded head silhouette retains the hairstyle better than a
