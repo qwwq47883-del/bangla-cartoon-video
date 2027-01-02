@@ -106,15 +106,15 @@ def build_video_manifest(scenes: list[dict], total_seconds: int | None = None,
         "width": WIDTH, "height": HEIGHT, "fps": FPS,
         "duration_seconds": round(cursor, 3),
         "scene_count": len(rows), "scenes": rows,
-        "render_type": "animated_character_pose_sprites_environment_and_lip_sync",
+        "render_type": "joint_rigged_character_art_environment_and_lip_sync",
         "character_art_animation": True,
         "artwork_lip_sync": bool(lip_sync_character_ids),
         "lip_sync_character_ids": lip_sync_character_ids,
         "speech_segment_count": len(speech_segments),
         "limitations": [
-            "হাঁটা/দৌড়ের জন্য রেফারেন্স শিটের পূর্ণদেহ পোজ-স্প্রাইট সাইকেল, বাউন্স ও অবস্থান পরিবর্তন ব্যবহার হয়; পৃথক অঙ্গের mesh deformation নয়।",
+            "চরিত্রের মাথা, ধড়, দুই হাত ও দুই পায়ের cutout অংশ ১৩-বোনের joint landmark-এ যুক্ত; অঙ্গগুলো pivot ধরে ঘোরে।",
             "কথার সময় বাংলা অক্ষরভিত্তিক cue দিয়ে মুখের ওপর mouth-shape overlay বসে; এটি phoneme-accurate viseme alignment নয়।",
-            "মুখের anchor প্রাথমিক অনুপাতভিত্তিক; চরিত্রভেদে সূক্ষ্ম pixel calibration এখনও প্রয়োজন।"
+            "বোনের landmark এখন normalized প্রাথমিক calibration; প্রতিটি মূল reference sheet-এ pixel-level fine-tuning এখনও প্রয়োজন।"
         ]
     }
 
