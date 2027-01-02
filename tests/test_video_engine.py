@@ -6,7 +6,7 @@ import tempfile
 
 from PIL import Image, ImageDraw
 
-from app.video_engine import build_video_manifest, _svg_overlay, render_story_video
+from app.video_engine import action_for_character, build_video_manifest, _svg_overlay, render_story_video
 
 
 class VideoEngineTests(unittest.TestCase):
@@ -26,6 +26,20 @@ class VideoEngineTests(unittest.TestCase):
         self.assertEqual(manifest["render_type"], "animated_character_pose_sprites_environment_and_lip_sync")
         self.assertTrue(manifest["character_art_animation"])
         self.assertFalse(manifest["artwork_lip_sync"])
+
+    def test_motion_targets_only_the_assigned_character(self):
+        actions = [
+            {"code": "walk", "target_character": "yamin"},
+            {"code": "gesture", "target_character": "sharmin"},
+        ]
+        self.assertEqual(action_for_character(actions, "yamin", "yamin"), "walk")
+        self.assertEqual(action_for_character(actions, "faisal", "yamin"), "idle")
+        self.assertEqual(action_for_character(actions, "sharmin", "yamin"), "gesture")
+
+    def test_untargeted_motion_falls_back_only_to_first_character(self):
+        actions = [{"code": "sit"}]
+        self.assertEqual(action_for_character(actions, "yamin", "yamin"), "sit")
+        self.assertEqual(action_for_character(actions, "faisal", "yamin"), "idle")
 
     def test_rejects_empty_storyboard(self):
         with self.assertRaisesRegex(ValueError, "দৃশ্য"):
