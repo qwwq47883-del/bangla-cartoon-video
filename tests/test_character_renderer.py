@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 from app.rig_renderer import rig_character_image, load_character_rig, _rotate_chain
 from app.character_renderer import (
-    active_mouth_shape, draw_character, load_sprite_manifest
+    active_mouth_shape, draw_character, load_sprite_manifest, _choose_pose
 )
 
 
