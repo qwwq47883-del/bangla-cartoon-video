@@ -176,6 +176,14 @@ def rig_character_image(source: Image.Image, character_id: str,
     else:
         for name,a,b,r,es,ee in _segment_specs(lm,image.size)[:6]:
             canvas.alpha_composite(_rotate_chain(_extract(image,_capsule_mask(image.size,a,b,r,es,ee)),name,lm,image.size,delta))
+    # Long rear hair is an identity-defining silhouette; draw it behind the
+    # torso and arms so the face/head can still rotate independently.
+    if rig and rig.get("rear_hair_polygons"):
+        for points in rig["rear_hair_polygons"]:
+            hair_mask=Image.new("L",image.size,0)
+            poly=[(round(x*w),round(y*h)) for x,y in points]
+            ImageDraw.Draw(hair_mask).polygon(poly,fill=255)
+            canvas.alpha_composite(_extract(image,hair_mask))
     torso_mask = Image.new("L", image.size, 0)
     d = ImageDraw.Draw(torso_mask)
     ls=_pt(lm,"left_shoulder",image.size); rs=_pt(lm,"right_shoulder",image.size)
