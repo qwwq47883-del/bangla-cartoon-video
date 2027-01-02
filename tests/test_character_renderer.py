@@ -144,6 +144,10 @@ class CharacterArtworkRendererTests(unittest.TestCase):
                 draw.ellipse((x1+(x2-x1)*.44, y1+(y2-y1)*.74,
                               x1+(x2-x1)*.56, y1+(y2-y1)*.88),
                              fill=(15, 15, 15, 255))
+                if character_id == "sharmin":
+                    draw.polygon([(100, 145), (135, 145), (155, 220),
+                                  (132, 235), (104, 195)],
+                                 fill=(20, 190, 180, 255))
                 parts = extract_rig_parts(source, rig)
                 for name in rig["parts_required"]:
                     self.assertIn(name, parts, f"{character_id}: missing {name}")
