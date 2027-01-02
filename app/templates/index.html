@@ -57,7 +57,7 @@ button{border:0;border-radius:10px;background:#1769aa;color:white;padding:11px 1
 
 
 <section class="panel"><h2>৭. সম্পূর্ণ গল্প থেকে MP4 ভিডিও তৈরি</h2>
-<p class="muted">গল্পের দৃশ্য, চলমান পরিবেশ, ক্যাপশন এবং তৈরি করা ভয়েস একসঙ্গে MP4 ফাইলে যুক্ত হবে। আগে ভয়েস তৈরি করলে সেটিও ভিডিওতে বসবে; ভয়েস ছাড়াও নীরব MP4 তৈরি করা যাবে।</p>
+<p class="muted">গল্পের দৃশ্য, চরিত্রের পোজ-স্প্রাইট অ্যানিমেশন, চলমান পরিবেশ ও ক্যাপশন MP4-তে যুক্ত হবে। মুখের সঙ্গে কথা মেলাতে আগে ৬ নম্বর ধাপে Fish Audio ভয়েস তৈরি করুন; সেই অডিও ও mouth cue একসঙ্গে বসবে।</p>
 <label class="muted">ভিডিওর দৈর্ঘ্য (সেকেন্ড, ফাঁকা রাখলে স্বয়ংক্রিয়)<input id="videoDuration" type="number" min="8" max="300" placeholder="যেমন 60" style="display:block;width:100%;padding:10px;border:1px solid #bdc7d1;border-radius:8px"></label>
 <button onclick="renderStoryVideo()">MP4 ভিডিও তৈরি করুন</button>
 <div id="videoStatus" class="status muted">ভিডিও তৈরি করতে গল্পের দৃশ্যগুলো সাজানো হবে।</div>
@@ -277,7 +277,7 @@ async function renderStoryVideo(){
  const status=document.getElementById("videoStatus");
  const holder=document.getElementById("videoResult");
  if(!story().trim()){status.textContent="আগে সম্পূর্ণ গল্প পেস্ট করুন।";return}
- status.textContent="ভিডিওর দৃশ্য, পরিবেশ ও ক্যাপশন তৈরি হচ্ছে। রেন্ডার শেষ হতে কিছু সময় লাগতে পারে…";
+ status.textContent="চরিত্রের স্প্রাইট, হাঁটা/পোজ, মুখের cue, পরিবেশ ও অডিও একসঙ্গে রেন্ডার হচ্ছে…";
  holder.innerHTML="";
  const durationValue=document.getElementById("videoDuration").value;
  const payload={story:story(),audio_id:generatedAudioId};
