@@ -412,12 +412,18 @@ def plan_story(req: StoryRequest):
 @app.post("/api/motion-plan")
 def motion_plan(req: StoryRequest):
     """Return rig-independent motion timelines for the detected story scenes."""
-    planned = plan_story(req)
-    motion = build_motion_plan(planned["scenes"])
-    return {
-        "summary": planned["summary"],
-        "motion_plan": motion,
-    }
+    try:
+        planned = plan_story(req)
+        if not planned.get("scenes"):
+            raise ValueError("গল্প থেকে কোনো দৃশ্য তৈরি হয়নি।")
+        motion = build_motion_plan(planned["scenes"])
+        if not isinstance(motion, dict) or not isinstance(motion.get("scenes"), list):
+            raise ValueError("মুভমেন্ট ইঞ্জিন সঠিক টাইমলাইন ফেরত দেয়নি।")
+        return {"summary": planned["summary"], "motion_plan": motion}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"অ্যানিমেশন টাইমলাইন তৈরি করা যায়নি: {type(exc).__name__}: {exc}") from exc
 
 
 @app.get("/api/rigs")
