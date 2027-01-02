@@ -153,7 +153,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 2, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "animated_character_pose_sprites", "artwork_mouth_shape_lip_sync", "optional_voice_audio_mux"], "render_capabilities": {"mp4": "animated_character_pose_sprites_environment_and_captions", "character_art_animation": True, "artwork_lip_sync": True, "phoneme_accurate_lip_sync": False, "sprite_part_alignment": False}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 2, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "animated_character_pose_sprites", "joint_attached_cutout_rig", "13_bone_character_skeleton", "artwork_mouth_shape_lip_sync", "optional_voice_audio_mux"], "render_capabilities": {"mp4": "animated_character_pose_sprites_environment_and_captions", "character_art_animation": True, "joint_rig_artwork": True, "artwork_lip_sync": True, "phoneme_accurate_lip_sync": False, "sprite_part_alignment": "provisional_normalized_landmarks"}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
 
 @app.get("/api/characters")
 def characters():
@@ -291,7 +291,7 @@ def rig_status():
         "version": 1,
         "rigs": results,
         "pose_library": sorted(POSES),
-        "notice": "জয়েন্টের অবস্থান এখন প্রাথমিক অনুপাতভিত্তিক; আসল স্প্রাইটে পিভট মিলানো এখনো বাকি।"
+        "notice": "১৩-বোনের rig চরিত্রের cutout অংশে যুক্ত এবং MP4 renderer-এ ব্যবহৃত হয়; landmark এখনো normalized প্রাথমিক calibration।"
     }
 
 
