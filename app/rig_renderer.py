@@ -165,14 +165,93 @@ def _segment_specs(lm, size):
                           max(3,radius), w*.035, w*.030))
     return [(n,_pt(lm,a,size),_pt(lm,b,size),r,es,ee) for n,a,b,r,es,ee in specs]
 
-def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str, Image.Image]:
-    """Return named transparent PNG-ready cutout layers for the calibrated bind pose.
 
-    These are pixel-preserving crops from the approved source sprite. Adjacent
-    parts intentionally overlap at joints so they can rotate without exposing
-    transparent seams. The source image is never recolored or redrawn.
+def _normalised_polygon_mask(size, points, expand=0):
+    """Build an antialiased polygon mask in normalized full-sprite coordinates."""
+    w, h = size
+    scale = 3
+    mask = Image.new("L", (w*scale, h*scale), 0)
+    polygon = [(round(x*w*scale), round(y*h*scale)) for x, y in points]
+    ImageDraw.Draw(mask).polygon(polygon, fill=255)
+    if expand:
+        mask = mask.filter(ImageFilter.MaxFilter(expand*2*scale+1))
+    return mask.resize(size, Image.Resampling.LANCZOS)
+
+
+def _yamin_cutout_masks(size):
+    """Reference-sheet traced masks for Yamin's front-facing bind pose.
+
+    Coordinates follow the full-body front pose in Yamin_Animation_Reference_Sheet.
+    Adjacent masks deliberately overlap at joints; source RGB is never repainted.
+    """
+    shapes = {
+        "head": [
+            (.18,.04),(.25,.015),(.39,.005),(.58,.005),(.74,.025),(.83,.075),
+            (.87,.17),(.84,.27),(.78,.32),(.69,.35),(.60,.365),(.40,.365),
+            (.30,.35),(.21,.31),(.15,.25),(.13,.16)
+        ],
+        "hair": [
+            (.18,.20),(.14,.16),(.15,.09),(.23,.035),(.36,.005),(.60,.005),
+            (.76,.035),(.85,.10),(.87,.19),(.83,.27),(.77,.29),(.73,.22),
+            (.66,.24),(.58,.22),(.48,.235),(.39,.22),(.31,.24),(.24,.22)
+        ],
+        "neck": [(.40,.32),(.60,.32),(.61,.39),(.57,.415),(.43,.415),(.39,.39)],
+        "torso": [
+            (.37,.355),(.63,.355),(.73,.385),(.77,.61),(.75,.655),
+            (.67,.67),(.33,.67),(.25,.655),(.23,.61),(.27,.385)
+        ],
+        "left_upper_arm": [
+            (.25,.365),(.30,.375),(.29,.45),(.27,.55),(.25,.635),
+            (.22,.675),(.18,.665),(.17,.625),(.19,.53),(.20,.44)
+        ],
+        "left_forearm": [
+            (.19,.515),(.24,.535),(.23,.625),(.22,.675),(.20,.705),
+            (.17,.715),(.14,.695),(.135,.665),(.15,.625),(.16,.57)
+        ],
+        "right_upper_arm": [
+            (.75,.365),(.70,.375),(.71,.45),(.73,.55),(.75,.635),
+            (.78,.675),(.82,.665),(.83,.625),(.81,.53),(.80,.44)
+        ],
+        "right_forearm": [
+            (.81,.515),(.76,.535),(.77,.625),(.78,.675),(.80,.705),
+            (.83,.715),(.86,.695),(.865,.665),(.85,.625),(.84,.57)
+        ],
+        "left_thigh": [
+            (.27,.635),(.49,.635),(.49,.765),(.47,.79),(.29,.785),(.25,.76)
+        ],
+        "right_thigh": [
+            (.51,.635),(.73,.635),(.75,.76),(.71,.785),(.53,.79),(.51,.765)
+        ],
+        "left_shin": [
+            (.29,.765),(.46,.77),(.46,.925),(.43,.955),(.34,.96),(.28,.93)
+        ],
+        "right_shin": [
+            (.54,.77),(.71,.765),(.72,.93),(.66,.96),(.57,.955),(.54,.925)
+        ],
+        "left_foot": [
+            (.34,.91),(.44,.91),(.47,.95),(.50,.975),(.48,.99),
+            (.35,.995),(.28,.985),(.26,.965),(.29,.94)
+        ],
+        "right_foot": [
+            (.56,.91),(.66,.91),(.71,.94),(.74,.965),(.72,.985),
+            (.65,.995),(.52,.99),(.50,.975),(.53,.95)
+        ],
+        "eyes": [(.34,.19),(.66,.19),(.66,.265),(.34,.265)],
+        "mouth": [(.44,.27),(.56,.27),(.56,.315),(.44,.315)],
+    }
+    return {name: _normalised_polygon_mask(size, points, expand=1)
+            for name, points in shapes.items()}
+
+def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str, Image.Image]:
+    """Return named transparent cutout layers, preserving source artwork pixels.
+
+    Yamin uses reference-sheet traced polygons. Other registered characters retain
+    the calibrated joint-mask fallback until their own part outlines are traced.
     """
     image = source.convert("RGBA")
+    if rig and rig.get("character_id") == "yamin":
+        masks = _yamin_cutout_masks(image.size)
+        return {name: _extract(image, mask) for name, mask in masks.items()}
     w, h = image.size
     lm = dict(DEFAULT_LANDMARKS)
     if rig and isinstance(rig.get("landmarks"), dict):
@@ -240,6 +319,23 @@ def rig_character_image(source: Image.Image, character_id: str,
             "left_thigh":delta.get("left_thigh",0)+22*wave,
             "right_thigh":delta.get("right_thigh",0)-22*wave,
         })
+    if character_id == "yamin":
+        masks = _yamin_cutout_masks(image.size)
+        canvas = Image.new("RGBA", image.size, (0, 0, 0, 0))
+        # Back-to-front compositing: legs, torso, arms, then head.
+        for name in ("left_thigh", "right_thigh", "left_shin", "right_shin",
+                     "left_foot", "right_foot"):
+            layer = _extract(image, masks[name])
+            canvas.alpha_composite(_rotate_chain(layer, name, lm, image.size, delta))
+        torso = _extract(image, masks["torso"])
+        canvas.alpha_composite(_rotate_chain(torso, "torso", lm, image.size, delta))
+        for name in ("left_upper_arm", "right_upper_arm",
+                     "left_forearm", "right_forearm"):
+            layer = _extract(image, masks[name])
+            canvas.alpha_composite(_rotate_chain(layer, name, lm, image.size, delta))
+        head = _extract(image, masks["head"])
+        canvas.alpha_composite(_rotate_chain(head, "head", lm, image.size, delta))
+        return canvas
     canvas = Image.new("RGBA", image.size, (0,0,0,0))
     # Rear legs, then torso, then arms, then head: standard cut-out depth order.
     # Sari/ghost-skirt characters keep their lower garment as one continuous
