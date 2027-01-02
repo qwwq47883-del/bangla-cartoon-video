@@ -146,7 +146,7 @@ def generate_story_audio(dialogues: list[dict], voice_ids: dict[str, str],
         end_ms = start_ms + duration_ms
         segments.append({
             "index": index + 1, "speaker_label": row.get("speaker_label", slot),
-            "voice_slot": slot, "text": text, "emotion": emotion,
+            "voice_slot": slot, "visual_character": row.get("visual_character"), "text": text, "emotion": emotion,
             "start_ms": start_ms, "end_ms": end_ms, "duration_ms": duration_ms,
             "source_line": row.get("source_line"),
             "lip_sync": build_lip_sync(text, start_ms, duration_ms),
