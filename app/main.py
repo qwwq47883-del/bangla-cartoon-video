@@ -231,14 +231,28 @@ def parse_dialogues(story: str):
             continue
         label, spoken = match.group(1).strip(), match.group(2).strip()
         normalized_label = unicodedata.normalize(
-            "NFC", re.sub(r"\s+", " ", label)
+            "NFC", re.sub(r"\\s+", " ", label)
         ).strip().casefold()
+        normalized_label = re.sub(r"[\\s\\-–—_]+", " ", normalized_label).strip(" .।:ঃ")
         is_scene_heading = re.fullmatch(
-            r"(?:দৃশ্য|scene)\s*[-#ঃ:]?\s*\d+(?:\s*[-–—:].*)?",
+            r"(?:দৃশ্য|scene)\\s*[-#ঃ:]?\\s*\\d+(?:\\s*[-–—:].*)?",
             normalized_label,
             flags=re.IGNORECASE
         ) is not None
-        if normalized_label in metadata_labels or is_scene_heading or not spoken:
+        metadata_prefixes = (
+            "ক্যামেরা", "ব্যাকগ্রাউন্ড", "পেছনের দৃশ্য", "আশেপাশে",
+            "চারপাশে", "পরিবেশ", "দৃশ্যের", "চরিত্রের অবস্থান",
+            "চরিত্রের মুভমেন্ট", "চরিত্রের চলাফেরা", "মুভমেন্ট",
+            "অ্যাকশন", "নির্দেশনা", "সাউন্ড", "আলো", "আবহাওয়া",
+            "আবহাওয়া", "সময়", "সময়", "স্থান", "লোকেশন",
+            "কী কী থাকবে", "যা যা থাকবে", "উপকরণ", "প্রপস"
+        )
+        is_metadata = (
+            normalized_label in metadata_labels
+            or any(normalized_label.startswith(prefix) for prefix in metadata_prefixes)
+            or normalized_label in {"surroundings", "props", "camera movement", "camera angle"}
+        )
+        if is_metadata or is_scene_heading or not spoken:
             continue
         direct = find_character(unicodedata.normalize("NFC", label))
         is_generic = (
@@ -349,13 +363,7 @@ def plan_story(req: StoryRequest):
         paragraph_blocks.append({"text": "\n".join(current),
                                  "start_line": start_line,
                                  "end_line": len(lines)})
-    # Preserve the earlier line-by-line fallback when there are no blank separators.
-    if len(paragraph_blocks) == 1 and len([x for x in lines if x.strip()]) > 1:
-        paragraph_blocks = [
-            {"text": raw.strip(), "start_line": n, "end_line": n}
-            for n, raw in enumerate(lines, start=1) if raw.strip()
-        ]
-    scenes = []
+    # Keep consecutive dialogue lines in the same scene; splitting every\n    # non-empty line created one-scene-per-dialogue timelines.\n    scenes = []
     for index, block in enumerate(paragraph_blocks, start=1):
         paragraph = block["text"]
         chars = find_characters(paragraph)
