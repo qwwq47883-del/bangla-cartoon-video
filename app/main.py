@@ -51,7 +51,6 @@ class AnimationSampleRequest(BaseModel):
 
 class VideoRenderRequest(BaseModel):
     story: str = Field(max_length=120000)
-    audio_id: str | None = Field(default=None, max_length=32)
     duration_seconds: int | None = Field(default=None, ge=8, le=300)
 
 ALL_CHARACTERS = REGISTRY["main_characters"] + REGISTRY["supporting_characters"]
@@ -533,7 +532,7 @@ def render_video(req: VideoRenderRequest):
             build_sprite_library(ALL_CHARACTERS, ROOT / "static")
         speech_segments = build_silent_lip_sync(story, planned["scenes"], req.duration_seconds)
         result = render_story_video(
-            planned["scenes"], audio_path=None, total_seconds=req.duration_seconds,
+            planned["scenes"], total_seconds=req.duration_seconds,
             speech_segments=speech_segments, static_root=ROOT / "static"
         )
     except (ValueError, RuntimeError) as exc:
