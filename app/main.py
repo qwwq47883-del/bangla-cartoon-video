@@ -227,7 +227,7 @@ def plan_story(req: StoryRequest):
             "characters_found": sorted({c for scene in scenes for c in scene["characters"]}),
             "scenes_need_review": sum(1 for scene in scenes if scene["needs_review"])
         },
-        "notice": "দৃশ্য, সংলাপ, চরিত্র ও পরিবেশ শনাক্ত করার প্রাথমিক পরিকল্পনা। এই পরিকল্পনার সব চরিত্র-অ্যাকশন এখনো MP4-তে আঁকা বা অ্যানিমেট হয় না।"
+        "notice": "দৃশ্য, সংলাপ, চরিত্র ও পরিবেশ শনাক্ত করার প্রাথমিক পরিকল্পনা। শনাক্ত করা হাঁটা/দৌড়/বসা/দাঁড়ানোর মতো কিছু কাজ MP4-তে pose-sprite দিয়ে দেখানো হয়; সব action এখনও সমর্থিত নয়।"
     }
 
 
