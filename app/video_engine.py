@@ -1,8 +1,9 @@
-"""Render a downloadable MP4 storyboard/animatic from a Bengali story.
+"""Render a Bengali story MP4 with cutout-rigged character artwork.
 
-The current character rigs are not connected to the approved artwork yet. This
-renderer therefore creates an animated environment-and-caption animatic rather
-than claiming to produce fully articulated character animation.
+Registered pose sprites are segmented from approved character sheets. The
+renderer extracts source pixels into approximate body-part layers and rotates
+them around configured pivots. This is cutout animation, not mesh deformation;
+mask boundaries and landmark alignment still require visual QA per character.
 """
 from __future__ import annotations
 
@@ -111,10 +112,12 @@ def build_video_manifest(scenes: list[dict], total_seconds: int | None = None,
         "artwork_lip_sync": bool(lip_sync_character_ids),
         "lip_sync_character_ids": lip_sync_character_ids,
         "speech_segment_count": len(speech_segments),
+        "visual_review_required": True,
         "limitations": [
-            "চরিত্রের মাথা, ধড়, দুই হাত ও দুই পায়ের cutout অংশ ১৩-বোনের joint landmark-এ যুক্ত; অঙ্গগুলো pivot ধরে ঘোরে।",
-            "কথার সময় বাংলা অক্ষরভিত্তিক cue দিয়ে মুখের ওপর mouth-shape overlay বসে; এটি phoneme-accurate viseme alignment নয়।",
-            "বোনের landmark এখন normalized প্রাথমিক calibration; প্রতিটি মূল reference sheet-এ pixel-level fine-tuning এখনও প্রয়োজন।"
+            "চরিত্রের মূল pose sprite থেকে source pixel বেছে অঙ্গের cutout layer তৈরি করে pivot ধরে ঘোরানো হয়; mask-এর সীমানা ও joint overlap প্রতিটি চরিত্রে চোখে দেখে যাচাই করতে হবে।",
+            "এটি cutout rotation; পূর্ণ mesh deformation, perspective turn বা সব ধরনের complex pose সমর্থিত নয়।",
+            "ভিডিও renderer-এর action set সীমিত; animation sample API-র সব keyframe clip সরাসরি MP4-তে প্রয়োগ হয় না।",
+            "কথার সময় বাংলা অক্ষরভিত্তিক cue দিয়ে mouth-shape overlay বসে; এটি phoneme-accurate viseme alignment নয়।"
         ]
     }
 
