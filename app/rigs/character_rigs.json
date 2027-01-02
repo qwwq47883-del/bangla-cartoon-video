@@ -527,7 +527,8 @@
       "bone_count": 13,
       "rig_notes": [
         "Faisal Mama's bind pose landmarks are calibrated to the front-facing figure in the approved reference sheet.",
-        "Preserve the red short-sleeved shirt, black trousers, hairstyle, face, colors and proportions exactly."
+        "Preserve the red short-sleeved shirt, black trousers, hairstyle, face, colors and proportions exactly.",
+        "Arm and torso pivot x-coordinates calibrated against the centered front-facing source sprite silhouette; all extracted layers remain source-pixel selections."
       ],
       "landmarks": {
         "head": [
@@ -545,27 +546,27 @@
           0.3
         ],
         "left_shoulder": [
-          0.2,
+          0.34,
           0.3
         ],
         "right_shoulder": [
-          0.8,
+          0.6599999999999999,
           0.3
         ],
         "left_elbow": [
-          0.11,
+          0.275,
           0.49
         ],
         "right_elbow": [
-          0.89,
+          0.725,
           0.49
         ],
         "left_wrist": [
-          0.08,
+          0.245,
           0.67
         ],
         "right_wrist": [
-          0.92,
+          0.755,
           0.67
         ],
         "hip_center": [
@@ -573,11 +574,11 @@
           0.59
         ],
         "left_hip": [
-          0.31,
+          0.41,
           0.59
         ],
         "right_hip": [
-          0.69,
+          0.59,
           0.59
         ],
         "left_knee": [
@@ -837,8 +838,8 @@
       "calibration_status": "reference_sheet_calibrated_front_bind_pose",
       "bone_count": 13,
       "rig_notes": [
-        "Landmarks calibrated to the front-facing full-body pose in sharmin reference sheet.",
-        "Preserve original face, hair, clothing colors and proportions; no redesign."
+        "Preserve original face, hair, clothing colors and proportions; no redesign.",
+        "Arm and torso pivot x-coordinates calibrated against the centered front-facing source sprite silhouette; all extracted layers remain source-pixel selections."
       ],
       "landmarks": {
         "head": [
@@ -856,27 +857,27 @@
           0.32
         ],
         "left_shoulder": [
-          0.2,
+          0.35,
           0.32
         ],
         "right_shoulder": [
-          0.8,
+          0.65,
           0.32
         ],
         "left_elbow": [
-          0.12,
+          0.285,
           0.52
         ],
         "right_elbow": [
-          0.88,
+          0.7150000000000001,
           0.52
         ],
         "left_wrist": [
-          0.08,
+          0.255,
           0.68
         ],
         "right_wrist": [
-          0.92,
+          0.745,
           0.68
         ],
         "hip_center": [
@@ -884,11 +885,11 @@
           0.62
         ],
         "left_hip": [
-          0.31,
+          0.42,
           0.62
         ],
         "right_hip": [
-          0.69,
+          0.58,
           0.62
         ],
         "left_knee": [
@@ -1142,9 +1143,9 @@
       "calibration_status": "reference_sheet_calibrated_front_bind_pose",
       "bone_count": 13,
       "rig_notes": [
-        "Landmarks calibrated to the front-facing full-body figure in khala character sheet.",
         "Preserve original clothing, face, hairstyle and colors; no redesign.",
-        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated."
+        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated.",
+        "Arm and torso pivot x-coordinates calibrated against the centered front-facing source sprite silhouette; all extracted layers remain source-pixel selections."
       ],
       "landmarks": {
         "head": [
@@ -1162,27 +1163,27 @@
           0.265
         ],
         "left_shoulder": [
-          0.28,
+          0.35,
           0.265
         ],
         "right_shoulder": [
-          0.72,
+          0.65,
           0.265
         ],
         "left_elbow": [
-          0.17,
+          0.285,
           0.405
         ],
         "right_elbow": [
-          0.83,
+          0.7150000000000001,
           0.405
         ],
         "left_wrist": [
-          0.12,
+          0.255,
           0.555
         ],
         "right_wrist": [
-          0.88,
+          0.745,
           0.555
         ],
         "hip_center": [
@@ -1190,11 +1191,11 @@
           0.55
         ],
         "left_hip": [
-          0.35,
+          0.42,
           0.55
         ],
         "right_hip": [
-          0.65,
+          0.58,
           0.55
         ],
         "left_knee": [
@@ -1459,9 +1460,9 @@
       "calibration_status": "reference_sheet_calibrated_front_bind_pose",
       "bone_count": 13,
       "rig_notes": [
-        "Landmarks calibrated to the front-facing full-body figure in abdul_karim character sheet.",
         "Preserve original clothing, face, hairstyle and colors; no redesign.",
-        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated."
+        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated.",
+        "Arm and torso pivot x-coordinates calibrated against the centered front-facing source sprite silhouette; all extracted layers remain source-pixel selections."
       ],
       "landmarks": {
         "head": [
@@ -1479,27 +1480,27 @@
           0.255
         ],
         "left_shoulder": [
-          0.28,
+          0.34,
           0.255
         ],
         "right_shoulder": [
-          0.72,
+          0.6599999999999999,
           0.255
         ],
         "left_elbow": [
-          0.18,
+          0.275,
           0.405
         ],
         "right_elbow": [
-          0.82,
+          0.725,
           0.405
         ],
         "left_wrist": [
-          0.12,
+          0.245,
           0.55
         ],
         "right_wrist": [
-          0.88,
+          0.755,
           0.55
         ],
         "hip_center": [
@@ -1507,11 +1508,11 @@
           0.55
         ],
         "left_hip": [
-          0.35,
+          0.41,
           0.55
         ],
         "right_hip": [
-          0.65,
+          0.59,
           0.55
         ],
         "left_knee": [
@@ -1776,9 +1777,9 @@
       "calibration_status": "reference_sheet_calibrated_front_bind_pose",
       "bone_count": 13,
       "rig_notes": [
-        "Landmarks calibrated to the front-facing full-body figure in abdul_hakim character sheet.",
         "Preserve original clothing, face, hairstyle and colors; no redesign.",
-        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated."
+        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated.",
+        "Arm and torso pivot x-coordinates calibrated against the centered front-facing source sprite silhouette; all extracted layers remain source-pixel selections."
       ],
       "landmarks": {
         "head": [
@@ -1796,27 +1797,27 @@
           0.255
         ],
         "left_shoulder": [
-          0.28,
+          0.34,
           0.255
         ],
         "right_shoulder": [
-          0.72,
+          0.6599999999999999,
           0.255
         ],
         "left_elbow": [
-          0.18,
+          0.275,
           0.405
         ],
         "right_elbow": [
-          0.82,
+          0.725,
           0.405
         ],
         "left_wrist": [
-          0.12,
+          0.245,
           0.55
         ],
         "right_wrist": [
-          0.88,
+          0.755,
           0.55
         ],
         "hip_center": [
@@ -1824,11 +1825,11 @@
           0.55
         ],
         "left_hip": [
-          0.35,
+          0.41,
           0.55
         ],
         "right_hip": [
-          0.65,
+          0.59,
           0.55
         ],
         "left_knee": [
@@ -2093,9 +2094,9 @@
       "calibration_status": "reference_sheet_calibrated_front_bind_pose",
       "bone_count": 13,
       "rig_notes": [
-        "Landmarks calibrated to the front-facing full-body figure in muntaha_khala character sheet.",
         "Preserve original clothing, face, hairstyle and colors; no redesign.",
-        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated."
+        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated.",
+        "Arm and torso pivot x-coordinates calibrated against the centered front-facing source sprite silhouette; all extracted layers remain source-pixel selections."
       ],
       "landmarks": {
         "head": [
@@ -2113,27 +2114,27 @@
           0.265
         ],
         "left_shoulder": [
-          0.28,
+          0.35,
           0.265
         ],
         "right_shoulder": [
-          0.72,
+          0.65,
           0.265
         ],
         "left_elbow": [
-          0.17,
+          0.285,
           0.405
         ],
         "right_elbow": [
-          0.83,
+          0.7150000000000001,
           0.405
         ],
         "left_wrist": [
-          0.12,
+          0.255,
           0.555
         ],
         "right_wrist": [
-          0.88,
+          0.745,
           0.555
         ],
         "hip_center": [
@@ -2141,11 +2142,11 @@
           0.55
         ],
         "left_hip": [
-          0.35,
+          0.42,
           0.55
         ],
         "right_hip": [
-          0.65,
+          0.58,
           0.55
         ],
         "left_knee": [
@@ -2410,9 +2411,9 @@
       "calibration_status": "reference_sheet_calibrated_front_bind_pose",
       "bone_count": 13,
       "rig_notes": [
-        "Landmarks calibrated to the front-facing full-body figure in kulsum_afa character sheet.",
         "Preserve original clothing, face, hairstyle and colors; no redesign.",
-        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated."
+        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated.",
+        "Arm and torso pivot x-coordinates calibrated against the centered front-facing source sprite silhouette; all extracted layers remain source-pixel selections."
       ],
       "landmarks": {
         "head": [
@@ -2430,27 +2431,27 @@
           0.255
         ],
         "left_shoulder": [
-          0.28,
+          0.35,
           0.255
         ],
         "right_shoulder": [
-          0.72,
+          0.65,
           0.255
         ],
         "left_elbow": [
-          0.17,
+          0.285,
           0.415
         ],
         "right_elbow": [
-          0.83,
+          0.7150000000000001,
           0.415
         ],
         "left_wrist": [
-          0.12,
+          0.255,
           0.565
         ],
         "right_wrist": [
-          0.88,
+          0.745,
           0.565
         ],
         "hip_center": [
@@ -2458,11 +2459,11 @@
           0.56
         ],
         "left_hip": [
-          0.34,
+          0.42,
           0.56
         ],
         "right_hip": [
-          0.66,
+          0.58,
           0.56
         ],
         "left_knee": [
@@ -2727,9 +2728,9 @@
       "calibration_status": "reference_sheet_calibrated_front_bind_pose",
       "bone_count": 13,
       "rig_notes": [
-        "Landmarks calibrated to the front-facing full-body figure in petni character sheet.",
         "Preserve original clothing, face, hairstyle and colors; no redesign.",
-        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated."
+        "Reference-sheet garment coverage: lower garment is preserved as one static source-pixel layer; hidden legs are not fabricated or independently rotated.",
+        "Arm and torso pivot x-coordinates calibrated against the centered front-facing source sprite silhouette; all extracted layers remain source-pixel selections."
       ],
       "landmarks": {
         "head": [
@@ -2747,27 +2748,27 @@
           0.29
         ],
         "left_shoulder": [
-          0.28,
+          0.35,
           0.29
         ],
         "right_shoulder": [
-          0.72,
+          0.65,
           0.29
         ],
         "left_elbow": [
-          0.17,
+          0.285,
           0.44
         ],
         "right_elbow": [
-          0.83,
+          0.7150000000000001,
           0.44
         ],
         "left_wrist": [
-          0.12,
+          0.255,
           0.59
         ],
         "right_wrist": [
-          0.88,
+          0.745,
           0.59
         ],
         "hip_center": [
@@ -2775,11 +2776,11 @@
           0.58
         ],
         "left_hip": [
-          0.34,
+          0.42,
           0.58
         ],
         "right_hip": [
-          0.66,
+          0.58,
           0.58
         ],
         "left_knee": [
