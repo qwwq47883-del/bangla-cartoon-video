@@ -138,20 +138,33 @@ async function makeMotionPlan(){
  status.textContent="অ্যানিমেশনের টাইমলাইন তৈরি হচ্ছে…";
  panel.innerHTML="";
  try{
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),90000);
-  let response;
-  try{
-   response=await fetch("/api/motion-plan?ts="+Date.now(),{
-    method:"POST",cache:"no-store",signal:controller.signal,
-    headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body:JSON.stringify({story:input})
-   });
-  }finally{clearTimeout(timeout)}
-  const raw=await response.text();
-  let data={};
-  try{data=raw?JSON.parse(raw):{}}catch(_){data={detail:raw||"সার্ভার ফাঁকা উত্তর দিয়েছে।"}}
-  if(!response.ok)throw new Error((data&&data.detail)||("HTTP "+response.status));
+  let response=null, raw="", data={};
+  for(let attempt=1;attempt<=4;attempt++){
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),60000);
+   try{
+    response=await fetch("/api/motion-plan?ts="+Date.now(),{
+     method:"POST",cache:"no-store",signal:controller.signal,
+     headers:{"Content-Type":"application/json","Accept":"application/json"},
+     body:JSON.stringify({story:input})
+    });
+    raw=await response.text();
+    try{data=raw?JSON.parse(raw):{}}catch(_){data={detail:raw||"সার্ভার ফাঁকা উত্তর দিয়েছে।"}}
+    if(response.ok)break;
+    if(![502,503,504].includes(response.status)||attempt===4)
+     throw new Error((data&&data.detail)||("HTTP "+response.status));
+    status.textContent="সার্ভার সাময়িকভাবে সাড়া দেয়নি; আবার চেষ্টা করা হচ্ছে ("+attempt+"/3)…";
+   }catch(fetchError){
+    if(fetchError&&fetchError.name==="AbortError"){
+     if(attempt===4)throw new Error("টাইমলাইন তৈরিতে সার্ভার বেশি সময় নিচ্ছে। একই গল্প সংরক্ষিত আছে; আবার চেষ্টা করুন।");
+    }else if(attempt===4||!(/Failed to fetch|NetworkError/i.test(String(fetchError&&fetchError.message||"")))){
+     throw fetchError;
+    }
+    status.textContent="সার্ভারের সঙ্গে সংযোগ আবার পরীক্ষা করা হচ্ছে ("+attempt+"/3)…";
+   }finally{clearTimeout(timeout)}
+   await new Promise(resolve=>setTimeout(resolve,900*attempt));
+  }
+  if(!response||!response.ok)throw new Error((data&&data.detail)||"টাইমলাইন তৈরি করা যায়নি।");
   const plan=data&&data.motion_plan;
   if(!plan||!Array.isArray(plan.scenes))throw new Error("সার্ভার থেকে বৈধ টাইমলাইন পাওয়া যায়নি।");
   const scenes=plan.scenes;
@@ -168,12 +181,11 @@ async function makeMotionPlan(){
   status.textContent=plan.notice||"অ্যানিমেশন টাইমলাইন তৈরি হয়েছে।";
   finishTask("story");
  }catch(e){
-  const message=e&&e.name==="AbortError"?"সার্ভার ৯০ সেকেন্ডের মধ্যে উত্তর দেয়নি। আবার চেষ্টা করুন।":(e.message||"অজানা সার্ভার সমস্যা");
+  const message=e&&e.message?e.message:"অজানা সার্ভার সমস্যা";
   failTask("story","অ্যানিমেশন টাইমলাইন তৈরি ব্যর্থ হয়েছে",message);
   status.textContent="টাইমলাইন তৈরি হয়নি: "+message+"। গল্প অপরিবর্তিত আছে।";
  }
 }
-
 
 async function startAnimation(characterId, action){
  const target=document.getElementById("rigPreview-"+characterId);
