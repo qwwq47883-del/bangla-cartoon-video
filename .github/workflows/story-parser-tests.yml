@@ -22,3 +22,13 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run parser tests
         run: python -m unittest discover -s tests -v
+      - name: Generate real-artwork rig visual QA sheets
+        run: python scripts/rig_visual_qa.py
+      - name: Upload rig visual QA sheets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rig-visual-qa
+          path: rig-visual-qa/
+          if-no-files-found: warn
+          retention-days: 7
