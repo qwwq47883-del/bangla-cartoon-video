@@ -280,12 +280,36 @@ async function renderStoryVideo(){
   if(!queued.job_id)throw new Error("সার্ভার রেন্ডার কাজের আইডি পাঠায়নি।");
   status.textContent="রেন্ডার শুরু হয়েছে। পেজ খোলা রাখুন—শেষ হলে ভিডিও এখানে দেখা যাবে।";
   let d=null;
+  let temporaryStatusFailures=0;
   for(let attempt=0;attempt<1800;attempt++){
    await new Promise(resolve=>setTimeout(resolve,2000));
-   const check=await fetch("/api/video/status/"+encodeURIComponent(queued.job_id),{cache:"no-store"});
-   const checkText=await check.text();let job={};
-   try{job=JSON.parse(checkText)}catch(e){throw new Error("রেন্ডারের অবস্থা পড়া যায়নি (HTTP "+check.status+").")}
-   if(!check.ok)throw new Error(job.detail||("রেন্ডার অবস্থা HTTP "+check.status));
+   let check,checkText="",job={};
+   try{
+    check=await fetch("/api/video/status/"+encodeURIComponent(queued.job_id),{cache:"no-store"});
+    checkText=await check.text();
+    try{job=JSON.parse(checkText)}catch(e){job={}}
+   }catch(networkError){
+    temporaryStatusFailures++;
+    if(temporaryStatusFailures>30)throw new Error("সার্ভারের সঙ্গে যোগাযোগ ৯০ সেকেন্ড ধরে পাওয়া যাচ্ছে না। পেজটি খোলা রেখে আবার চেষ্টা করুন।");
+    status.textContent="সার্ভার সাময়িকভাবে চালু হচ্ছে; রেন্ডারের অবস্থা আবার পরীক্ষা করা হচ্ছে…";
+    continue;
+   }
+   if(!check.ok){
+    if([502,503,504].includes(check.status)){
+     temporaryStatusFailures++;
+     if(temporaryStatusFailures>30)throw new Error("Render সার্ভার ৯০ সেকেন্ড ধরে সাড়া দিচ্ছে না। পরে একই গল্প দিয়ে আবার চেষ্টা করুন।");
+     status.textContent="Render সার্ভার পুনরায় চালু হচ্ছে; রেন্ডারের কাজ সংরক্ষিত আছে, আবার পরীক্ষা করা হচ্ছে…";
+     continue;
+    }
+    throw new Error(job.detail||("রেন্ডার অবস্থা HTTP "+check.status));
+   }
+   if(!checkText.trim()||!Object.keys(job).length){
+    temporaryStatusFailures++;
+    if(temporaryStatusFailures>30)throw new Error("সার্ভার থেকে রেন্ডারের অবস্থা পড়া যাচ্ছে না।");
+    status.textContent="সার্ভারের উত্তর আবার যাচাই করা হচ্ছে…";
+    continue;
+   }
+   temporaryStatusFailures=0;
    if(job.status==="completed"){d=job.result;break}
    if(job.status==="failed")throw new Error(job.error||"সার্ভারে ভিডিও রেন্ডার ব্যর্থ হয়েছে।");
    status.textContent=job.status==="queued"?"রেন্ডার লাইনে অপেক্ষা করছে…":"ভিডিও রেন্ডার চলছে… পেজ খোলা রাখুন।";
