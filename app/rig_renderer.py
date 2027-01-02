@@ -150,7 +150,7 @@ def rig_character_image(source: Image.Image, character_id: str,
     lm = dict(DEFAULT_LANDMARKS)
     if rig and isinstance(rig.get("landmarks"), dict):
         lm.update(rig["landmarks"])
-    if character_id in {"yamin", "faisal", "sharmin"} and rig and rig.get("calibration_status") != "reference_sheet_calibrated_front_bind_pose":
+    if rig and rig.get("landmarks") and rig.get("calibration_status") != "reference_sheet_calibrated_front_bind_pose":
         raise ValueError(f"{character_id}: reference-sheet calibrated landmarks are required; refusing generic provisional rig.")
     required = set(DEFAULT_LANDMARKS)
     if not required.issubset(lm):
@@ -166,8 +166,16 @@ def rig_character_image(source: Image.Image, character_id: str,
         })
     canvas = Image.new("RGBA", image.size, (0,0,0,0))
     # Rear legs, then torso, then arms, then head: standard cut-out depth order.
-    for name,a,b,r,es,ee in _segment_specs(lm,image.size)[:6]:
-        canvas.alpha_composite(_rotate_chain(_extract(image,_capsule_mask(image.size,a,b,r,es,ee)),name,lm,image.size,delta))
+    # Sari/ghost-skirt characters keep their lower garment as one continuous
+    # sprite so leg rotation cannot cut holes through the fabric.
+    if rig and rig.get("static_lower_body"):
+        lower_mask=Image.new("L",image.size,0)
+        polygon=[(round(x*w),round(y*h)) for x,y in rig.get("lower_body_polygon",[[.22,.55],[.78,.55],[.91,.99],[.09,.99]])]
+        ImageDraw.Draw(lower_mask).polygon(polygon,fill=255)
+        canvas.alpha_composite(_extract(image,lower_mask))
+    else:
+        for name,a,b,r,es,ee in _segment_specs(lm,image.size)[:6]:
+            canvas.alpha_composite(_rotate_chain(_extract(image,_capsule_mask(image.size,a,b,r,es,ee)),name,lm,image.size,delta))
     torso_mask = Image.new("L", image.size, 0)
     d = ImageDraw.Draw(torso_mask)
     ls=_pt(lm,"left_shoulder",image.size); rs=_pt(lm,"right_shoulder",image.size)
