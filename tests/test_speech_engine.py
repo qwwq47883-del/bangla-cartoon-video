@@ -39,8 +39,8 @@ class SpeechEngineTests(unittest.TestCase):
     @patch("app.speech_engine.requests.post", return_value=FakeResponse())
     def test_generates_combined_audio_and_per_line_timeline(self, post):
         rows = [
-            {"speaker_label": "ইয়ামিন", "voice_slot": "yamin", "text": "আমি যাব।", "source_line": 1},
-            {"speaker_label": "ফয়সাল মামা", "voice_slot": "faisal", "text": "দাঁড়াও।", "source_line": 2},
+            {"speaker_label": "ইয়ামিন", "voice_slot": "yamin", "visual_character": "yamin", "text": "আমি যাব।", "source_line": 1},
+            {"speaker_label": "ফয়সাল মামা", "voice_slot": "faisal", "visual_character": "faisal", "text": "দাঁড়াও।", "source_line": 2},
         ]
         with tempfile.TemporaryDirectory() as folder:
             result = generate_story_audio(rows, {"yamin": "voice-y", "faisal": "voice-f"},
@@ -52,6 +52,7 @@ class SpeechEngineTests(unittest.TestCase):
                 self.assertEqual(audio.getframerate(), 44100)
             self.assertEqual(post.call_count, 2)
             self.assertEqual(result["segments"][1]["voice_slot"], "faisal")
+            self.assertEqual(result["segments"][0]["visual_character"], "yamin")
 
     def test_missing_voice_is_reported(self):
         with tempfile.TemporaryDirectory() as folder:
