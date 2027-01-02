@@ -92,6 +92,7 @@ def build_video_manifest(scenes: list[dict], total_seconds: int | None = None,
             "environment": env,
             "caption": str(scene.get("narration", "")),
             "characters": scene.get("characters", []),
+            "actions": scene.get("actions", []),
             "source_line_start": scene.get("source_line_start"),
             "source_line_end": scene.get("source_line_end"),
         })
