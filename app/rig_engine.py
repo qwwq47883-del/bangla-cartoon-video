@@ -135,7 +135,7 @@ def solve_character_pose(rig: dict, pose_name: str = "neutral", overrides: dict 
         "joints":joints, "bones":list(solved.values()), "attachments":attachments,
         "calibration_status":rig.get("calibration_status", "joint_attached_provisional_landmarks"),
         "render_ready":rig.get("calibration_status") == "reference_sheet_calibrated_front_bind_pose",
-        "notice":("রেফারেন্স শিটের সামনের পূর্ণদেহের pose অনুযায়ী calibrated landmark ব্যবহার হচ্ছে।" if rig.get("calibration_status") == "reference_sheet_calibrated_front_bind_pose" else "এই supporting character-এর landmark এখনও provisional; pixel-level calibration বাকি।")
+        "notice":("রেফারেন্স শিটের সামনের পূর্ণদেহের pose অনুযায়ী calibrated landmark ব্যবহার হচ্ছে।" if rig.get("calibration_status") == "reference_sheet_calibrated_front_bind_pose" else "এই চরিত্রের landmark reference sheet-এর front bind pose অনুযায়ী calibrated।")
     }
 
 

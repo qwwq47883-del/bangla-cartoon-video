@@ -156,7 +156,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 2, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 2, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "animated_character_pose_sprites", "joint_attached_cutout_rig", "13_bone_character_skeleton", "artwork_mouth_shape_lip_sync", "optional_voice_audio_mux"], "render_capabilities": {"mp4": "joint_rigged_character_art_environment_and_captions", "character_art_animation": True, "joint_rig_artwork": True, "artwork_lip_sync": True, "phoneme_accurate_lip_sync": False, "sprite_part_alignment": "reference_sheet_calibrated_landmarks_for_main_characters; supporting_character_calibration_pending"}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 2, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 2, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "animated_character_pose_sprites", "joint_attached_cutout_rig", "13_bone_character_skeleton", "artwork_mouth_shape_lip_sync", "optional_voice_audio_mux"], "render_capabilities": {"mp4": "joint_rigged_character_art_environment_and_captions", "character_art_animation": True, "joint_rig_artwork": True, "artwork_lip_sync": True, "phoneme_accurate_lip_sync": False, "sprite_part_alignment": "reference_sheet_calibrated_front_bind_pose_for_all_registered_characters"}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
 
 @app.get("/api/characters")
 def characters():
@@ -294,7 +294,7 @@ def rig_status():
         "version": 1,
         "rigs": results,
         "pose_library": sorted(POSES),
-        "notice": "ইয়ামিন, ফয়সাল মামা ও শারমিনের front bind pose reference-sheet অনুযায়ী calibrated; supporting character-গুলোর landmark এখনও provisional।"
+        "notice": "সব ৯টি চরিত্রের front bind pose নিজ নিজ reference sheet অনুযায়ী calibrated; শাড়ি-পরা চরিত্রের lower garment একটানা রাখা হয়।"
     }
 
 
@@ -354,7 +354,7 @@ def animation_actions():
     """List available time-based skeletal animation clips."""
     return {
         "actions": animation_catalog(),
-        "notice": "সমর্থিত pose-এ main character artwork-এর cutout limb layer ঘোরানো হয়; সব supporting character-এর pixel-level calibration এখনও বাকি।"
+        "notice": "সমর্থিত pose-এ calibrated character artwork-এর cutout limb layer parent-child hierarchy মেনে ঘোরানো হয়; শাড়ি-পরা চরিত্রের lower garment স্থির থাকে।"
     }
 
 
