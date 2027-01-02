@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 POSE_DELTAS = {
     "idle": {}, "stand": {},
@@ -319,6 +319,9 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
     for name, a, b, radius, extend_start, extend_end in specs:
         parts[name] = _extract(image, _capsule_mask(
             image.size, a, b, radius, extend_start, extend_end))
+
+    # Shared reference-landmark masks for every registered character. These
+    # masks select only pixels already present in the source sprite.
     torso_mask = Image.new("L", image.size, 0)
     draw = ImageDraw.Draw(torso_mask)
     ls = _pt(lm, "left_shoulder", image.size)
@@ -330,25 +333,78 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
                   (rh[0]+w*.025, rh[1]+h*.035),
                   (lh[0]-w*.025, lh[1]+h*.035)], fill=255)
     parts["torso"] = _extract(image, torso_mask)
+
     head = lm["head"]
+    x1, y1, x2, y2 = (round(head[0]*w), round(head[1]*h),
+                      round(head[2]*w), round(head[3]*h))
     head_mask = Image.new("L", image.size, 0)
-    box = (round(head[0]*w), round(head[1]*h),
-           round(head[2]*w), round(head[3]*h))
     ImageDraw.Draw(head_mask).rounded_rectangle(
-        box, radius=max(3, round((box[2]-box[0])*.28)), fill=255)
+        (x1, y1, x2, y2), radius=max(3, round((x2-x1)*.28)), fill=255)
     parts["head"] = _extract(image, head_mask)
+
+    # Face and hair are independently exportable layers. The face feature
+    # masks are conservative landmark windows, not newly drawn artwork.
+    hair_mask = Image.new("L", image.size, 0)
+    ImageDraw.Draw(hair_mask).polygon([
+        (round(x1+(x2-x1)*.04), round(y1+(y2-y1)*.02)),
+        (round(x1+(x2-x1)*.96), round(y1+(y2-y1)*.02)),
+        (round(x1+(x2-x1)*.91), round(y1+(y2-y1)*.47)),
+        (round(x1+(x2-x1)*.72), round(y1+(y2-y1)*.39)),
+        (round(x1+(x2-x1)*.50), round(y1+(y2-y1)*.45)),
+        (round(x1+(x2-x1)*.27), round(y1+(y2-y1)*.39)),
+        (round(x1+(x2-x1)*.09), round(y1+(y2-y1)*.47)),
+    ], fill=255)
+    parts["hair"] = _extract(image, hair_mask)
+
+    for feature, box_f in (
+        ("eyes", (x1+(x2-x1)*.22, y1+(y2-y1)*.43,
+                  x1+(x2-x1)*.78, y1+(y2-y1)*.69)),
+        ("mouth", (x1+(x2-x1)*.39, y1+(y2-y1)*.70,
+                   x1+(x2-x1)*.61, y1+(y2-y1)*.94)),
+    ):
+        feature_mask = Image.new("L", image.size, 0)
+        ImageDraw.Draw(feature_mask).rectangle(tuple(round(v) for v in box_f), fill=255)
+        parts[feature] = _extract(image, feature_mask)
+
+    neck_mask = _capsule_mask(
+        image.size, _pt(lm, "neck", image.size),
+        _pt(lm, "shoulder_center", image.size), max(3, round(w*.045)),
+        w*.025, w*.025)
+    parts["neck"] = _extract(image, neck_mask)
+
     if rig and rig.get("static_lower_body"):
         lower = Image.new("L", image.size, 0)
         polygon = [(round(x*w), round(y*h)) for x,y in
                    rig.get("lower_body_polygon", [[.22,.55],[.78,.55],[.91,.99],[.09,.99]])]
         ImageDraw.Draw(lower).polygon(polygon, fill=255)
         parts["lower_body"] = _extract(image, lower)
+
     if rig and rig.get("rear_hair_polygons"):
         hair = Image.new("L", image.size, 0)
         d = ImageDraw.Draw(hair)
         for points in rig["rear_hair_polygons"]:
             d.polygon([(round(x*w), round(y*h)) for x,y in points], fill=255)
         parts["rear_hair"] = _extract(image, hair)
+
+    if rig and rig.get("character_id") == "sharmin":
+        # Keep Sharmin's braid and dupatta as separately exportable source-pixel
+        # selections. Their contours remain reviewable rather than fabricated.
+        braid = Image.new("L", image.size, 0)
+        bx, by = _pt(lm, "braid_root", image.size)
+        braid_draw = ImageDraw.Draw(braid)
+        braid_draw.line((bx, by, round(w*.62), round(h*.43),
+                         round(w*.61), round(h*.66)),
+                        fill=255, width=max(3, round(w*.075)), joint="curve")
+        parts["hair_and_braid"] = _extract(image, ImageChops.lighter(hair_mask, braid))
+        drape = Image.new("L", image.size, 0)
+        dx, dy = _pt(lm, "shoulder_drape", image.size)
+        ImageDraw.Draw(drape).polygon([
+            (round(w*.48), round(h*.31)), (round(w*.67), round(h*.32)),
+            (round(w*.82), round(h*.66)), (round(w*.66), round(h*.73)),
+            (dx, dy), (round(w*.46), round(h*.48))
+        ], fill=255)
+        parts["dupatta"] = _extract(image, drape)
+
     return parts
 
 
