@@ -297,7 +297,7 @@ async function generateSpeech(){
  const status=document.getElementById("speechStatus");
  const audio=document.getElementById("speechAudio");
  if(!story().trim()){status.textContent="আগে গল্প পেস্ট করুন।";return}
- const utteranceCount=story().split(/\\r?\\n/).filter(line=>/^[^:：]{1,35}[:：]\\s*.+/.test(line.trim())).length;
+ const utteranceCount=story().split(/\r?\n/).filter(line=>/^[^:：]{1,35}[:：]\s*.+/.test(line.trim())).length;
  beginTask("voice","ভয়েস তৈরি",Math.max(12000,utteranceCount*4500),"Fish Audio থেকে সংলাপের অডিও আসছে");
  status.textContent="Fish Audio-তে সংলাপ পাঠানো হচ্ছে। সব সংলাপ তৈরি হতে কিছু সময় লাগতে পারে…";
  audio.innerHTML="";
