@@ -117,36 +117,36 @@ async function makeMotionPlan(){
  beginTask("story","অ্যানিমেশন টাইমলাইন",3500,"চরিত্রের মুভমেন্ট ও দৃশ্যের কাজ সাজানো হচ্ছে");
  status.textContent="অ্যানিমেশনের টাইমলাইন তৈরি হচ্ছে…";
  try{
-  const r=await fetch("/api/motion-plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});
-  const raw=await r.text();
-  let d;
-  try{d=JSON.parse(raw)}catch(_){throw new Error("সার্ভার JSON ফল দেয়নি (HTTP "+r.status+")")}
-  if(!r.ok)throw new Error((d.detail||d.message||"সার্ভার ত্রুটি")+" (HTTP "+r.status+")");
-  if(!d||!d.motion_plan||!Array.isArray(d.motion_plan.scenes))throw new Error("সার্ভার থেকে টাইমলাইনের তথ্য অসম্পূর্ণ এসেছে");
+  let r=null, d=null, lastError="";
+  for(let attempt=0;attempt<4;attempt++){
+   try{
+    r=await fetch("/api/motion-plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});
+    const raw=await r.text();
+    try{d=raw?JSON.parse(raw):{};}catch(_){d={detail:raw||"সার্ভার ফাঁকা উত্তর দিয়েছে।"};}
+    if(r.ok)break;
+    lastError=(d&&d.detail)||("HTTP "+r.status);
+    if(![502,503,504,429].includes(r.status))throw new Error(lastError);
+   }catch(err){
+    lastError=err.message||"নেটওয়ার্ক সংযোগ বিচ্ছিন্ন হয়েছে";
+    if(attempt===3)throw new Error(lastError);
+   }
+   if(attempt<3){status.textContent="সার্ভার সাড়া দিচ্ছে না—আবার চেষ্টা হচ্ছে ("+(attempt+2)+"/4)…";await new Promise(resolve=>setTimeout(resolve,1800));}
+  }
+  if(!r||!r.ok)throw new Error(lastError||"টাইমলাইন API ব্যর্থ হয়েছে");
+  if(!d||!d.motion_plan||!Array.isArray(d.motion_plan.scenes))throw new Error("সার্ভার থেকে টাইমলাইনের তথ্য অসম্পূর্ণ এসেছে।");
   const scenes=d.motion_plan.scenes;
   document.getElementById("plan").innerHTML=
    '<p><b>মোট দৃশ্য:</b> '+d.summary.scene_count+' &nbsp; <b>মুভমেন্ট টাইমলাইন:</b> '+scenes.length+'</p>'+
    scenes.map(s=>'<div class="scene"><h3>দৃশ্য '+s.scene_number+'</h3>'+
-    '<div><b>চরিত্রের মুভমেন্ট:</b> '+((s.character_motions||[]).length?(s.character_motions||[]).map(m=>esc(m.label_bn)+' ('+Math.round(m.duration_ms/100)/10+' সেকেন্ড)').join(' · '):'এই দৃশ্যে আলাদা কোনো চলাফেরার নির্দেশ পাওয়া যায়নি। চরিত্রগুলো দৃশ্য অনুযায়ী স্বাভাবিকভাবে অবস্থান করবে.')+'</div>'+
-    '<div><b>পরিবেশের অ্যানিমেশন:</b> '+((s.environment_motions||[]).length?(s.environment_motions||[]).map(e=>esc(e.label_bn)+' — '+({
-      forest_leaves:'পাতা ও ডালপালার হালকা দোল',crop_sway:'ফসলের গাছ বাতাসে দোলা',
-      field_wind:'মাঠে বাতাসের প্রভাব',tree_sway:'গাছের ডালপালা দোলা',
-      water_ripples:'পানিতে ঢেউ',bird_flight:'পাখির উড়ে চলা',
-      rain_particles:'বৃষ্টির ফোঁটা',storm_flash_and_cloud:'মেঘ ও বিদ্যুতের প্রভাব',
-      fire_and_smoke:'আগুন ও ধোঁয়ার নড়াচড়া',market_activity:'বাজারের পরিবেশের নড়াচড়া',
-      village_house:'বাড়ির আশপাশের পরিবেশ',schoolyard_activity:'স্কুলের পরিবেশের নড়াচড়া',
-      roadside_activity:'রাস্তার আশপাশের নড়াচড়া',kitchen_smoke:'রান্নার ধোঁয়া',
-      shop_activity:'দোকানের পরিবেশের নড়াচড়া',courtyard_breeze:'উঠানে বাতাসের প্রভাব',
-      crop_sway:'ফসলের গাছ বাতাসে দোলা',bridge_water_ripples:'সেতুর নিচে পানির ঢেউ',
-      daylight:'দিনের আলোর পরিবর্তন',night_sky:'রাতের আকাশের পরিবর্তন',
-      animal_idle_or_walk:'প্রাণীর স্বাভাবিক নড়াচড়া'
-    }[e.effect]||'পরিবেশের স্বাভাবিক নড়াচড়া')).join(' · '):'এই দৃশ্যে আলাদা পরিবেশগত অ্যানিমেশন শনাক্ত হয়নি')+'</div>'+
-    ((s.character_motions||[]).some(m=>!m.render_ready)?'<div class="warn">কিছু চরিত্রের নির্দিষ্ট মুভমেন্ট রেন্ডারে যুক্ত নাও হতে পারে।</div>':'')+
-    '</div>').join('');
-  status.textContent=d.motion_plan.notice;finishTask("story");
- }catch(e){failTask("story","অ্যানিমেশন টাইমলাইন তৈরি ব্যর্থ হয়েছে");status.textContent="টাইমলাইন তৈরি হয়নি। Render-এ নতুন সংস্করণ চালু হলে আবার চেষ্টা করুন।"}
+    '<div><b>চরিত্রের মুভমেন্ট:</b> '+(s.character_motions.length?s.character_motions.map(m=>esc(m.label_bn)+' ('+Math.round(m.duration_ms/100)/10+' সেকেন্ড)').join(' · '):'এই দৃশ্যে আলাদা কোনো চলাফেরার নির্দেশ পাওয়া যায়নি। চরিত্রগুলো দৃশ্য অনুযায়ী স্বাভাবিকভাবে অবস্থান করবে.')+'</div>'+
+    '<div><b>পরিবেশের অ্যানিমেশন:</b> '+(s.environment_motions.length?s.environment_motions.map(e=>esc(e.label_bn)+' — '+({forest_leaves:'পাতা ও ডালপালার হালকা দোল',crop_sway:'ফসলের গাছ বাতাসে দোলা',field_wind:'মাঠে বাতাসের প্রভাব',tree_sway:'গাছের ডালপালা দোলা',water_ripples:'পানিতে ঢেউ',bird_flight:'পাখির উড়ে চলা',rain_particles:'বৃষ্টির ফোঁটা',storm_flash_and_cloud:'মেঘ ও বিদ্যুতের প্রভাব',fire_and_smoke:'আগুন ও ধোঁয়ার নড়াচড়া',market_activity:'বাজারের পরিবেশের নড়াচড়া',village_house:'বাড়ির আশপাশের পরিবেশ',schoolyard_activity:'স্কুলের পরিবেশের নড়াচড়া',roadside_activity:'রাস্তার আশপাশের নড়াচড়া',kitchen_smoke:'রান্নার ধোঁয়া',shop_activity:'দোকানের পরিবেশের নড়াচড়া',courtyard_breeze:'উঠানে বাতাসের প্রভাব',bridge_water_ripples:'সেতুর নিচে পানির ঢেউ',daylight:'দিনের আলোর পরিবর্তন',night_sky:'রাতের আকাশের পরিবর্তন',animal_idle_or_walk:'প্রাণীর স্বাভাবিক নড়াচড়া'}[e.effect]||'পরিবেশের স্বাভাবিক নড়াচড়া')).join(' · '):'এই দৃশ্যে আলাদা পরিবেশগত অ্যানিমেশন শনাক্ত হয়নি')+'</div>'+
+    (s.character_motions.some(m=>!m.render_ready)?'<div class="warn">কিছু চরিত্রের নির্দিষ্ট মুভমেন্ট রেন্ডারে যুক্ত নাও হতে পারে।</div>':'')+'</div>').join('');
+  status.textContent=d.motion_plan.notice||"অ্যানিমেশন টাইমলাইন তৈরি হয়েছে।";finishTask("story");
+ }catch(e){
+  failTask("story","অ্যানিমেশন টাইমলাইন তৈরি ব্যর্থ হয়েছে");
+  status.textContent="টাইমলাইন তৈরি হয়নি: "+(e.message||"অজানা সার্ভার সমস্যা")+"। গল্প অপরিবর্তিত আছে—আবার চেষ্টা করুন।";
+ }
 }
-
 
 
 async function startAnimation(characterId, action){
