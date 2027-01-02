@@ -16,7 +16,8 @@ class RealCharacterPipelineTests(unittest.TestCase):
         results = {item["character_id"]: item for item in self.manifest["results"]}
         for character_id in ("yamin", "faisal", "sharmin"):
             self.assertIn(character_id, results)
-            self.assertGreaterEqual(results[character_id]["sprite_count"], 1)
+            self.assertGreaterEqual(results[character_id]["sprite_count"], 2,
+                                    f"Walking pose cycle needs multiple sprites for {character_id}")
 
     def test_real_yamin_artwork_renders_with_synchronized_mouth_overlay(self):
         result = render_story_video([{
