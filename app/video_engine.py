@@ -81,6 +81,11 @@ def build_video_manifest(scenes: list[dict], total_seconds: int | None = None,
     duration_weights = [max(1, len(str(s.get("narration", "")))) for s in scenes]
     total_weight = sum(duration_weights)
     seconds = max(8, min(MAX_VIDEO_SECONDS, int(total_seconds or max(12, total_weight // 18))))
+    speech_segments = speech_segments or []
+    lip_sync_character_ids = sorted({
+        str(segment.get("visual_character"))
+        for segment in speech_segments if segment.get("visual_character")
+    })
     rows, cursor = [], 0.0
     for index, scene in enumerate(scenes):
         duration = seconds * duration_weights[index] / total_weight
