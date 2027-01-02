@@ -261,8 +261,21 @@ def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str,
         for name, a, b, radius, extend_start, extend_end in _segment_specs(lm, image.size):
             layer = _extract(image, masks[name])
             if layer.getchannel("A").getbbox() is None:
-                masks[name] = _capsule_mask(
-                    image.size, a, b, radius, extend_start, extend_end)
+                # Use a wider calibrated joint corridor for compact sprites and
+                # synthetic previews whose limb widths differ from the master sheet.
+                fallback = _capsule_mask(
+                    image.size, a, b, max(radius, w * 0.13),
+                    max(extend_start, w * 0.05), max(extend_end, w * 0.05))
+                if _extract(image, fallback).getchannel("A").getbbox() is None:
+                    # Last-resort corridor stays local to this bone; source alpha
+                    # still decides which original artwork pixels are retained.
+                    fallback = Image.new("L", image.size, 0)
+                    d = ImageDraw.Draw(fallback)
+                    half = max(3, round(w * 0.13))
+                    d.line((a, b), fill=255, width=half * 2)
+                    for px, py in (a, b):
+                        d.ellipse((px-half, py-half, px+half, py+half), fill=255)
+                masks[name] = fallback
         for name in ("head", "torso", "eyes", "mouth", "hair", "neck"):
             layer = _extract(image, masks[name])
             if layer.getchannel("A").getbbox() is None:
