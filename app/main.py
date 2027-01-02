@@ -19,6 +19,10 @@ except ImportError:
     from rig_engine import solve_character_pose, validate_rig, POSES
     from rig_renderer import rig_character_image, extract_rig_parts
 try:
+    from .scene_library import infer_scene, catalog_summary, search_scenes
+except ImportError:
+    from scene_library import infer_scene, catalog_summary, search_scenes
+try:
     from .motion_engine import build_motion_plan
     from .animation_engine import sample_animation, animation_catalog
     from .environment_engine import render_environment, environment_catalog
@@ -388,6 +392,9 @@ def plan_story(req: StoryRequest):
             )
             action["target_character"] = selected[2] if selected else (chars[0] if chars else None)
         environment = detect_terms(paragraph, ENV_RULES)
+        scene_recipe = infer_scene(paragraph, [item["code"] for item in environment])
+        if not environment:
+            environment = [{"code": scene_recipe["environment_code"], "label_bn": scene_recipe["backdrop_bn"]}]
         scene_dialogues = [
             d for d in dialogues
             if block["start_line"] <= d["source_line"] <= block["end_line"]
@@ -401,6 +408,7 @@ def plan_story(req: StoryRequest):
             "characters": chars,
             "actions": actions,
             "environment": environment,
+            "scene_recipe": scene_recipe,
             "dialogue_count": len(scene_dialogues),
             "needs_review": not chars or not actions
         })
@@ -432,6 +440,18 @@ def motion_plan(req: StoryRequest):
         raise
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"অ্যানিমেশন টাইমলাইন তৈরি করা যায়নি: {type(exc).__name__}: {exc}") from exc
+
+
+@app.get("/api/scene-library")
+def scene_library_info():
+    """Describe the built-in searchable scene recipe library."""
+    return catalog_summary()
+
+
+@app.get("/api/scene-library/search")
+def scene_library_search(q: str = "", limit: int = 30):
+    """Search reusable scene recipes; recipes are generated lazily, not duplicated as files."""
+    return {"results": search_scenes(q, limit), "total": catalog_summary()["recipe_count"]}
 
 
 @app.get("/api/rigs")
