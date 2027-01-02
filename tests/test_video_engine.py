@@ -22,6 +22,7 @@ class VideoEngineTests(unittest.TestCase):
         self.assertEqual(manifest["duration_seconds"], 20)
         self.assertEqual(manifest["scenes"][0]["environment"], "day")
         self.assertEqual(manifest["scenes"][1]["environment"], "rain")
+        self.assertEqual(manifest["scenes"][0]["actions"], [])
         self.assertEqual(manifest["render_type"], "animated_character_pose_sprites_environment_and_lip_sync")
         self.assertTrue(manifest["character_art_animation"])
         self.assertFalse(manifest["artwork_lip_sync"])
