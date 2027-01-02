@@ -16,9 +16,10 @@ class ApiIntegrationTests(unittest.TestCase):
         data = response.json()
         self.assertEqual(data["status"], "ok")
         self.assertEqual(data["render_capabilities"]["mp4"],
-                         "animated_environment_and_caption_animatic")
-        self.assertFalse(data["render_capabilities"]["character_art_animation"])
-        self.assertFalse(data["render_capabilities"]["artwork_lip_sync"])
+                         "animated_character_pose_sprites_environment_and_captions")
+        self.assertTrue(data["render_capabilities"]["character_art_animation"])
+        self.assertTrue(data["render_capabilities"]["artwork_lip_sync"])
+        self.assertFalse(data["render_capabilities"]["phoneme_accurate_lip_sync"])
         self.assertEqual(data["limits"]["video_seconds"], 300)
 
     def test_character_registry_is_available(self):
