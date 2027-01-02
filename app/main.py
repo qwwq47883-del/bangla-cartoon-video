@@ -305,14 +305,35 @@ def download_rig_parts(character_id: str):
         parts = extract_rig_parts(source, rig)
         archive_buffer = io.BytesIO()
         with zipfile.ZipFile(archive_buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-            manifest = {"character_id": character_id, "source_sprite": entry["file"],
-                        "coordinate_space": "same_canvas_as_source", "parts": []}
+            manifest = {
+                "character_id": character_id,
+                "source_sprite": entry["file"],
+                "coordinate_space": "same_canvas_as_source",
+                "parts": [],
+                "part_stats": {},
+                "missing_or_empty_required_parts": [],
+                "visual_review_required": True,
+                "warnings": [
+                    "এটি স্বয়ংক্রিয় pixel-mask export; প্রতিটি অঙ্গের সীমানা reference image-এর সঙ্গে হাতে মিলিয়ে দেখা প্রয়োজন।"
+                ],
+            }
             for name, layer in parts.items():
                 output = io.BytesIO()
                 layer.save(output, format="PNG")
                 filename = f"{name}.png"
                 archive.writestr(filename, output.getvalue())
                 manifest["parts"].append(filename)
+                alpha = layer.getchannel("A")
+                alpha_bbox = alpha.getbbox()
+                manifest["part_stats"][name] = {
+                    "alpha_bbox": list(alpha_bbox) if alpha_bbox else None,
+                    "nontransparent_pixel_count": alpha.width * alpha.height - alpha.histogram()[0],
+                }
+            required_parts = (rig or {}).get("parts_required", [])
+            manifest["missing_or_empty_required_parts"] = [
+                name for name in required_parts
+                if name not in parts or parts[name].getchannel("A").getbbox() is None
+            ]
             archive.writestr("parts_manifest.json",
                              json.dumps(manifest, ensure_ascii=False, indent=2))
         return Response(content=archive_buffer.getvalue(),
@@ -341,7 +362,10 @@ def rig_status():
         "version": 1,
         "rigs": results,
         "pose_library": sorted(POSES),
-        "notice": "সব ৯টি চরিত্রের front bind pose নিজ নিজ reference sheet অনুযায়ী calibrated; শাড়ি-পরা চরিত্রের lower garment একটানা রাখা হয়।"
+        "notice": "এই ফলাফল bone hierarchy ও landmark metadata-এর কাঠামোগত পরীক্ষা; reference sheet-এর সঙ্গে pixel-level alignment এখনও হাতে visual QA করা হয়নি।",
+        "visual_review_required": True,
+        "valid_rig_count": sum(1 for item in results if item["valid"]),
+        "total_rig_count": len(results)
     }
 
 
