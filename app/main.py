@@ -5,7 +5,8 @@ import re
 import threading
 import zipfile
 import unicodedata
-from fastapi import FastAPI, HTTPException
+import uuid
+from fastapi import FastAPI, HTTPException, BackgroundTasks
 from fastapi.responses import HTMLResponse, FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -56,6 +57,30 @@ class VideoRenderRequest(BaseModel):
     duration_seconds: int | None = Field(default=None, ge=8, le=300)
 
 ALL_CHARACTERS = REGISTRY["main_characters"] + REGISTRY["supporting_characters"]
+
+VIDEO_JOBS: dict[str, dict] = {}
+VIDEO_JOBS_LOCK = threading.Lock()
+
+def _run_video_job(job_id: str, story: str, duration_seconds: int | None):
+    RENDER_LOCK.acquire()
+    with VIDEO_JOBS_LOCK:
+        VIDEO_JOBS[job_id] = {"status": "running"}
+    try:
+        planned = plan_story(StoryRequest(story=story))
+        if not planned.get("scenes"): raise ValueError("গল্প থেকে কোনো দৃশ্য তৈরি হয়নি।")
+        sprite_manifest_path = ROOT / "static" / "generated_sprites" / "manifest.json"
+        if not sprite_manifest_path.is_file():
+            build_sprite_library(ALL_CHARACTERS, ROOT / "static")
+        speech_segments = build_silent_lip_sync(story, planned["scenes"], duration_seconds)
+        result = render_story_video(planned["scenes"], total_seconds=duration_seconds,
+                                    speech_segments=speech_segments, static_root=ROOT / "static")
+        with VIDEO_JOBS_LOCK:
+            VIDEO_JOBS[job_id] = {"status": "completed", "result": result}
+    except Exception as exc:
+        with VIDEO_JOBS_LOCK:
+            VIDEO_JOBS[job_id] = {"status": "failed", "error": str(exc)[:1200]}
+    finally:
+        RENDER_LOCK.release()
 
 # Bangla/English action vocabulary. These are planning hints, not rendered animation yet.
 ACTION_RULES = [
@@ -527,38 +552,28 @@ def environment_preview(effect: str):
 
 
 @app.post("/api/video/render")
-def render_video(req: VideoRenderRequest):
-    """Render one MP4 at a time to prevent concurrent jobs exhausting RAM."""
+def render_video(req: VideoRenderRequest, background_tasks: BackgroundTasks):
+    """Queue a silent MP4 render and return immediately to the browser."""
     story = req.story.strip()
     if not story:
         raise HTTPException(status_code=422, detail="আগে সম্পূর্ণ গল্প দিন।")
     if len(story) > 120000:
         raise HTTPException(status_code=413, detail="গল্পটি অনেক বড়; ১,২০,০০০ অক্ষরের মধ্যে দিন।")
-    if not RENDER_LOCK.acquire(blocking=False):
-        raise HTTPException(
-            status_code=409,
-            detail="অন্য একটি ভিডিও রেন্ডার চলছে। সেটি শেষ হলে আবার চেষ্টা করুন।"
-        )
-    try:
-        planned = plan_story(StoryRequest(story=story))
-        if not planned.get("scenes"):
-            raise HTTPException(status_code=422, detail="গল্প থেকে কোনো দৃশ্য তৈরি হয়নি।")
-        try:
-            sprite_manifest_path = ROOT / "static" / "generated_sprites" / "manifest.json"
-            if not sprite_manifest_path.is_file():
-                build_sprite_library(ALL_CHARACTERS, ROOT / "static")
-            speech_segments = build_silent_lip_sync(story, planned["scenes"], req.duration_seconds)
-            result = render_story_video(
-                planned["scenes"], total_seconds=req.duration_seconds,
-                speech_segments=speech_segments, static_root=ROOT / "static"
-            )
-        except (ValueError, RuntimeError) as exc:
-            raise HTTPException(status_code=422, detail=str(exc))
-        except Exception as exc:
-            raise HTTPException(status_code=500, detail=f"ভিডিও রেন্ডার ব্যর্থ: {exc}")
-        return result
-    finally:
-        RENDER_LOCK.release()
+    job_id = uuid.uuid4().hex
+    with VIDEO_JOBS_LOCK:
+        VIDEO_JOBS[job_id] = {"status": "queued"}
+    background_tasks.add_task(_run_video_job, job_id, story, req.duration_seconds)
+    return {"job_id": job_id, "status": "queued", "status_url": f"/api/video/status/{job_id}"}
+
+@app.get("/api/video/status/{job_id}")
+def video_job_status(job_id: str):
+    if not re.fullmatch(r"[0-9a-f]{32}", job_id):
+        raise HTTPException(status_code=404, detail="রেন্ডার কাজ পাওয়া যায়নি।")
+    with VIDEO_JOBS_LOCK:
+        job = VIDEO_JOBS.get(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="রেন্ডার কাজটি সার্ভারে পাওয়া যাচ্ছে না। আবার শুরু করুন।")
+        return dict(job)
 
 
 @app.get("/api/video/download/{video_id}")
