@@ -103,8 +103,9 @@ def build_video_manifest(scenes: list[dict], total_seconds: int | None = None,
         "scene_count": len(rows), "scenes": rows,
         "render_type": "animated_character_pose_sprites_environment_and_lip_sync",
         "character_art_animation": True,
-        "artwork_lip_sync": bool(speech_segments),
-        "speech_segment_count": len(speech_segments or []),
+        "artwork_lip_sync": bool(lip_sync_character_ids),
+        "lip_sync_character_ids": lip_sync_character_ids,
+        "speech_segment_count": len(speech_segments),
         "limitations": [
             "হাঁটা/দৌড়ের জন্য রেফারেন্স শিটের পূর্ণদেহ পোজ-স্প্রাইট সাইকেল, বাউন্স ও অবস্থান পরিবর্তন ব্যবহার হয়; পৃথক অঙ্গের mesh deformation নয়।",
             "কথার সময় বাংলা অক্ষরভিত্তিক cue দিয়ে মুখের ওপর mouth-shape overlay বসে; এটি phoneme-accurate viseme alignment নয়।",
@@ -251,5 +252,6 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
             {cid for scene in manifest["scenes"] for cid in scene.get("characters", [])
              if cid in sprite_library and sprite_library[cid]}
         ),
-        "artwork_lip_sync": bool(speech_segments),
+        "artwork_lip_sync": bool(manifest.get("lip_sync_character_ids")),
+        "lip_sync_character_ids": manifest.get("lip_sync_character_ids", []),
     }
