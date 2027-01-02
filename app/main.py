@@ -227,6 +227,7 @@ def parse_dialogues(story: str):
     }
     generic_speakers = {"বন্ধু", "বর্ণনা", "বর্ণনাকারী", "narrator", "voiceover",
                         "voice over", "বয়ান", "বয়ান"}
+    pending_speaker = None
     for source_line, raw in enumerate(story.splitlines(), start=1):
         line = raw.strip()
         if not line or line.startswith(("#", "---", "—")):
@@ -267,10 +268,11 @@ def parse_dialogues(story: str):
                 "needs_review": direct is None and not is_generic,
                 "source_line": source_line
             })
+            pending_speaker = None
             continue
         quote_matches = re.findall(r"[“\"]([^”\"]{2,500})[”\"]|‘([^’]{2,500})’", line)
         if quote_matches:
-            speaker = find_character(line)
+            speaker = find_character(line) or pending_speaker
             if speaker:
                 for first, second in quote_matches:
                     spoken = (first or second).strip()
@@ -283,6 +285,11 @@ def parse_dialogues(story: str):
                             "needs_review": False,
                             "source_line": source_line
                         })
+                pending_speaker = None
+        else:
+            mentioned = find_character(line)
+            if mentioned and re.search(r"(বলল|বলে|বললো|বললেন|জিজ্ঞেস করল|উত্তর দিল|কইল|কইলো|কইতেছে|বলতে লাগল)", line):
+                pending_speaker = mentioned
     return rows
 
 def build_silent_lip_sync(story: str, scenes: list[dict], duration_seconds: int | None = None):
