@@ -165,6 +165,58 @@ def _segment_specs(lm, size):
                           max(3,radius), w*.035, w*.030))
     return [(n,_pt(lm,a,size),_pt(lm,b,size),r,es,ee) for n,a,b,r,es,ee in specs]
 
+def extract_rig_parts(source: Image.Image, rig: dict | None = None) -> dict[str, Image.Image]:
+    """Return named transparent PNG-ready cutout layers for the calibrated bind pose.
+
+    These are pixel-preserving crops from the approved source sprite. Adjacent
+    parts intentionally overlap at joints so they can rotate without exposing
+    transparent seams. The source image is never recolored or redrawn.
+    """
+    image = source.convert("RGBA")
+    w, h = image.size
+    lm = dict(DEFAULT_LANDMARKS)
+    if rig and isinstance(rig.get("landmarks"), dict):
+        lm.update(rig["landmarks"])
+    if rig and rig.get("landmarks") and rig.get("calibration_status") != "reference_sheet_calibrated_front_bind_pose":
+        raise ValueError("reference-sheet calibrated landmarks are required")
+    parts = {}
+    specs = _segment_specs(lm, image.size)
+    for name, a, b, radius, extend_start, extend_end in specs:
+        parts[name] = _extract(image, _capsule_mask(
+            image.size, a, b, radius, extend_start, extend_end))
+    torso_mask = Image.new("L", image.size, 0)
+    draw = ImageDraw.Draw(torso_mask)
+    ls = _pt(lm, "left_shoulder", image.size)
+    rs = _pt(lm, "right_shoulder", image.size)
+    lh = _pt(lm, "left_hip", image.size)
+    rh = _pt(lm, "right_hip", image.size)
+    draw.polygon([(ls[0]-w*.035, ls[1]-h*.015),
+                  (rs[0]+w*.035, rs[1]-h*.015),
+                  (rh[0]+w*.025, rh[1]+h*.035),
+                  (lh[0]-w*.025, lh[1]+h*.035)], fill=255)
+    parts["torso"] = _extract(image, torso_mask)
+    head = lm["head"]
+    head_mask = Image.new("L", image.size, 0)
+    box = (round(head[0]*w), round(head[1]*h),
+           round(head[2]*w), round(head[3]*h))
+    ImageDraw.Draw(head_mask).rounded_rectangle(
+        box, radius=max(3, round((box[2]-box[0])*.28)), fill=255)
+    parts["head"] = _extract(image, head_mask)
+    if rig and rig.get("static_lower_body"):
+        lower = Image.new("L", image.size, 0)
+        polygon = [(round(x*w), round(y*h)) for x,y in
+                   rig.get("lower_body_polygon", [[.22,.55],[.78,.55],[.91,.99],[.09,.99]])]
+        ImageDraw.Draw(lower).polygon(polygon, fill=255)
+        parts["lower_body"] = _extract(image, lower)
+    if rig and rig.get("rear_hair_polygons"):
+        hair = Image.new("L", image.size, 0)
+        d = ImageDraw.Draw(hair)
+        for points in rig["rear_hair_polygons"]:
+            d.polygon([(round(x*w), round(y*h)) for x,y in points], fill=255)
+        parts["rear_hair"] = _extract(image, hair)
+    return parts
+
+
 def rig_character_image(source: Image.Image, character_id: str,
                         action: str = "idle", phase: float = 0.0,
                         rig: dict | None = None) -> Image.Image:

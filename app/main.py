@@ -9,11 +9,11 @@ from pydantic import BaseModel, Field
 try:
     from .sprite_engine import build_sprite_library
     from .rig_engine import solve_character_pose, validate_rig, POSES
-    from .rig_renderer import rig_character_image
+    from .rig_renderer import rig_character_image, extract_rig_parts
 except ImportError:
     from sprite_engine import build_sprite_library
     from rig_engine import solve_character_pose, validate_rig, POSES
-    from rig_renderer import rig_character_image
+    from rig_renderer import rig_character_image, extract_rig_parts
 try:
     from .motion_engine import build_motion_plan
     from .animation_engine import sample_animation, animation_catalog
@@ -274,6 +274,52 @@ def download_sprite_library():
     if not path.is_file():
         raise HTTPException(status_code=404, detail="এখনো স্প্রাইট ZIP তৈরি হয়নি।")
     return FileResponse(path, media_type="application/zip", filename="bangla_cartoon_sprite_library.zip")
+
+
+@app.get("/api/rigs/parts/{character_id}.zip")
+def download_rig_parts(character_id: str):
+    """Export the named transparent joint cutouts for one approved character."""
+    character = next((item for item in ALL_CHARACTERS if item.get("id") == character_id), None)
+    if character is None:
+        raise HTTPException(status_code=404, detail="চরিত্র পাওয়া যায়নি।")
+    try:
+        from .character_renderer import load_sprite_manifest, _choose_pose
+    except ImportError:
+        from character_renderer import load_sprite_manifest, _choose_pose
+    library = load_sprite_manifest(ROOT / "static")
+    if not library.get(character_id):
+        build_sprite_library(ALL_CHARACTERS, ROOT / "static")
+        library = load_sprite_manifest(ROOT / "static")
+    entries = library.get(character_id) or []
+    if not entries:
+        raise HTTPException(status_code=404, detail="চরিত্রের মূল pose sprite পাওয়া যায়নি।")
+    entry = _choose_pose(entries, "idle", 0.0)
+    source_path = ROOT / "static" / "generated_sprites" / character_id / entry["file"]
+    rig = next((item for item in RIGS.get("rigs", [])
+                if item.get("character_id") == character_id), None)
+    try:
+        from PIL import Image
+        with Image.open(source_path) as opened:
+            source = opened.convert("RGBA").copy()
+        parts = extract_rig_parts(source, rig)
+        archive_buffer = io.BytesIO()
+        with zipfile.ZipFile(archive_buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            manifest = {"character_id": character_id, "source_sprite": entry["file"],
+                        "coordinate_space": "same_canvas_as_source", "parts": []}
+            for name, layer in parts.items():
+                output = io.BytesIO()
+                layer.save(output, format="PNG")
+                filename = f"{name}.png"
+                archive.writestr(filename, output.getvalue())
+                manifest["parts"].append(filename)
+            archive.writestr("parts_manifest.json",
+                             json.dumps(manifest, ensure_ascii=False, indent=2))
+        return Response(content=archive_buffer.getvalue(),
+                        media_type="application/zip",
+                        headers={"Content-Disposition":
+                                 f'attachment; filename="{character_id}_rig_parts.zip"'})
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"আলাদা rig cutout তৈরি হয়নি: {exc}")
 
 
 @app.get("/api/rigs/status")

@@ -98,6 +98,24 @@ class CharacterArtworkRendererTests(unittest.TestCase):
         self.assertTrue(load_character_rig("muntaha_khala")["static_lower_body"])
         self.assertTrue(load_character_rig("petni")["rear_hair_polygons"])
 
+    def test_extract_rig_parts_exports_independent_transparent_layers(self):
+        source = Image.new("RGBA", (100, 220), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(source)
+        draw.ellipse((16, 4, 84, 74), fill=(245, 190, 155, 255))
+        draw.rectangle((34, 70, 66, 154), fill=(245, 220, 20, 255))
+        draw.line((34, 78, 22, 110, 15, 132), fill=(245, 220, 20, 255), width=10)
+        draw.line((66, 78, 78, 110, 85, 132), fill=(245, 220, 20, 255), width=10)
+        rig = load_character_rig("yamin")
+        from app.rig_renderer import extract_rig_parts
+        parts = extract_rig_parts(source, rig)
+        for required in ("head", "torso", "left_upper_arm", "left_forearm",
+                         "right_upper_arm", "right_forearm", "left_thigh",
+                         "left_shin", "right_thigh", "right_shin"):
+            self.assertIn(required, parts)
+            self.assertEqual(parts[required].size, source.size)
+            self.assertIsNotNone(parts[required].getbbox())
+        self.assertEqual(parts["head"].getpixel((0, 0))[3], 0)
+
     def test_mouth_cue_tracks_the_active_speaker_only(self):
         segments = [{
             "visual_character": "yamin", "start_ms": 100, "end_ms": 500,
