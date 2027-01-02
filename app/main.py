@@ -60,6 +60,7 @@ ALL_CHARACTERS = REGISTRY["main_characters"] + REGISTRY["supporting_characters"]
 
 VIDEO_JOBS: dict[str, dict] = {}
 VIDEO_JOBS_LOCK = threading.Lock()
+VIDEO_SUBMIT_LOCK = threading.Lock()
 VIDEO_JOB_DIR = Path("/tmp/bangla-cartoon-video-jobs")
 VIDEO_JOB_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -617,17 +618,40 @@ def render_video(req: VideoRenderRequest):
         raise HTTPException(status_code=422, detail="আগে সম্পূর্ণ গল্প দিন।")
     if len(story) > 120000:
         raise HTTPException(status_code=413, detail="গল্পটি অনেক বড়; ১,২০,০০০ অক্ষরের মধ্যে দিন।")
-    job_id = uuid.uuid4().hex
-    data = {"status": "queued", "story": story, "duration_seconds": req.duration_seconds}
-    _save_video_job(job_id, data)
-    with VIDEO_JOBS_LOCK:
-        VIDEO_JOBS[job_id] = data
-    threading.Thread(
-        target=_run_video_job,
-        args=(job_id, story, req.duration_seconds),
-        daemon=True,
-        name=f"video-render-{job_id[:8]}"
-    ).start()
+    # A free Render instance has limited memory. Do not launch duplicate render
+    # threads when the user taps the button more than once or retries after 502.
+    with VIDEO_SUBMIT_LOCK:
+        active = None
+        with VIDEO_JOBS_LOCK:
+            candidates = list(VIDEO_JOBS.items())
+        for candidate_id, candidate in candidates:
+            if candidate.get("status") in {"queued", "running"}:
+                active = (candidate_id, candidate)
+                break
+        if active is None:
+            for path in sorted(VIDEO_JOB_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+                candidate = _read_video_job(path.stem)
+                if candidate and candidate.get("status") in {"queued", "running"}:
+                    active = (path.stem, candidate)
+                    break
+        if active is not None:
+            active_id, active_data = active
+            if active_data.get("story", "").strip() == story:
+                return {"job_id": active_id, "status": active_data.get("status", "queued"),
+                        "status_url": f"/api/video/status/{active_id}", "reused": True}
+            raise HTTPException(status_code=409,
+                                detail="আগের ভিডিও রেন্ডারটি এখনও চলছে। সেটি শেষ হলে নতুন গল্পের ভিডিও শুরু করুন।")
+        job_id = uuid.uuid4().hex
+        data = {"status": "queued", "story": story, "duration_seconds": req.duration_seconds}
+        _save_video_job(job_id, data)
+        with VIDEO_JOBS_LOCK:
+            VIDEO_JOBS[job_id] = data
+        threading.Thread(
+            target=_run_video_job,
+            args=(job_id, story, req.duration_seconds),
+            daemon=True,
+            name=f"video-render-{job_id[:8]}"
+        ).start()
     return {"job_id": job_id, "status": "queued", "status_url": f"/api/video/status/{job_id}"}
 
 @app.get("/api/video/status/{job_id}")
