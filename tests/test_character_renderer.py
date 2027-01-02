@@ -119,6 +119,17 @@ class CharacterArtworkRendererTests(unittest.TestCase):
             self.assertIsNotNone(parts[required].getchannel("A").getbbox(), f"empty cutout layer: {required}")
         self.assertEqual(parts["head"].getpixel((0, 0))[3], 0)
 
+    def test_cutout_never_invents_pixels_for_missing_source_limbs(self):
+        source = Image.new("RGBA", (100, 220), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(source)
+        draw.ellipse((16, 4, 84, 74), fill=(245, 190, 155, 255))
+        draw.rectangle((34, 70, 66, 154), fill=(245, 220, 20, 255))
+        rig = load_character_rig("yamin")
+        from app.rig_renderer import extract_rig_parts
+        parts = extract_rig_parts(source, rig)
+        self.assertIsNone(parts["left_shin"].getchannel("A").getbbox())
+        self.assertIsNone(parts["right_shin"].getchannel("A").getbbox())
+
     def test_mouth_cue_tracks_the_active_speaker_only(self):
         segments = [{
             "visual_character": "yamin", "start_ms": 100, "end_ms": 500,
