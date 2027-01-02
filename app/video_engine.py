@@ -15,7 +15,6 @@ import re
 import subprocess
 import tempfile
 import uuid
-import wave
 from pathlib import Path
 
 import cairosvg
@@ -134,18 +133,9 @@ def action_for_character(actions: list[dict], character_id: str,
     return "idle"
 
 
-def render_story_video(scenes: list[dict], audio_path: str | None = None,
-                       total_seconds: int | None = None,
+def render_story_video(scenes: list[dict], total_seconds: int | None = None,
                        speech_segments: list[dict] | None = None,
                        static_root: str | Path | None = None) -> dict:
-    if audio_path and total_seconds is None:
-        with wave.open(str(audio_path), "rb") as source_audio:
-            audio_seconds = math.ceil(source_audio.getnframes() / source_audio.getframerate())
-        total_seconds = audio_seconds
-    elif audio_path:
-        with wave.open(str(audio_path), "rb") as source_audio:
-            audio_seconds = math.ceil(source_audio.getnframes() / source_audio.getframerate())
-        total_seconds = max(int(total_seconds or 0), audio_seconds)
     speech_segments = speech_segments or []
     manifest = build_video_manifest(scenes, total_seconds, speech_segments)
     static_root = Path(static_root) if static_root else Path(__file__).resolve().parent / "static"
@@ -248,22 +238,7 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
             process.wait()
         raise
 
-    if audio_path:
-        audio = Path(audio_path)
-        if not audio.is_file():
-            raise ValueError("নির্বাচিত অডিওটি সার্ভারে পাওয়া যায়নি। আবার অডিও তৈরি করুন।")
-        mux_cmd = [
-            ffmpeg, "-y", "-loglevel", "error", "-i", str(silent_path),
-            "-i", str(audio), "-map", "0:v:0", "-map", "1:a:0",
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
-            "-af", "apad", "-shortest", "-movflags", "+faststart", str(final_path)
-        ]
-        result = subprocess.run(mux_cmd, capture_output=True, text=True, timeout=180)
-        if result.returncode != 0:
-            raise RuntimeError("অডিও-ভিডিও একত্র করা যায়নি: " + (result.stderr or "")[-700:])
-        silent_path.unlink(missing_ok=True)
-    else:
-        silent_path.replace(final_path)
+    silent_path.replace(final_path)
 
     animated_character_ids = sorted({
         cid for scene in manifest["scenes"] for cid in scene.get("characters", [])
