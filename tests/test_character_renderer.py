@@ -156,6 +156,9 @@ class CharacterArtworkRendererTests(unittest.TestCase):
                         parts[name].getchannel("A").getbbox(),
                         f"{character_id}: empty {name} mask on opaque fixture"
                     )
+                rendered = rig_character_image(source, character_id, "idle", 0.0, rig)
+                self.assertEqual(rendered.size, source.size)
+                self.assertIsNotNone(rendered.getchannel("A").getbbox())
 
     def test_cutout_never_invents_pixels_for_missing_source_limbs(self):
         source = Image.new("RGBA", (100, 220), (0, 0, 0, 0))
