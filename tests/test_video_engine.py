@@ -26,6 +26,8 @@ class VideoEngineTests(unittest.TestCase):
         self.assertEqual(manifest["render_type"], "joint_rigged_character_art_environment_and_lip_sync")
         self.assertTrue(manifest["character_art_animation"])
         self.assertFalse(manifest["artwork_lip_sync"])
+        self.assertTrue(manifest["visual_review_required"])
+        self.assertTrue(any("mask" in item for item in manifest["limitations"]))
 
     def test_motion_targets_only_the_assigned_character(self):
         actions = [
