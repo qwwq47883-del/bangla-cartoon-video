@@ -12,6 +12,7 @@ button{border:0;border-radius:10px;background:#1769aa;color:white;padding:11px 1
 </style></head><body>
 <header><h1>বাংলা 2D কার্টুন মেকার</h1><p>চরিত্র লাইব্রেরি · গল্প বিশ্লেষণ · দৃশ্য ও কাজের পরিকল্পনা</p></header>
 <main>
+<section class="panel"><h2>দৃশ্য লাইব্রেরি</h2><p class="muted">৩০,০০০টির বেশি দৃশ্য-সমন্বয়যোগ্য রেসিপি: গ্রামের বাড়ি, উঠান, ধানক্ষেত, ফসলের গুদাম, বাজার, দোকান, স্কুল, রান্নাঘর, পুকুর, নদী, বাঁশঝাড়, বাগান, সবজিক্ষেত, গোয়ালঘর, সেতু, বৃষ্টি, রাত, ঝড়সহ নানা পরিবেশ। গল্প থেকে অ্যাপ নিজে বেছে নেবে; চাইলে গল্পের মধ্যে দৃশ্যের নির্দেশনাও লিখতে পারবেন।</p><div id="sceneLibrarySummary" class="status muted">দৃশ্য লাইব্রেরি লোড হচ্ছে…</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="sceneSearch" placeholder="দৃশ্য খুঁজুন: ধানক্ষেত, বাজার, বৃষ্টি…" style="flex:1;min-width:180px;padding:10px;border:1px solid #bdc7d1;border-radius:8px"><button class="secondary" onclick="searchSceneLibrary()">খুঁজুন</button></div><div id="sceneLibraryResults" class="grid"></div></section>
 <section class="panel"><h2>১. চরিত্র লাইব্রেরি</h2><p class="muted">চরিত্রের মূল রেফারেন্স ও অ্যানিমেশন শিট এখানে দেখা যাবে। শিট থেকে কাটা পূর্ণদেহ pose-sprite MP4-তে চলমান চরিত্র হিসেবে ব্যবহার হয়।</p><div id="chars" class="grid">লোড হচ্ছে…</div></section>
 <section class="panel"><h2>চরিত্র অ্যানিমেশন রিগ</h2><p class="muted">প্রতিটি মাথা, ধড়, দুই হাত, দুই পা, কনুই, হাঁটু ও গোড়ালির 2D কঙ্কাল রিগ। ১৩টি bone এখন চরিত্রের আসল pose-sprite থেকে তৈরি অঙ্গের cutout-এ যুক্ত। MP4 রেন্ডারে joint pivot ধরে হাত-পা ও মাথা ঘোরে; landmark আরও নিখুঁত করতে pixel calibration করা হবে।</p><div id="rigs" class="muted">রিগের তথ্য লোড হচ্ছে…</div></section>
 <section class="panel"><h2>স্প্রাইট লাইব্রেরি তৈরি</h2>
@@ -21,7 +22,7 @@ button{border:0;border-radius:10px;background:#1769aa;color:white;padding:11px 1
 <div id="spriteStatus" class="status muted">এখনো স্প্রাইট তৈরি হয়নি।</div>
 <div id="spriteResults" class="grid"></div>
 </section>
-<section class="panel"><h2>২. পুরো গল্প একসঙ্গে দিন</h2><p class="muted">প্রতিটি সংলাপ আলাদা লাইনে লিখুন। যেমন: ইয়ামিন: মামা, চলো বাজারে যাই। ফাঁকা লাইন দিলে নতুন দৃশ্যের অনুচ্ছেদ হিসেবে ধরা হবে।</p>
+<section class="panel"><h2>২. পুরো গল্প একসঙ্গে দিন</h2><p class="muted">শুধু চরিত্রের নাম ও সংলাপ লিখলেও হবে। চাইলে একই গল্পে দৃশ্য, জায়গা, ক্যামেরা, ব্যাকগ্রাউন্ড বা আশেপাশের জিনিসের নির্দেশনা লিখুন। ফাঁকা লাইন দিলে নতুন দৃশ্যের অনুচ্ছেদ হিসেবে ধরা হবে।</p>
 <textarea id="story" placeholder="এখানে সম্পূর্ণ গল্প ও সংলাপ পেস্ট করুন..."></textarea>
 <button onclick="parseStory()">শুধু সংলাপ যাচাই</button><button class="secondary" onclick="makePlan()">দৃশ্য ও কাজ বিশ্লেষণ</button><button onclick="makeMotionPlan()">অ্যানিমেশন টাইমলাইন তৈরি</button>
 <div id="status" class="status muted"></div></section>
@@ -106,10 +107,27 @@ function previewEnvironment(code,label){
  document.getElementById("environmentStatus").textContent=label+" — চলমান SVG প্রিভিউ";
 }
 
+async function loadSceneLibrary(){
+ try{
+  const r=await fetch("/api/scene-library");if(!r.ok)throw new Error("HTTP "+r.status);
+  const d=await r.json();
+  document.getElementById("sceneLibrarySummary").textContent=d.recipe_count.toLocaleString("bn-BD")+"টি দৃশ্য-সমন্বয় · "+d.backdrop_count+"টি মূল লোকেশন · সময়, আবহাওয়া, ক্যামেরা ও প্রপসের ভিন্নতা";
+  document.getElementById("sceneLibraryResults").innerHTML=d.backdrops.map(x=>'<div class="char"><b>'+esc(x.label_bn)+'</b><span class="muted">'+esc(x.environment_code)+'</span></div>').join("");
+ }catch(e){document.getElementById("sceneLibrarySummary").textContent="দৃশ্য লাইব্রেরি লোড হয়নি: "+e.message}
+}
+async function searchSceneLibrary(){
+ const q=document.getElementById("sceneSearch").value;
+ try{
+  const r=await fetch("/api/scene-library/search?q="+encodeURIComponent(q)+"&limit=24");
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const d=await r.json();
+  document.getElementById("sceneLibraryResults").innerHTML=d.results.map(x=>'<div class="char"><b>'+esc(x.backdrop_bn)+'</b><span class="muted">'+esc(x.time_bn)+' · '+esc(x.weather_bn)+' · '+esc(x.camera_bn)+' · '+esc(x.prop_bn)+'</span></div>').join("")||"মিল পাওয়া যায়নি।";
+ }catch(e){document.getElementById("sceneLibraryResults").textContent="দৃশ্য খোঁজা যায়নি: "+e.message}
+}
 function story(){return document.getElementById("story").value}
 function showDialogues(rows){document.getElementById("out").innerHTML=rows.map((x,i)=>`<div class="result"><b>${i+1}. ${esc(x.speaker_label)}:</b> ${esc(x.text)}<br><span class="tag">${x.voice_slot==="friend"?"বন্ধু ভয়েস":esc(x.voice_slot)+" ভয়েস"}</span><span class="tag">${esc(x.visual_character||"চরিত্র শনাক্ত হয়নি")}</span>${x.needs_review?'<div class="warn">দৃশ্যের বক্তা যাচাই করতে হবে</div>':''}</div>`).join("")||"কোনো সংলাপ পাওয়া যায়নি।"}
 async function parseStory(){if(!story().trim()){alert("আগে গল্প লিখুন বা পেস্ট করুন।");return}beginTask("story","গল্প বিশ্লেষণ",2500,"বক্তা ও সংলাপ শনাক্ত করা হচ্ছে");try{let r=await fetch("/api/parse",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});let d=await r.json();showDialogues(d.dialogues);finishTask("story")}catch(e){failTask("story","গল্প বিশ্লেষণ ব্যর্থ হয়েছে");document.getElementById("out").textContent="বিশ্লেষণ করা যায়নি। আবার চেষ্টা করুন।"}}
-async function makePlan(){if(!story().trim()){alert("আগে গল্প লিখুন বা পেস্ট করুন।");return}let status=document.getElementById("status");status.textContent="গল্প বিশ্লেষণ হচ্ছে…";beginTask("story","গল্প ও দৃশ্য বিশ্লেষণ",3500,"দৃশ্য, চরিত্র ও কাজ শনাক্ত করা হচ্ছে");try{let r=await fetch("/api/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});if(!r.ok)throw new Error("API error");let d=await r.json();showDialogues(d.dialogues);document.getElementById("plan").innerHTML=`<p><b>মোট দৃশ্য:</b> ${d.summary.scene_count} &nbsp; <b>সংলাপ:</b> ${d.summary.dialogue_count} &nbsp; <b>যাচাই দরকার:</b> ${d.summary.scenes_need_review}</p>`+d.scenes.map(s=>`<div class="scene"><h3>দৃশ্য ${s.scene_number}</h3><div>${esc(s.narration)}</div><div><b>চরিত্র:</b> ${s.characters.length?s.characters.map(esc).join(", "):"শনাক্ত হয়নি"}</div><div><b>কাজ/অভিব্যক্তি:</b> ${s.actions.length?s.actions.map(a=>esc(a.label_bn)).join(", "):"শনাক্ত হয়নি"}</div><div><b>পরিবেশ:</b> ${s.environment.length?s.environment.map(a=>esc(a.label_bn)).join(", "):"বিশেষ কিছু শনাক্ত হয়নি"}</div><div class="tag">${s.needs_review?"হাতে যাচাই করুন":"প্রাথমিকভাবে শনাক্ত"}</div></div>`).join("");status.textContent=d.notice;finishTask("story")}catch(e){failTask("story","গল্প বিশ্লেষণ ব্যর্থ হয়েছে");status.textContent="বিশ্লেষণ ব্যর্থ হয়েছে। Render-এর নতুন সংস্করণ চালু হলে আবার চেষ্টা করুন।"}}
+async function makePlan(){if(!story().trim()){alert("আগে গল্প লিখুন বা পেস্ট করুন।");return}let status=document.getElementById("status");status.textContent="গল্প বিশ্লেষণ হচ্ছে…";beginTask("story","গল্প ও দৃশ্য বিশ্লেষণ",3500,"দৃশ্য, চরিত্র ও কাজ শনাক্ত করা হচ্ছে");try{let r=await fetch("/api/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({story:story()})});if(!r.ok)throw new Error("API error");let d=await r.json();showDialogues(d.dialogues);document.getElementById("plan").innerHTML=`<p><b>মোট দৃশ্য:</b> ${d.summary.scene_count} &nbsp; <b>সংলাপ:</b> ${d.summary.dialogue_count} &nbsp; <b>যাচাই দরকার:</b> ${d.summary.scenes_need_review}</p>`+d.scenes.map(s=>`<div class="scene"><h3>দৃশ্য ${s.scene_number}</h3><div>${esc(s.narration)}</div><div><b>চরিত্র:</b> ${s.characters.length?s.characters.map(esc).join(", "):"শনাক্ত হয়নি"}</div><div><b>কাজ/অভিব্যক্তি:</b> ${s.actions.length?s.actions.map(a=>esc(a.label_bn)).join(", "):"শনাক্ত হয়নি"}</div><div><b>দৃশ্যের ধরন:</b> ${esc(s.scene_recipe?.backdrop_bn||"স্বয়ংক্রিয়")} · ${esc(s.scene_recipe?.time_bn||"দিন")} · ${esc(s.scene_recipe?.weather_bn||"পরিষ্কার আকাশ")} · ${esc(s.scene_recipe?.camera_bn||"ওয়াইড শট")}</div><div><b>দৃশ্য বাছাই:</b> ${s.scene_recipe?.selection_mode==="user_guided"?"তোমার নির্দেশনা অনুযায়ী":"গল্প বুঝে স্বয়ংক্রিয়ভাবে"}</div><div><b>পরিবেশ:</b> ${s.environment.length?s.environment.map(a=>esc(a.label_bn)).join(", "):"বিশেষ কিছু শনাক্ত হয়নি"}</div><div class="tag">${s.needs_review?"হাতে যাচাই করুন":"প্রাথমিকভাবে শনাক্ত"}</div></div>`).join("");status.textContent=d.notice;finishTask("story")}catch(e){failTask("story","গল্প বিশ্লেষণ ব্যর্থ হয়েছে");status.textContent="বিশ্লেষণ ব্যর্থ হয়েছে। Render-এর নতুন সংস্করণ চালু হলে আবার চেষ্টা করুন।"}}
 
 async function makeMotionPlan(){
  const input=story().trim();
