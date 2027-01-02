@@ -119,6 +119,18 @@ def build_video_manifest(scenes: list[dict], total_seconds: int | None = None,
     }
 
 
+def action_for_character(actions: list[dict], character_id: str,
+                         first_character_id: str | None = None) -> str:
+    """Choose only the motion assigned to this character, never broadcast it to all."""
+    for motion in actions or []:
+        target = motion.get("target_character")
+        if target is None:
+            target = first_character_id
+        if target == character_id:
+            return str(motion.get("code", "idle"))
+    return "idle"
+
+
 def render_story_video(scenes: list[dict], audio_path: str | None = None,
                        total_seconds: int | None = None,
                        speech_segments: list[dict] | None = None,
@@ -208,14 +220,10 @@ def render_story_video(scenes: list[dict], audio_path: str | None = None,
                         # Apply an action only to its detected target. If the
                         # parser has no target, use the first visible character;
                         # do not make every character perform the same action.
-                        action = "idle"
-                        for motion in actions:
-                            target = motion.get("target_character")
-                            if target is None and character_ids:
-                                target = character_ids[0]
-                            if target == character_id:
-                                action = str(motion.get("code", "idle"))
-                                break
+                        action = action_for_character(
+                            actions, character_id,
+                            first_character_id=character_ids[0] if character_ids else None
+                        )
                         absolute_ms = int((scene["start_seconds"] + phase) * 1000)
                         mouth_shape = active_mouth_shape(speech_segments, character_id, absolute_ms)
                         draw_character(
