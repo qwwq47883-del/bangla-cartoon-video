@@ -7,7 +7,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageChops
 from app.main import ALL_CHARACTERS, ROOT, RIGS
 from app.character_renderer import load_sprite_manifest, _choose_pose
 from app.sprite_engine import build_sprite_library
