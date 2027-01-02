@@ -45,7 +45,7 @@ class AnimationSampleRequest(BaseModel):
     loop: bool | None = None
 
 class SpeechGenerateRequest(BaseModel):
-    story: str
+    story: str = Field(max_length=120000)
     voice_ids: dict[str, str]
     api_key: str | None = None
     model: str = "s2.1-pro-free"
@@ -153,7 +153,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 1, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "animated_character_pose_sprites", "artwork_mouth_shape_lip_sync", "optional_voice_audio_mux"], "render_capabilities": {"mp4": "animated_character_pose_sprites_environment_and_captions", "character_art_animation": True, "artwork_lip_sync": True, "phoneme_accurate_lip_sync": False, "sprite_part_alignment": False}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
+    return {"status": "ok", "app": "Bangla 2D Cartoon Maker", "planning_version": 1, "story_parser_version": 3, "sprite_extraction_version": 1, "rig_engine_version": 1, "animation_engine_version": 1, "speech_engine_version": 1, "video_engine_version": 2, "registered_character_count": len(ALL_CHARACTERS), "features": ["character_alias_matching", "dialogue_parsing", "scene_planning", "scene_dialogue_line_mapping", "motion_planning", "green_screen_sprite_extraction", "sprite_library_zip", "skeletal_rig", "forward_kinematics", "pose_preview", "timed_skeletal_animation", "19_animation_clips", "animated_environment_previews", "svg_environment_library", "fish_audio_multi_voice_tts", "bengali_lip_sync_timeline", "emotion_directed_dialogue", "mp4_storyboard_render", "animated_character_pose_sprites", "artwork_mouth_shape_lip_sync", "optional_voice_audio_mux"], "render_capabilities": {"mp4": "animated_character_pose_sprites_environment_and_captions", "character_art_animation": True, "artwork_lip_sync": True, "phoneme_accurate_lip_sync": False, "sprite_part_alignment": False}, "limits": {"story_characters": 120000, "video_seconds": 300, "speech_utterances": 500}}
 
 @app.get("/api/characters")
 def characters():
@@ -357,7 +357,7 @@ def speech_plan(req: StoryRequest):
         duration = max(650, min(6500, len(text) * 115))
         segments.append({
             "index": index + 1, "speaker_label": row["speaker_label"],
-            "voice_slot": row["voice_slot"], "text": text,
+            "voice_slot": row["voice_slot"], "visual_character": row.get("visual_character"), "text": text,
             "emotion": infer_emotion(text), "start_ms": cursor,
             "end_ms": cursor + duration, "duration_ms": duration,
             "lip_sync": build_lip_sync(text, cursor, duration),
@@ -404,7 +404,7 @@ def get_speech_audio(audio_id: str):
 
 @app.post("/api/video/render")
 def render_video(req: VideoRenderRequest):
-    """Render a downloadable MP4 animatic from the story and optional generated audio."""
+    """Render a story MP4 with character pose sprites and optional timed mouth overlays."""
     story = req.story.strip()
     if not story:
         raise HTTPException(status_code=422, detail="আগে সম্পূর্ণ গল্প দিন।")
